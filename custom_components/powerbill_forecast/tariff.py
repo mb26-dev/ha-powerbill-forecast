@@ -231,13 +231,17 @@ def days_until(kwh_needed: float | None, daily_rate: float) -> float | None:
 PEA_FT_URL = "https://www.pea.co.th/en/our-services/tariff/ft"
 
 _TAG = re.compile(r"<[^>]+>")
-_FT = re.compile(r"Current\s+Ft\s*\(([^)]{3,40})\)\s*(-?\d+(?:\.\d+)?)\s*(THB|Baht|บาท)", re.IGNORECASE)
+# The value may follow the heading directly or after a sentence about the tariff groups;
+# the first decimal THB value after the heading is the residential Ft.
+_FT = re.compile(r"Current\s+Ft\s*\(([^)]{3,40})\)(?:(?!Current\s+Ft).){0,500}?(-?\d+\.\d+)\s*(THB|Baht|บาท)", re.IGNORECASE)
 
 
 def parse_pea_ft(html: str) -> tuple[float, str] | None:
     """Read the current Ft (THB per kWh) and its period from the official PEA Ft page.
 
-    The page shows e.g. 'Current Ft (Sep - Dec 2026)<br><span>0.1623</span> THB/Unit'.
+    The page shows e.g. 'Current Ft (Jan - Apr 2027) ... Schedule 1 Residential ...
+    0.1623 THB/Unit ... 1.0334 THB/Unit' or, in older layouts,
+    'Current Ft (Sep - Dec 2026)<br><span>0.1623</span> THB/Unit'.
     Returns (value, period) or None when the layout is not recognised.
     """
     text = " ".join(html_unescape(_TAG.sub(" ", html)).split())
