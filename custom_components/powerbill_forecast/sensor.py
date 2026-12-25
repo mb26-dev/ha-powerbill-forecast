@@ -16,6 +16,7 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfMass, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -231,6 +232,25 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
         attrs_fn=lambda d: {k: v for k, v in (d.get("co2") or {}).items() if k != "kg"},
         enabled_fn=lambda c: c.has_co2,
     ),
+    PowerbillSensorDescription(
+        key="tariff_saving",
+        icon="mdi:swap-horizontal-bold",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("tariff_check") or {}).get("saving"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("tariff_check") or {}).items() if k != "saving"},
+        enabled_fn=lambda c: bool(c.alternatives),
+    ),
+    PowerbillSensorDescription(
+        key="saving_tip",
+        icon="mdi:lightbulb-on-outline",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("tip") or {}).get("saving"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("tip") or {}).items() if k != "saving"},
+    ),
 )
 
 
@@ -238,9 +258,17 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: PowerbillCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
+    sensors: list[PowerbillSensor] = [
         PowerbillSensor(coordinator, entry, desc) for desc in SENSORS if desc.enabled_fn is None or desc.enabled_fn(coordinator)
-    )
+    ]
+    sensors += [ApplianceSensor(coordinator, entry, entity_id) for entity_id in coordinator.appliances]
+    # appliances that were removed from the options leave no dead entities behind
+    registry = er.async_get(hass)
+    wanted = {s.unique_id for s in sensors}
+    for old in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if old.unique_id.startswith(f"{entry.entry_id}_appliance_") and old.unique_id not in wanted:
+            registry.async_remove(old.entity_id)
+    async_add_entities(sensors)
 
 
 class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
@@ -248,7 +276,7 @@ class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
 
     _attr_has_entity_name = True
     # the card payload changes constantly and would bloat the database
-    _unrecorded_attributes = frozenset({"card_data", "today"})
+    _unrecorded_attributes = frozenset({"card_data", "today", "rows"})
 
     def __init__(
         self, coordinator: PowerbillCoordinator, entry: ConfigEntry, description: PowerbillSensorDescription
@@ -287,3 +315,29 @@ class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
         if self.entity_description.key == "forecast_bill":
             attrs["card_data"] = data
         return attrs
+
+
+def _appliance(entity_id: str) -> PowerbillSensorDescription:
+    def row(d: dict[str, Any]) -> dict[str, Any]:
+        return next((r for r in d.get("appliances") or [] if r["entity"] == entity_id), {})
+
+    return PowerbillSensorDescription(
+        key=f"appliance_{entity_id}",
+        translation_key="appliance_cost",
+        icon="mdi:power-plug",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.TOTAL,
+        value_fn=lambda d: row(d).get("cost"),
+        attrs_fn=lambda d: {k: v for k, v in row(d).items() if k in ("kwh", "percent", "forecast")},
+    )
+
+
+class ApplianceSensor(PowerbillSensor):
+    """What one appliance has cost in this billing cycle."""
+
+    def __init__(self, coordinator: PowerbillCoordinator, entry: ConfigEntry, entity_id: str) -> None:
+        super().__init__(coordinator, entry, _appliance(entity_id))
+        self._attr_translation_key = "appliance_cost"
+        self._attr_translation_placeholders = {"appliance": coordinator.appliance_name(entity_id)}

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import math
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.recorder import get_instance
@@ -16,17 +16,20 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
+from .calendar_days import holiday_dates
 from .const import (
+    APPLIANCE_MINUTES,
     ARCHIVE_LIMIT,
     CLOSE_DELAY_HOURS,
     CONF_ADVANCE,
     CONF_ANCHOR_MONTH,
+    CONF_APPLIANCES,
     CONF_BUDGET,
     CONF_CO2,
     CONF_CO2_ENTITY,
@@ -35,6 +38,7 @@ from .const import (
     CONF_FT_SOURCE,
     CONF_FT_VALUE,
     CONF_METER_TYPE,
+    CONF_OFFERS,
     CONF_PRICE_ENTITY,
     CONF_RESET_DAY,
     CONF_SOURCE,
@@ -51,18 +55,20 @@ from .const import (
     PROFILE_DAYS,
     READING_WINDOW_DAYS,
     RECENT_DAYS,
+    REVIEW_BILLS,
     UPDATE_MINUTES,
 )
-from .contract import Contract, Usage, number as _num
+from .contract import Contract, Usage, number as _num, saving_tip
 from .tariff import (
     CURRENCY_SYMBOLS,
     INF,
+    PRESETS,
     cycle_bounds,
     days_until,
     forecast_kwh,
+    parse_offers,
     previous_cycle,
     split_windows,
-    window_at,
     year_before,
 )
 
@@ -118,6 +124,8 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.ft_value = self.contract.surcharge if fixed is None else fixed
         # configurations from 0.1.0b1 have no source yet: an entity wins, else the fixed value
         self.ft_source: str = opts.get(CONF_FT_SOURCE) or (FT_SOURCE_ENTITY if self.ft_entity else FT_SOURCE_FIXED)
+        self.appliances: list[str] = [e for e in opts.get(CONF_APPLIANCES) or [] if e != self.source]
+        self.alternatives = self._alternatives(str(opts.get(CONF_OFFERS) or ""))
         self.ft_provider = ft_provider if self.ft_source == FT_SOURCE_PEA else None
 
         self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
@@ -126,6 +134,9 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._hist_cache: tuple[str, list[dict[str, Any]]] | None = None
         self._rows_cache: dict[tuple[str, str], tuple[str, list[tuple[datetime, float]]]] = {}
         self._year_cache: tuple[str, dict[str, Any] | None] | None = None
+        self._holidays: dict[tuple[str, int], frozenset[date]] = {}
+        self._review_cache: tuple[str, tuple[list[dict[str, Any]], dict[str, Any] | None]] | None = None
+        self._appliance_cache: tuple[str, datetime, dict[str, float | None]] | None = None
 
     async def async_setup(self) -> None:
         """Load the saved state and follow the meter, the Ft entity and the PEA Ft."""
@@ -147,6 +158,34 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._store.async_save(self._saved)
 
     # ------------------------------------------------------------------ helpers
+
+    def _alternatives(self, offers: str) -> list[Contract]:
+        """Contracts for the tariff check: other tariffs of the same provider and the offers entered by the user."""
+        own = self.contract
+        found = [
+            Contract.from_options({"tariff": key, "cycle_months": self.months}, self.currency)
+            for key, preset in PRESETS.items()
+            if own.preset.provider and preset.provider == own.preset.provider and key != own.key and preset.currency == own.currency
+        ]
+        try:
+            found += [own.offer(*offer) for offer in parse_offers(offers)]
+        except ValueError as err:  # checked by the options form; only a hand-made configuration gets here
+            _LOGGER.warning("The offers of %s could not be read: %s", self.title, err)
+        return found
+
+    async def with_holidays(self, contract: Contract) -> Contract:
+        """The contract with the public holidays of its country (last, this and next year)."""
+        code, year = contract.holiday_code, dt_util.now().year
+        if not code or not contract.windows:
+            return contract
+        if (code, year) not in self._holidays:
+            try:
+                days = await self.hass.async_add_executor_job(holiday_dates, code, range(year - 1, year + 2))
+            except (ValueError, ImportError) as err:
+                _LOGGER.warning("No public holidays for %s: %s", code, err)
+                days = frozenset()
+            self._holidays[(code, year)] = days
+        return replace(contract, holidays=self._holidays[(code, year)])
 
     def _check_meter(self) -> None:
         """Show a repair hint when the energy meter entity does not exist any more."""
@@ -259,7 +298,7 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             factor = self._unit_factor()
             hours = [(w, max(0.0, v * factor)) for w, v in await self._hourly(self.source, "change", start, end)]
             if contract.windows:
-                out["window_kwh"] = split_windows(hours, contract.windows)
+                out["window_kwh"] = split_windows(hours, contract.windows, contract.holidays)
             out["peak_kw"] = max((v for _, v in hours), default=0.0)
             if self.price_entity:
                 state = self.hass.states.get(self.price_entity)
@@ -279,12 +318,145 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _bill(self, kwh: float, start: datetime, end: datetime, ft: float) -> tuple[dict[str, Any], dict[str, Any]]:
         """Bill and profile of a finished period."""
+        usage, profile = await self._finished(kwh, start, end, ft)
+        return self.contract.bill(usage), profile
+
+    async def _finished(self, kwh: float, start: datetime, end: datetime, ft: float) -> tuple[Usage, dict[str, Any]]:
         profile = await self._profile(start, end)
         usage = Usage(
             kwh, start, end, round((end - start).total_seconds() / 86400), ft, profile["export"],
             profile["window_kwh"], profile["peak_kw"], profile["price"],
         )
-        return self.contract.bill(usage), profile
+        return usage, profile
+
+    async def _hours(self, start: datetime, end: datetime) -> list[tuple[datetime, float]]:
+        """Consumption per hour, never negative."""
+        return [(w, max(0.0, v)) for w, v in await self._hourly(self.source, "change", start, end)]
+
+    def _surcharge(self, contract: Contract, ft: float) -> float:
+        """All Thai utilities share the Ft and an offer keeps the own surcharge; other tariffs bring their own."""
+        shared = contract.key == "offer" or contract.preset.country == "TH" == self.contract.preset.country
+        return ft if shared else contract.surcharge
+
+    async def _review(self, start: datetime, ft: float) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+        """The last finished bills, and what they would have cost with the other tariffs."""
+        archive = self.archive
+        last = archive[-1] if archive else {}
+        key = f"{start.isoformat()}|{len(archive)}|{last.get('cycle_end')}|{last.get('total')}|{ft}"
+        if self._review_cache and self._review_cache[0] == key:
+            return self._review_cache[1]
+        rows_cache, self._rows_cache = self._rows_cache, {}  # a year of hours would push out the values of today
+        try:
+            result = await self._read_review(start, ft, archive)
+        finally:
+            self._rows_cache = rows_cache
+        self._review_cache = (key, result)
+        return result
+
+    async def _read_review(
+        self, start: datetime, ft: float, archive: list[dict[str, Any]]
+    ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+        contracts = [self.contract, *[await self.with_holidays(c) for c in self.alternatives]]
+        sums = [0.0] * len(contracts)
+        possible = [True] * len(contracts)
+        bills: list[dict[str, Any]] = []
+        checked = 0
+        cursor = start
+        for _ in range(REVIEW_BILLS):
+            begin, end = previous_cycle(cursor, self.reset_day, self.months, self.anchor)
+            cursor = begin
+            stored = next((r for r in archive if self._near(r.get("cycle_end"), end)), None)
+            if stored and stored.get("currency") == self.currency:
+                begin, end, kwh = self._when(stored["cycle_start"]), self._when(stored["cycle_end"]), stored["kwh"]
+            else:
+                stored = None
+                kwh = 0.0
+            measured = await self._change(begin, end)
+            if measured and not await self._change(begin, begin + timedelta(days=3)):
+                break  # the statistics start in the middle of this cycle
+            kwh = kwh or measured or 0.0
+            if kwh <= 0:
+                break
+            usage, _profile = await self._finished(kwh, begin, end, ft)
+            own = self.contract.bill(usage)
+            bills.append(
+                {
+                    "date": end.date().isoformat(),
+                    "kwh": round(kwh, 1),
+                    "total": stored["total"] if stored else own["total"],
+                    "tier": own["current_tier"],
+                    "estimated": stored is None,
+                }
+            )
+            hours = await self._hours(begin, end) if any(c.windows for c in contracts[1:]) else []
+            if any(c.windows for c in contracts[1:]) and not hours:
+                continue
+            checked += 1
+            for i, contract in enumerate(contracts):
+                if i:
+                    shares = split_windows(hours, contract.windows, contract.holidays) if contract.windows else {}
+                    bill = contract.bill(replace(usage, ft=self._surcharge(contract, ft), window_kwh=shares))
+                else:
+                    bill = own
+                sums[i] += bill["total"]
+                possible[i] = possible[i] and contract.available_for(kwh, self.months)
+        bills.reverse()
+        rows = [
+            {
+                "tariff": contract.name,
+                "current": i == 0,
+                "total": round(sums[i] / checked, 2),
+                "difference": round((sums[i] - sums[0]) / checked, 2),
+            }
+            for i, contract in enumerate(contracts)
+            if checked and (i == 0 or possible[i])
+        ]
+        if len(rows) < 2:
+            return bills, None
+        rows.sort(key=lambda r: (r["total"], not r["current"]))
+        saving = round(max(0.0, -rows[0]["difference"]), 2)
+        return bills, {"bills": checked, "best": rows[0]["tariff"], "saving": saving, "rows": rows}
+
+    def appliance_name(self, entity_id: str) -> str:
+        """The device name when only one meter of the device is used, otherwise the name of the entity."""
+        registry = er.async_get(self.hass)
+        entry = registry.async_get(entity_id)
+        if entry and entry.device_id:
+            same = [e for e in self.appliances if (o := registry.async_get(e)) and o.device_id == entry.device_id]
+            device = dr.async_get(self.hass).async_get(entry.device_id)
+            if device and len(same) == 1 and (device.name_by_user or device.name):
+                return str(device.name_by_user or device.name)
+        state = self.hass.states.get(entity_id)
+        return str((state and state.attributes.get("friendly_name")) or entity_id)
+
+    async def _appliance_costs(
+        self, start: datetime, now: datetime, kwh: float, bill: dict[str, Any], fbill: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        """Share of every appliance in the bill, the largest first and the rest last."""
+        if not self.appliances:
+            return []
+        cached = self._appliance_cache
+        if not cached or cached[0] != start.isoformat() or now - cached[1] >= timedelta(minutes=APPLIANCE_MINUTES):
+            values = {e: await self._change(start, now, e) for e in self.appliances}
+            cached = self._appliance_cache = (start.isoformat(), now, values)
+        used = {e: max(0.0, v or 0.0) for e, v in cached[2].items()}
+        base = max(kwh, sum(used.values()))
+        digits = self.contract.decimals
+
+        def row(name: str, value: float, entity: str | None) -> dict[str, Any]:
+            share = value / base if base > 0 else 0.0
+            return {
+                "name": name,
+                "entity": entity,
+                "kwh": round(value, 2),
+                "percent": round(share * 100, 1),
+                "cost": round(bill["total"] * share, digits),
+                "forecast": round(fbill["total"] * share, digits),
+            }
+
+        rows = [row(self.appliance_name(e), v, e) for e, v in used.items()]
+        rows.sort(key=lambda r: -r["kwh"])
+        return [*rows, row("", base - sum(used.values()), None)]
 
     @staticmethod
     def _co2_kg(kwh: float, factor: float | None) -> float | None:
@@ -616,10 +788,10 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if known > 0:
                 so_far = {i: v * kwh / known for i, v in so_far.items()}
             else:
-                so_far = {window_at(now, windows): kwh}
+                so_far = {self.contract.window_index(now): kwh}
             # the remaining days follow the habits of the last weeks
             recent = await self._hourly(self.source, "change", dt_util.start_of_local_day(now) - timedelta(days=PROFILE_DAYS), now)
-            shares = split_windows([(w, max(0.0, v)) for w, v in recent], windows)
+            shares = split_windows([(w, max(0.0, v)) for w, v in recent], windows, self.contract.holidays)
             base = sum(shares.values())
             rest = max(0.0, fc["kwh"] - kwh)
             if base <= 0:
@@ -696,44 +868,34 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     # ------------------------------------------------------------------ simulations for the actions
 
-    def simulate(self, contract: Contract, which: str, kwh: float | None = None, export: float | None = None) -> dict[str, Any]:
+    async def simulate(
+        self, contract: Contract, which: str, kwh: float | None = None, export: float | None = None
+    ) -> dict[str, Any]:
         """Bill of the running cycle ('current', at its end) or the finished one for another contract or consumption."""
         usage = self._expected
+        now = dt_util.now()
+        habits = (dt_util.start_of_local_day(now) - timedelta(days=PROFILE_DAYS), now)
+        period = habits
         if which == "previous":
             closed = (self.data or {}).get("previous")
             if not closed:
                 raise ValueError("there is no finished billing cycle yet")
             start, end = self._when(closed["cycle_start"]), self._when(closed["cycle_end"])
-            usage = replace(
-                usage, kwh=closed["kwh"], start=start, end=end, days=round((end - start).total_seconds() / 86400),
-                ft=closed.get("ft") or 0.0, export_kwh=closed["bill"].get("export_kwh", 0.0),
-            )
+            period = (start, end)
+            usage = (await self._finished(closed["kwh"], start, end, closed.get("ft") or 0.0))[0]
         if kwh is not None:
             usage = replace(usage, kwh=kwh)
         if export is not None:
             usage = replace(usage, export_kwh=export)
         if contract is not self.contract:
-            # other windows: distribute the consumption with the habits of the last weeks
-            hours = self._recent_hours()
-            usage = replace(
-                usage,
-                window_kwh=split_windows(hours, contract.windows) if contract.windows else {},
-                # all Thai utilities share the Ft; other tariffs bring their own surcharge
-                ft=usage.ft if contract.preset.country == "TH" == self.contract.preset.country else contract.surcharge,
-            )
+            shares: dict[int | None, float] = {}
+            if contract.windows:
+                contract = await self.with_holidays(contract)
+                # the real hours of the finished cycle; the running one follows the habits of the last weeks
+                hours = await self._hours(*period) or await self._hours(*habits)
+                shares = split_windows(hours, contract.windows, contract.holidays)
+            usage = replace(usage, window_kwh=shares, ft=self._surcharge(contract, usage.ft))
         return contract.bill(usage)
-
-    def _recent_hours(self) -> list[tuple[datetime, float]]:
-        rows: list[tuple[datetime, float]] = []
-        for (entity, _kind), (_slot, values) in self._rows_cache.items():
-            if entity == self.source and len(values) > len(rows):
-                rows = values
-        return [(w, max(0.0, v)) for w, v in rows]
-
-    async def load_recent_hours(self) -> None:
-        """Read the hourly consumption of the last weeks (needed to compare time-of-use tariffs)."""
-        now = dt_util.now()
-        await self._hourly(self.source, "change", dt_util.start_of_local_day(now) - timedelta(days=PROFILE_DAYS), now)
 
     @property
     def expected(self) -> Usage:
@@ -750,6 +912,7 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return self.data
             raise UpdateFailed(f"{self.source} has no numeric value yet")
 
+        self.contract = await self.with_holidays(self.contract)
         now = dt_util.now()
         start, end = cycle_bounds(now, self.reset_day, self.months, self.anchor)
         kwh = await self._cycle_kwh(meter, start, now)
@@ -803,6 +966,7 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._expected = expected
         last_year = await self._last_year(start, ft)
         await self._announce(start, bill, fbill)
+        bills, tariff_check = await self._review(start, ft)
 
         hist_key = start.isoformat()
         if not self._hist_cache or self._hist_cache[0] != hist_key:
@@ -845,6 +1009,10 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "solar": self._solar(bill, fbill),
             "co2": self._co2(kwh, fc["kwh"], profile["co2"]),
             "last_year": last_year,
+            "bills": bills,
+            "tariff_check": tariff_check,
+            "appliances": await self._appliance_costs(start, now, kwh, bill, fbill),
+            "tip": saving_tip(self.contract, expected, kwh, fc["days_remaining"], self.budget),
             "cycle_start": start.isoformat(),
             "cycle_end": end.isoformat(),
             "kwh": round(kwh, 3),

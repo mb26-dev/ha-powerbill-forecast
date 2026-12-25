@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 - 2026-12-26
+
+Where does the money go, and would another tariff be cheaper? The card now answers both. Existing setups keep working without any change.
+
+### Save money
+- **Tariff check**: compares your tariff with the other tariffs of your utility and with offers you enter, using your last 12 bills and the real consumption of every hour. The card says how much you would save per bill - or that you already have the best tariff
+- **Cost per appliance**: choose the meters of single appliances; card and sensors show what each one adds to the bill
+- **Saving tip**: how many kWh less per day keep you within the budget or in the cheaper tier, or what moving consumption out of the expensive hours brings
+- **Billing history** on the card: the last 12 bills. Months before the installation are estimated from the long-term statistics
+- **Blueprints** for a budget warning and for a new price tier
+
+### Tariffs
+- **Thailand**: PEA 1.2 and MEA 1.3 time-of-use
+- **France**: EDF Tarif Bleu Base and Heures Creuses
+- **Great Britain**: Ofgem price cap from January 2027
+- **United States**: PG&E E-ELEC and EV2-A
+- **Public holidays** for time-of-use tariffs: automatic for Thailand and Ontario, any other country or region for custom tariffs
+
+### Improved
+- `compare_tariffs` and `calculate_bill` use the real hours of the finished cycle instead of the habits of the last weeks
+- New setup page **Appliances and tariff check**, all texts in 10 languages
+
 ## 0.2.1 - 2026-12-25
 
 - **Tariff comparison**: tariffs with a consumption limit (PEA 1.1.1 and MEA 1.1, up to 150 kWh per month) are no longer named as the cheapest when you use more. They are marked with `available: false` and listed last

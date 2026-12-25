@@ -21,13 +21,15 @@ _spec.loader.exec_module(report)
 OUT = Path(os.environ.get("OUT", ROOT / "docs/images"))
 OUT.mkdir(parents=True, exist_ok=True)
 
-SHORT = {"show_breakdown": False}
+NEW = {"show_tip": False, "show_appliances": False, "show_check": False, "show_history": False}
+SHORT = {"show_breakdown": False, **NEW}
 # file, width of one card, [(demo data, language, card options)], bill details open
 SHOTS = [
-    ("card.png", 460, [("top_tier", "en", {})], True),
+    ("card.png", 460, [("top_tier", "en", NEW)], True),
     ("themes.png", 400, [("top_tier", "en", SHORT), ("japan", "ja", {"theme": "gold", **SHORT}), ("quebec", "fr", {"theme": "light", **SHORT}), ("germany", "de", {"theme": "ocean", **SHORT})], False),
-    ("card_mobile.png", 390, [("tier_two", "en", {})], False),
-    ("card_tou.png", 390, [("ontario", "en", {"theme": "ocean", "show_daily": False})], True),
+    ("card_savings.png", 420, [("top_tier", "en", {"theme": "gold", "show_stairs": False, "show_daily": False, "show_breakdown": False, "show_extras": False}), ("germany", "de", {"show_stairs": False, "show_daily": False, "show_breakdown": False, "show_extras": False})], False),
+    ("card_mobile.png", 390, [("tier_two", "en", NEW)], False),
+    ("card_tou.png", 390, [("ontario", "en", {"theme": "ocean", "show_daily": False, **NEW})], True),
     ("card_steps.png", 390, [("taiwan", "en", {"theme": "gold", **SHORT})], False),
     ("card_compact.png", 390, [("tier_two", "en", {"theme": "light", "compact": True})], False),
 ]

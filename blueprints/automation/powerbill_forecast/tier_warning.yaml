@@ -1,0 +1,57 @@
+blueprint:
+  name: Powerbill Forecast - new price tier
+  description: >
+    Tells you when your consumption reaches the next, more expensive price tier.
+    Variables for your own actions: `warning_title`, `warning_text`, `tier`, `price`, `currency`.
+  domain: automation
+  source_url: https://github.com/mb26-dev/ha-powerbill-forecast/blob/main/blueprints/automation/powerbill_forecast/tier_warning.yaml
+  input:
+    forecast:
+      name: Powerbill Forecast
+      description: The forecast to watch.
+      selector:
+        config_entry:
+          integration: powerbill_forecast
+    first_tier:
+      name: Only from tier
+      description: Lower tiers are not reported.
+      default: 2
+      selector:
+        number:
+          min: 2
+          max: 20
+          mode: box
+    warning_actions:
+      name: Send the warning
+      description: >
+        For example a phone notification with the title "{{ warning_title }}" and the message
+        "{{ warning_text }}".
+      default: []
+      selector:
+        action: {}
+
+mode: queued
+
+variables:
+  first_tier: !input first_tier
+
+triggers:
+  - trigger: event
+    event_type: powerbill_forecast_tier_reached
+    event_data:
+      entry_id: !input forecast
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.tier | int >= first_tier | int }}"
+
+actions:
+  - variables:
+      tier: "{{ trigger.event.data.tier }}"
+      price: "{{ trigger.event.data.marginal_price }}"
+      currency: "{{ trigger.event.data.currency }}"
+      warning_title: "Electricity: tier {{ tier }} reached"
+      warning_text: >
+        {{ '%.0f' | format(trigger.event.data.kwh | float) }} kWh used. From now on every kWh costs
+        {{ '%.4f' | format(price | float) }} {{ currency }} (tier {{ tier }} of {{ trigger.event.data.tier_count }}).
+  - sequence: !input warning_actions

@@ -84,6 +84,24 @@ r_date: 検針日
 r_kwh: 使用量 (kWh)
 r_daily: 平均 {n} kWh/日、色は段階を示します
 r_footer: Home Assistant のご自宅のメーターから Powerbill Forecast が計算しました。これは概算であり請求書ではありません。実際の金額は電力会社の検針と端数処理によって決まります。
+tip_budget: 1日 {n} kWh 減らせば予算内
+tip_tier: 1日 {n} kWh 減らせば段階{t}のまま
+tip_shift: 1日 {n} kWh を{w}以外の時間へ
+tip_daily: 検針日まで1日 {n} kWh 減らす
+tip_save: {x} 節約
+check: 料金プラン比較
+check_n: 比較した請求: {n}件
+check_save: {t}なら1回の請求で {x} 節約
+check_best: すでに最安のプランです
+yours: 契約中
+appliances: 家電
+other: その他
+history: 請求履歴
+estimated: 推定
+e_tip: 節約のヒントを表示
+e_check: 料金プラン比較を表示
+e_appliances: 家電を表示
+e_history: 請求履歴を表示
 [months]
 1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
 1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
@@ -213,3 +231,17 @@ f.power: 電力 | 家電の平均電力。
 f.duration: 時間 | 運転時間。
 i.meter_missing: {name} の電力メーターが見つかりません | エンティティ `{entity}` は存在しません。設定 → デバイスとサービス → Powerbill Forecast → 設定 で新しいメーターを選択してください。
 i.tariff_expired: {name} の単価が古い可能性があります | 「{tariff}」の内蔵単価は {date} まで有効でした。Powerbill Forecast を更新するか、新しい単価を独自プランとして入力してください。
+s.compare.title: 家電と料金プラン比較
+s.compare.desc: すべて任意です。
+n.holidays: 祝日
+n.appliances: 家電ごとのメーター
+n.offers: 比較する他のプラン
+d.holidays: 国または地域(例: TH、DE-BY)。祝日は日曜日の単価になります。空欄 = 祝日なし。
+d.appliances: 電力量を測れるスマートプラグなど。カードに家電ごとの料金を表示し、残りは「その他」になります。
+d.offers: 1行に1件: 名前 | 単価または段階 | 月額 | 時間帯。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22。税と調整額は現在のプランと同じです。
+e.main_meter: メインのメーターは家電に選べません。
+e.invalid_offers: プランを読み取れません。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: 国または地域が不明です。例: TH、DE-BY
+sensor.tariff_saving: 他のプランでの節約額
+sensor.saving_tip: 節約のヒント
+sensor.appliance_cost: {appliance} の料金

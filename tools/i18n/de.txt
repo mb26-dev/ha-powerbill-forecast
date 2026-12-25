@@ -84,6 +84,24 @@ r_date: Ablesedatum
 r_kwh: Verbrauch (kWh)
 r_daily: Durchschnitt {n} kWh/Tag, Farbe nach Stufe
 r_footer: Berechnet von Powerbill Forecast mit deinem eigenen Stromzähler in Home Assistant. Dies ist eine Schätzung, keine Rechnung - Ablesung und Rundung des Versorgers bestimmen den Betrag.
+tip_budget: {n} kWh weniger pro Tag, und du bleibst im Budget
+tip_tier: {n} kWh weniger pro Tag, und du bleibst in Stufe {t}
+tip_shift: {n} kWh pro Tag aus {w} verschieben
+tip_daily: {n} kWh weniger pro Tag bis zur Ablesung
+tip_save: spart {x}
+check: Tarif-Check
+check_n: verglichene Rechnungen: {n}
+check_save: Mit {t} würdest du {x} pro Rechnung sparen
+check_best: Du hast schon den günstigsten Tarif
+yours: deiner
+appliances: Geräte
+other: Sonstiges
+history: Rechnungsverlauf
+estimated: geschätzt
+e_tip: Spartipp anzeigen
+e_check: Tarif-Check anzeigen
+e_appliances: Geräte anzeigen
+e_history: Rechnungsverlauf anzeigen
 [months]
 Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.
 Januar Februar März April Mai Juni Juli August September Oktober November Dezember
@@ -213,3 +231,17 @@ f.power: Leistung | Durchschnittliche Leistung des Geräts.
 f.duration: Dauer | Laufzeit.
 i.meter_missing: Stromzähler von {name} nicht gefunden | Die Entität `{entity}` gibt es nicht mehr. Wähle den neuen Zähler unter Einstellungen → Geräte & Dienste → Powerbill Forecast → Konfigurieren.
 i.tariff_expired: Preise von {name} sind vielleicht veraltet | Die eingebauten Preise von „{tariff}“ galten bis {date}. Aktualisiere Powerbill Forecast oder trage die neuen Preise als eigenen Tarif ein.
+s.compare.title: Geräte und Tarif-Check
+s.compare.desc: Alle Felder sind freiwillig.
+n.holidays: Feiertage
+n.appliances: Zähler einzelner Geräte
+n.offers: Andere Angebote zum Vergleichen
+d.holidays: Land oder Region, z. B. TH oder DE-BY. An Feiertagen gelten die Preise eines Sonntags. Leer = keine Feiertage.
+d.appliances: Zum Beispiel Steckdosen mit Energiemessung. Die Karte zeigt, was jedes Gerät kostet; der Rest ist „Sonstiges“.
+d.offers: Ein Angebot pro Zeile: Name | Preis oder Stufen | Monatsgebühr | Zeitfenster. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Steuern und Zuschlag bleiben wie in deinem Tarif.
+e.main_meter: Der Hauptzähler kann kein Gerät sein.
+e.invalid_offers: Die Angebote konnten nicht gelesen werden. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY
+sensor.tariff_saving: Mögliche Ersparnis mit anderem Tarif
+sensor.saving_tip: Spartipp
+sensor.appliance_cost: Kosten {appliance}

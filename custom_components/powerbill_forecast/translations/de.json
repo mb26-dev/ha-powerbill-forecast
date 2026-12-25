@@ -29,6 +29,7 @@
           "tier_basis": "Stufengrenzen gelten pro",
           "tier_mode": "Berechnung der Stufen",
           "windows": "Zeitfenster (Zeittarif)",
+          "holidays": "Feiertage",
           "price_entity": "Dynamischer Preis aus Entität",
           "season_tiers": "Preisstufen für eine Saison",
           "season_months": "Monate der Saison"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Ein Preis: 0.31. Stufen: 150=3.24, 400=4.22, *=4.42 (obere kWh = Preis, * = alles darüber). Feste Gebühr der erreichten Stufe: 200=120|910.",
           "windows": "Eins pro Zeile: Spitze mon-fri 16:00-21:00 = 0.45. Mit Vorzeichen (+0.05 oder -0.05) wird der Wert zum Stufenpreis addiert. Auch Monate sind möglich: nov-apr. Der erste Treffer zählt. Tage und Monate auf Englisch.",
+          "holidays": "Land oder Region, z. B. TH oder DE-BY. An Feiertagen gelten die Preise eines Sonntags. Leer = keine Feiertage.",
           "price_entity": "Für Stundentarife, z. B. Nord Pool, Tibber oder EPEX. Jede Stunde wird mit ihrem eigenen Preis berechnet. Ersetzt die Stufen.",
           "season_tiers": "Gleiches Format wie oben, gilt in den Monaten darunter.",
           "season_months": "Zum Beispiel jun-sep oder 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
           "co2": "Gramm CO₂ pro kWh deines Strommixes."
         }
+      },
+      "compare": {
+        "title": "Geräte und Tarif-Check",
+        "description": "Alle Felder sind freiwillig.",
+        "data": {
+          "appliances": "Zähler einzelner Geräte",
+          "offers": "Andere Angebote zum Vergleichen"
+        },
+        "data_description": {
+          "appliances": "Zum Beispiel Steckdosen mit Energiemessung. Die Karte zeigt, was jedes Gerät kostet; der Rest ist „Sonstiges“.",
+          "offers": "Ein Angebot pro Zeile: Name | Preis oder Stufen | Monatsgebühr | Zeitfenster. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Steuern und Zuschlag bleiben wie in deinem Tarif."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Bitte gib die Monate an, zum Beispiel jun-sep.",
       "ft_entity_required": "Bitte wähle die Entität, die den Zuschlag liefert.",
       "invalid_currency": "Bitte gib einen ISO-Code mit drei Buchstaben ein, z. B. EUR oder USD.",
-      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler."
+      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler.",
+      "main_meter": "Der Hauptzähler kann kein Gerät sein.",
+      "invalid_offers": "Die Angebote konnten nicht gelesen werden. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Für diesen Stromzähler gibt es schon eine Prognose."
@@ -104,7 +121,8 @@
           "meter": "Zähler und Tarif",
           "prices": "Preise deines Tarifs",
           "charges": "Gebühren und Steuern",
-          "extras": "Budget, Solar und CO₂"
+          "extras": "Budget, Solar und CO₂",
+          "compare": "Geräte und Tarif-Check"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Stufengrenzen gelten pro",
           "tier_mode": "Berechnung der Stufen",
           "windows": "Zeitfenster (Zeittarif)",
+          "holidays": "Feiertage",
           "price_entity": "Dynamischer Preis aus Entität",
           "season_tiers": "Preisstufen für eine Saison",
           "season_months": "Monate der Saison"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Ein Preis: 0.31. Stufen: 150=3.24, 400=4.22, *=4.42 (obere kWh = Preis, * = alles darüber). Feste Gebühr der erreichten Stufe: 200=120|910.",
           "windows": "Eins pro Zeile: Spitze mon-fri 16:00-21:00 = 0.45. Mit Vorzeichen (+0.05 oder -0.05) wird der Wert zum Stufenpreis addiert. Auch Monate sind möglich: nov-apr. Der erste Treffer zählt. Tage und Monate auf Englisch.",
+          "holidays": "Land oder Region, z. B. TH oder DE-BY. An Feiertagen gelten die Preise eines Sonntags. Leer = keine Feiertage.",
           "price_entity": "Für Stundentarife, z. B. Nord Pool, Tibber oder EPEX. Jede Stunde wird mit ihrem eigenen Preis berechnet. Ersetzt die Stufen.",
           "season_tiers": "Gleiches Format wie oben, gilt in den Monaten darunter.",
           "season_months": "Zum Beispiel jun-sep oder 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
           "co2": "Gramm CO₂ pro kWh deines Strommixes."
         }
+      },
+      "compare": {
+        "title": "Geräte und Tarif-Check",
+        "description": "Alle Felder sind freiwillig.",
+        "data": {
+          "appliances": "Zähler einzelner Geräte",
+          "offers": "Andere Angebote zum Vergleichen"
+        },
+        "data_description": {
+          "appliances": "Zum Beispiel Steckdosen mit Energiemessung. Die Karte zeigt, was jedes Gerät kostet; der Rest ist „Sonstiges“.",
+          "offers": "Ein Angebot pro Zeile: Name | Preis oder Stufen | Monatsgebühr | Zeitfenster. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Steuern und Zuschlag bleiben wie in deinem Tarif."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Bitte gib die Monate an, zum Beispiel jun-sep.",
       "ft_entity_required": "Bitte wähle die Entität, die den Zuschlag liefert.",
       "invalid_currency": "Bitte gib einen ISO-Code mit drei Buchstaben ein, z. B. EUR oder USD.",
-      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler."
+      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler.",
+      "main_meter": "Der Hauptzähler kann kein Gerät sein.",
+      "invalid_offers": "Die Angebote konnten nicht gelesen werden. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "CO₂-Ausstoß"
+      },
+      "tariff_saving": {
+        "name": "Mögliche Ersparnis mit anderem Tarif"
+      },
+      "saving_tip": {
+        "name": "Spartipp"
+      },
+      "appliance_cost": {
+        "name": "Kosten {appliance}"
       }
     },
     "binary_sensor": {

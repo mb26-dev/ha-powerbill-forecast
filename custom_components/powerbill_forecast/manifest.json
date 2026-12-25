@@ -9,6 +9,6 @@
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/mb26-dev/ha-powerbill-forecast/issues",
-  "requirements": [],
-  "version": "0.2.1"
+  "requirements": ["holidays>=0.60"],
+  "version": "0.3.0"
 }

@@ -64,6 +64,8 @@ class Preset:
     minimum: float = 0.0
     cycle_months: int = 1
     max_month_kwh: float | None = None  # the tariff is only available up to this consumption per month
+    provider: str = ""  # tariffs of the same provider are alternatives for the tariff check
+    holidays: str = ""  # country or region whose public holidays count as Sundays, e.g. TH or CA-ON
     valid_from: str = ""
     valid_until: str = ""
     vat_change: tuple[str, float] | None = None  # (first day, new VAT)
@@ -169,21 +171,24 @@ def parse_windows(text: str) -> tuple[Window, ...]:
     return tuple(windows)
 
 
-def window_at(when: datetime, windows: tuple[Window, ...]) -> int | None:
-    """Index of the window that is active at the local time `when`."""
+def window_at(when: datetime, windows: tuple[Window, ...], holidays: frozenset[date] = frozenset()) -> int | None:
+    """Index of the window that is active at the local time `when`; public holidays count as Sundays."""
     minute = when.hour * 60 + when.minute
+    weekday = 6 if holidays and when.date() in holidays else when.weekday()
     for i, w in enumerate(windows):
-        if when.weekday() in w.days and when.month in w.months and any(a <= minute < b for a, b in w.spans):
+        if weekday in w.days and when.month in w.months and any(a <= minute < b for a, b in w.spans):
             return i
     return None
 
 
-def split_windows(hours: list[tuple[datetime, float]], windows: tuple[Window, ...]) -> dict[int | None, float]:
+def split_windows(
+    hours: list[tuple[datetime, float]], windows: tuple[Window, ...], holidays: frozenset[date] = frozenset()
+) -> dict[int | None, float]:
     """Distribute hourly energy (local start of the hour, kWh) over the windows, in quarter hours."""
     out: dict[int | None, float] = {}
     for start, kwh in hours:
         for q in range(4):
-            idx = window_at(start + timedelta(minutes=15 * q), windows)
+            idx = window_at(start + timedelta(minutes=15 * q), windows, holidays)
             out[idx] = out.get(idx, 0.0) + kwh / 4
     return out
 
@@ -214,12 +219,20 @@ def _tepco(amps: int, fee: float) -> Preset:
 
 def _presets() -> dict[str, Preset]:
     th = {"country": "TH", "valid_from": "2026-09-01"}
-    on = {"country": "CA", "rebate": 15.7, "valid_from": "2026-11-01", "valid_until": "2027-10-31"}
+    pea, mea = {**th, "provider": "pea"}, {**th, "provider": "mea"}
+    # residential time-of-use below 22 kV (PEA 1.2) and below 12 kV (MEA 1.3): the same prices everywhere
+    th_tou = {"windows": parse_windows("Peak mon-fri 09:00-22:00 = 5.7982"), "holidays": "TH"}
+    on = {"country": "CA", "provider": "ontario", "rebate": 15.7, "valid_from": "2026-11-01", "valid_until": "2027-10-31"}
+    fr = {"country": "FR", "valid_from": "2026-08-01"}  # prices include all taxes
+    creuses = parse_windows("Heures creuses 22:00-06:00 = 0.1589")
+    us = {"country": "US", "provider": "pge", "daily_fee": 0.79343, "valid_from": "2026-06-01"}
     return {
-        "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **th),
-        "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
-        "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **th),
-        "mea_1_2": Preset("MEA 1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
+        "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **pea),
+        "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **pea),
+        "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **mea),
+        "mea_1_2": Preset("MEA 1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **mea),
+        "pea_tou": Preset("PEA 1.2 Residential time-of-use", _t("2.6369"), 24.62, 7.0, "THB", **th_tou, **pea),
+        "mea_tou": Preset("MEA 1.3 Residential time-of-use", _t("2.6369"), 24.62, 7.0, "THB", **th_tou, **mea),
         "vn_evn": Preset(
             "EVN Residential", _t("100=1901, 200=2289, 400=2894, 700=3456, *=3844"), 0.0, 8.0, "VND", "VN",
             valid_from="2026-11-01", valid_until="2027-03-31", vat_change=("2027-01-01", 10.0),
@@ -259,11 +272,37 @@ def _presets() -> dict[str, Preset]:
                 "Mid-peak mon-fri nov-apr 11:00-17:00 = 0.146\n"
                 "On-peak mon-fri may-oct 11:00-17:00 = 0.189\n"
                 "Mid-peak mon-fri may-oct 07:00-11:00, 17:00-19:00 = 0.146"
-            ), **on,
+            ), holidays="CA-ON", **on,
         ),
         "za_capetown": Preset(
             "City of Cape Town Domestic", _t("600=3.5982, *=4.2948"), 0.0, 15.0, "ZAR", "ZA",
             basis=BASIS_MONTH, daily_fee=2.14, valid_from="2026-07-01", valid_until="2027-06-30",
+        ),
+        "fr_base": Preset("EDF Tarif Bleu Base 6 kVA", _t("0.2001"), 15.86, 0.0, "EUR", provider="edf6", **fr),
+        "fr_hc": Preset("EDF Tarif Bleu Heures Creuses 6 kVA", _t("0.2142"), 15.86, 0.0, "EUR", windows=creuses, provider="edf6", **fr),
+        "fr_hc_9": Preset("EDF Tarif Bleu Heures Creuses 9 kVA", _t("0.2142"), 19.88, 0.0, "EUR", windows=creuses, provider="edf9", **fr),
+        "gb_cap": Preset(
+            "Ofgem price cap, average Jan-Mar 2027", _t("0.3269"), 0.0, 0.0, "GBP", "GB",
+            daily_fee=0.5477, valid_from="2027-01-01", valid_until="2027-03-31",
+        ),
+        "us_pge_elec": Preset(
+            "PG&E E-ELEC", _t("0.285"), 0.0, 0.0, "USD",
+            windows=parse_windows(
+                "Summer peak jun-sep 16:00-21:00 = 0.552\n"
+                "Summer part-peak jun-sep 15:00-16:00, 21:00-24:00 = 0.390\n"
+                "Summer off-peak jun-sep = 0.334\n"
+                "Winter peak oct-may 16:00-21:00 = 0.321\n"
+                "Winter part-peak oct-may 15:00-16:00, 21:00-24:00 = 0.299"
+            ), **us,
+        ),
+        "us_pge_ev2": Preset(
+            "PG&E EV2-A", _t("0.226"), 0.0, 0.0, "USD",
+            windows=parse_windows(
+                "Summer peak jun-sep 16:00-21:00 = 0.538\n"
+                "Summer part-peak jun-sep 15:00-16:00, 21:00-24:00 = 0.428\n"
+                "Winter peak oct-may 16:00-21:00 = 0.411\n"
+                "Winter part-peak oct-may 15:00-16:00, 21:00-24:00 = 0.394"
+            ), **us,
         ),
         "custom": Preset("Custom tariff", (Tier(INF, 0.30),), 0.0, 0.0, ""),
     }
@@ -319,6 +358,27 @@ def parse_tiers(text: str) -> tuple[Tier, ...]:
     if tiers[-1].limit != INF:
         tiers.append(Tier(INF, tiers[-1].rate, tiers[-1].fee))
     return tuple(tiers)
+
+
+def parse_offers(text: str) -> tuple[tuple[str, tuple[Tier, ...], float, tuple[Window, ...]], ...]:
+    """Other contracts for the tariff check, one per line: `<name> | <price or tiers> | <monthly fee> | <windows>`.
+
+    The monthly fee and the windows are optional; several windows are separated by semicolons.
+    """
+    offers = []
+    for line in (p.strip() for p in text.split("\n")):
+        if not line:
+            continue
+        name, *rest = (p.strip() for p in line.split("|"))
+        if not name or not rest or not rest[0] or len(rest) > 3:
+            raise ValueError("offer needs a name and a price")
+        fee = float(rest[1]) if len(rest) > 1 and rest[1] else 0.0
+        if not math.isfinite(fee):
+            raise ValueError("not a number")
+        offers.append((name[:60], parse_tiers(rest[0]), fee, parse_windows(rest[2]) if len(rest) > 2 else ()))
+    if len(offers) > 10:
+        raise ValueError("too many offers")
+    return tuple(offers)
 
 
 def format_tiers(tiers: tuple[Tier, ...]) -> str:

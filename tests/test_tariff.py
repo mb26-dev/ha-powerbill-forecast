@@ -207,6 +207,85 @@ def test_long_cycles():
     assert (ys.year, ys.month, ys.day, ye.month) == (2025, 11, 24, 12)
 
 
+def _package():
+    """tariff.py and contract.py as one package, without Home Assistant."""
+    import types
+
+    name = "pbf_pure"
+    if name not in sys.modules:
+        package = types.ModuleType(name)
+        package.__path__ = [str(_PATH.parent)]
+        sys.modules[name] = package
+    return importlib.import_module(f"{name}.contract"), importlib.import_module(f"{name}.calendar_days")
+
+
+def test_thai_time_of_use_and_holidays():
+    """PEA 1.2: weekdays 9-22 h are peak; weekends and public holidays are off-peak all day."""
+    windows = tariff.PRESETS["pea_tou"].windows
+    days = frozenset({datetime(2026, 12, 10).date()})
+    assert tariff.window_at(datetime(2026, 12, 9, 9, 0), windows, days) == 0
+    assert tariff.window_at(datetime(2026, 12, 9, 22, 0), windows, days) is None
+    assert tariff.window_at(datetime(2026, 12, 12, 12, 0), windows, days) is None  # Saturday
+    assert tariff.window_at(datetime(2026, 12, 10, 12, 0), windows, days) is None  # Constitution Day, a Thursday
+    p = tariff.PRESETS["pea_tou"]
+    bill = tariff.compute_bill(500, p.tiers, 0.1623, p.service_fee, p.vat, windows=windows, window_kwh={0: 200, None: 300})
+    approx(bill["energy"], 200 * 5.7982 + 300 * 2.6369, 0.006)
+
+
+def test_offers():
+    name, tiers, fee, windows = tariff.parse_offers("Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22\n\nFlat|0.28")[0]
+    assert (name, tiers[0].rate, fee, windows[0].price) == ("Night saver", 0.31, 12, 0.22)
+    assert tariff.parse_offers("Flat | 100=0.2, *=0.3")[0][1][0].limit == 100
+    for bad in ("Flat", "Flat |", "| 0.3", "Flat | x", "A | 1 | 2 | x", "A | 1 | nan", "\n".join(["A | 1"] * 11)):
+        try:
+            tariff.parse_offers(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
+def test_saving_tip():
+    contract, _ = _package()
+    start, end = datetime(2026, 11, 24, tzinfo=BKK), datetime(2026, 12, 24, tzinfo=BKK)
+    pea = contract.Contract.from_options({"tariff": "pea_1_2"})
+
+    def usage(kwh, **more):
+        return contract.Usage(kwh, start, end, 30, 0.1623, **more)
+
+    tip = contract.saving_tip(pea, usage(420), 200, 15, None)
+    assert tip["kind"] == "tier" and tip["tier"] == 2 and tip["kwh_per_day"] == 1.4  # 20 kWh in 15 days, rounded up
+    approx(tip["saving"], pea.bill(usage(420))["total"] - pea.bill(usage(399))["total"])
+    tip = contract.saving_tip(pea, usage(420), 200, 15, 1600)
+    assert tip["kind"] == "budget" and pea.bill(usage(420 - 15 * tip["kwh_per_day"]))["total"] <= 1600
+    assert contract.saving_tip(pea, usage(600), 200, 15, 1000)["kind"] == "daily"  # both goals are out of reach
+    assert contract.saving_tip(pea, usage(420), 420, 0, None) is None
+    tou = contract.Contract.from_options({"tariff": "pea_tou"})
+    tip = contract.saving_tip(tou, usage(450, window_kwh={0: 180.0, None: 270.0}), 200, 10, None)
+    assert tip["kind"] == "shift" and tip["window"] == "Peak"
+    approx(tip["saving"], (5.7982 - 2.6369) * 10 * 1.07, 0.01)
+
+
+def test_holiday_calendar():
+    try:
+        import holidays  # noqa: F401
+    except ImportError:
+        print("  (package holidays not installed - skipped)")
+        return
+    _, calendar_days = _package()
+    thai = {d.isoformat() for d in calendar_days.holiday_dates("TH", range(2026, 2028))}
+    assert {"2026-12-10", "2026-05-01", "2027-04-13"} <= thai
+    assert "2026-12-07" not in thai  # substitute day for 5 December: normal prices
+    ontario = {d.isoformat() for d in calendar_days.holiday_dates("CA-ON", range(2026, 2027))}
+    assert {"2026-02-16", "2026-08-03", "2026-12-28"} <= ontario and not {"2026-04-06", "2026-11-11"} & ontario
+    assert calendar_days.holiday_dates("de-by", range(2026, 2027))
+    for bad in ("XX", "Thailand", "DE-ZZ", "../x"):
+        try:
+            calendar_days.holiday_dates(bad, range(2026, 2027))
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

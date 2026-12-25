@@ -29,6 +29,7 @@
           "tier_basis": "Tier limits count per",
           "tier_mode": "How the tiers are charged",
           "windows": "Time-of-use windows",
+          "holidays": "Public holidays",
           "price_entity": "Dynamic price from entity",
           "season_tiers": "Seasonal tiers",
           "season_months": "Months of the seasonal tiers"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "One price: 0.31. Tiers: 150=3.24, 400=4.22, *=4.42 (upper kWh = price, * = everything above). A fixed fee for the tier reached: 200=120|910.",
           "windows": "One per line: Peak mon-fri 16:00-21:00 = 0.45. With a sign (+0.05 or -0.05) the value is added to the tier price. Months are possible too: nov-apr. The first match counts.",
+          "holidays": "Country or region, e.g. TH or DE-BY. On public holidays the prices of a Sunday apply. Empty = no holidays.",
           "price_entity": "For hourly tariffs, e.g. Nord Pool, Tibber or EPEX. Every hour is charged at its own price. Replaces the tiers.",
           "season_tiers": "Same format as above, used in the months below.",
           "season_months": "For example jun-sep or 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
           "co2": "Gram CO₂ per kWh of your electricity mix."
         }
+      },
+      "compare": {
+        "title": "Appliances and tariff check",
+        "description": "All fields are optional.",
+        "data": {
+          "appliances": "Meters of single appliances",
+          "offers": "Other offers to compare"
+        },
+        "data_description": {
+          "appliances": "For example smart plugs with energy measurement. The card shows what each appliance costs; the rest is \"Other\".",
+          "offers": "One offer per line: name | price or tiers | monthly fee | time windows. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Taxes and surcharge stay as in your tariff."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Please enter the months, for example jun-sep.",
       "ft_entity_required": "Please choose the entity that provides the surcharge.",
       "invalid_currency": "Please enter a three-letter ISO code, e.g. EUR or USD.",
-      "same_entity": "Consumption and export need different meters."
+      "same_entity": "Consumption and export need different meters.",
+      "main_meter": "The main meter cannot be an appliance.",
+      "invalid_offers": "The offers could not be read. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY"
     },
     "abort": {
       "already_configured": "This energy meter already has a forecast."
@@ -104,7 +121,8 @@
           "meter": "Meter and tariff",
           "prices": "Prices of your tariff",
           "charges": "Fees and taxes",
-          "extras": "Budget, solar and CO₂"
+          "extras": "Budget, solar and CO₂",
+          "compare": "Appliances and tariff check"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Tier limits count per",
           "tier_mode": "How the tiers are charged",
           "windows": "Time-of-use windows",
+          "holidays": "Public holidays",
           "price_entity": "Dynamic price from entity",
           "season_tiers": "Seasonal tiers",
           "season_months": "Months of the seasonal tiers"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "One price: 0.31. Tiers: 150=3.24, 400=4.22, *=4.42 (upper kWh = price, * = everything above). A fixed fee for the tier reached: 200=120|910.",
           "windows": "One per line: Peak mon-fri 16:00-21:00 = 0.45. With a sign (+0.05 or -0.05) the value is added to the tier price. Months are possible too: nov-apr. The first match counts.",
+          "holidays": "Country or region, e.g. TH or DE-BY. On public holidays the prices of a Sunday apply. Empty = no holidays.",
           "price_entity": "For hourly tariffs, e.g. Nord Pool, Tibber or EPEX. Every hour is charged at its own price. Replaces the tiers.",
           "season_tiers": "Same format as above, used in the months below.",
           "season_months": "For example jun-sep or 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
           "co2": "Gram CO₂ per kWh of your electricity mix."
         }
+      },
+      "compare": {
+        "title": "Appliances and tariff check",
+        "description": "All fields are optional.",
+        "data": {
+          "appliances": "Meters of single appliances",
+          "offers": "Other offers to compare"
+        },
+        "data_description": {
+          "appliances": "For example smart plugs with energy measurement. The card shows what each appliance costs; the rest is \"Other\".",
+          "offers": "One offer per line: name | price or tiers | monthly fee | time windows. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Taxes and surcharge stay as in your tariff."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Please enter the months, for example jun-sep.",
       "ft_entity_required": "Please choose the entity that provides the surcharge.",
       "invalid_currency": "Please enter a three-letter ISO code, e.g. EUR or USD.",
-      "same_entity": "Consumption and export need different meters."
+      "same_entity": "Consumption and export need different meters.",
+      "main_meter": "The main meter cannot be an appliance.",
+      "invalid_offers": "The offers could not be read. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "CO₂ emissions"
+      },
+      "tariff_saving": {
+        "name": "Possible saving with another tariff"
+      },
+      "saving_tip": {
+        "name": "Saving tip"
+      },
+      "appliance_cost": {
+        "name": "Cost {appliance}"
       }
     },
     "binary_sensor": {

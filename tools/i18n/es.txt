@@ -84,6 +84,24 @@ r_date: Fecha de lectura
 r_kwh: Consumo (kWh)
 r_daily: media {n} kWh/día, color según el tramo
 r_footer: Calculado por Powerbill Forecast con tu propio contador en Home Assistant. Es una estimación, no una factura: la lectura y el redondeo de la compañía determinan el importe.
+tip_budget: {n} kWh menos al día y sigues dentro del presupuesto
+tip_tier: {n} kWh menos al día y sigues en el tramo {t}
+tip_shift: Mueve {n} kWh al día fuera de {w}
+tip_daily: {n} kWh menos al día hasta la lectura
+tip_save: ahorra {x}
+check: Comparación de tarifas
+check_n: facturas comparadas: {n}
+check_save: Con {t} ahorrarías {x} por factura
+check_best: Ya tienes la mejor tarifa
+yours: la tuya
+appliances: Aparatos
+other: Otros
+history: Historial de facturas
+estimated: estimado
+e_tip: Mostrar consejo de ahorro
+e_check: Mostrar comparación de tarifas
+e_appliances: Mostrar aparatos
+e_history: Mostrar historial de facturas
 [months]
 ene feb mar abr may jun jul ago sept oct nov dic
 enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre
@@ -213,3 +231,17 @@ f.power: Potencia | Potencia media del aparato.
 f.duration: Duración | Tiempo de uso.
 i.meter_missing: No se encuentra el contador de {name} | La entidad `{entity}` ya no existe. Elige el nuevo contador en Ajustes → Dispositivos y servicios → Powerbill Forecast → Configurar.
 i.tariff_expired: Los precios de {name} pueden estar desactualizados | Los precios incluidos de «{tariff}» eran válidos hasta {date}. Actualiza Powerbill Forecast o introduce los nuevos precios como tarifa propia.
+s.compare.title: Aparatos y comparación de tarifas
+s.compare.desc: Todos los campos son opcionales.
+n.holidays: Días festivos
+n.appliances: Contadores de aparatos individuales
+n.offers: Otras ofertas para comparar
+d.holidays: País o región, p. ej. TH o DE-BY. En los festivos se aplican los precios del domingo. Vacío = sin festivos.
+d.appliances: Por ejemplo, enchufes con medición de energía. La tarjeta muestra lo que cuesta cada aparato; el resto es «Otros».
+d.offers: Una oferta por línea: nombre | precio o tramos | cuota mensual | franjas horarias. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Los impuestos y el recargo son los de tu tarifa.
+e.main_meter: El contador principal no puede ser un aparato.
+e.invalid_offers: No se pudieron leer las ofertas. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: País o región desconocidos. Ejemplos: TH, DE-BY
+sensor.tariff_saving: Ahorro posible con otra tarifa
+sensor.saving_tip: Consejo de ahorro
+sensor.appliance_cost: Coste de {appliance}

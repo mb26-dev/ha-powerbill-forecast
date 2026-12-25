@@ -1,7 +1,7 @@
 """Constants for Powerbill Forecast."""
 
 DOMAIN = "powerbill_forecast"
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 
 CARD_FILE = "powerbill-forecast-card.js"
 URL_FRONTEND = "/powerbill_forecast_static"
@@ -38,6 +38,9 @@ CONF_FEED_IN = "feed_in"
 CONF_NET_METERING = "net_metering"
 CONF_CO2 = "co2"
 CONF_CO2_ENTITY = "co2_entity"
+CONF_HOLIDAYS = "holidays"
+CONF_APPLIANCES = "appliances"
+CONF_OFFERS = "offers"
 
 FT_SOURCE_PEA = "pea"  # official PEA website (same Ft for PEA and MEA)
 FT_SOURCE_ENTITY = "entity"
@@ -63,6 +66,8 @@ EVENT_TIER_REACHED = "powerbill_forecast_tier_reached"
 EVENT_BUDGET_EXCEEDED = "powerbill_forecast_budget_exceeded"
 
 PROFILE_DAYS = 28  # how far back the time-of-use shares for the forecast look
+REVIEW_BILLS = 12  # finished bills shown on the card and used for the tariff check
+APPLIANCE_MINUTES = 5  # how often the appliance meters are read from the statistics
 ARCHIVE_LIMIT = 60  # finished bills kept for the history
 
 SERVICE_CALCULATE = "calculate_bill"

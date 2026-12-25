@@ -35,7 +35,8 @@ def _hours(start: datetime, end: datetime) -> list:
 
 def card_data(options: dict, kwh: float, *, now: datetime = NOW, day: int = 24, before: float = PREVIOUS_KWH, ft: float | None = None,
               export: float = 0.0, seed: int = 3, budget: float | None = None, advance: float | None = None,
-              co2: float | None = None, last_year: float | None = None, months: int | None = None) -> dict:
+              co2: float | None = None, last_year: float | None = None, months: int | None = None,
+              appliances: dict[str, float] | None = None, others: list | None = None, history: int = 0) -> dict:
     """The same structure as the coordinator delivers to the card."""
     deal = contract.Contract.from_options({**options, **({"cycle_months": months} if months else {})})
     months = deal.cycle_months
@@ -61,6 +62,36 @@ def card_data(options: dict, kwh: float, *, now: datetime = NOW, day: int = 24, 
     y_start, y_end = tariff.year_before(start, day, months, anchor)
     plan = deal.day_plan(now, current["tiers"][current["current_tier"] - 1]["rate"])
     minute = now.hour * 60 + now.minute
+    remaining = fc["days_remaining"]
+    used = appliances or {}
+    parts = sorted(((n, v) for n, v in used.items()), key=lambda x: -x[1])
+    parts = [*parts, ("", kwh - sum(used.values()))] if used else []
+    bills, cursor = [], start
+    for k in range(history):
+        begin, stop = tariff.previous_cycle(cursor, day, months, anchor)
+        cursor = begin
+        amount = round(before * (1 + 0.24 * math.sin(k * 0.9 + 0.4) + rnd.uniform(-0.05, 0.05)), 1) if k else before
+        bills.insert(0, (begin, stop, amount, k >= 5))
+    past = [
+        {"date": stop.date().isoformat(), "kwh": v, "tier": (b := bill(v, round((stop - begin).days), begin, stop, export))["current_tier"],
+         "total": b["total"], "estimated": old}
+        for begin, stop, v, old in bills
+    ]
+    check = None
+    if others and bills:
+        deals = [deal, *(contract.Contract.from_options({"tariff": o}) if isinstance(o, str) else deal.offer(*o) for o in others)]
+        sums = []
+        for d in deals:
+            total = 0.0
+            for begin, stop, v, _old in bills:
+                split = tariff.split_windows(_hours(begin, stop), d.windows) if d.windows else {}
+                total += d.bill(contract.Usage(v, begin, stop, round((stop - begin).days), ft, export, split))["total"]
+            sums.append(total / len(bills))
+        rows = sorted(
+            ({"tariff": d.name, "current": d is deal, "total": round(t, 2), "difference": round(t - sums[0], 2)} for d, t in zip(deals, sums, strict=True)),
+            key=lambda r: r["total"],
+        )
+        check = {"bills": len(bills), "best": rows[0]["tariff"], "saving": round(max(0.0, -rows[0]["difference"]), 2), "rows": rows}
     active = next((p for p in plan if p["from"] <= minute < p["to"]), None)
     return {
         "name": "Powerbill Forecast",
@@ -107,6 +138,16 @@ def card_data(options: dict, kwh: float, *, now: datetime = NOW, day: int = 24, 
             "export_kwh": export, "credit": current["solar"], "forecast_kwh": expected["export_kwh"], "forecast_credit": expected["solar"],
         },
         "co2": None if co2 is None else {"kg": round(kwh * co2 / 1000, 2), "forecast_kg": round(fc["kwh"] * co2 / 1000, 2), "factor": co2},
+        "bills": past,
+        "tariff_check": check,
+        "appliances": [
+            {"name": n, "entity": f"sensor.{i}" if n else None, "kwh": round(v, 2), "percent": round(v / kwh * 100, 1),
+             "cost": round(current["total"] * v / kwh, deal.decimals), "forecast": round(expected["total"] * v / kwh, deal.decimals)}
+            for i, (n, v) in enumerate(parts)
+        ],
+        "tip": contract.saving_tip(
+            deal, contract.Usage(fc["kwh"], start, end, round(fc["days_total"]), ft, export, shares, now=now), kwh, remaining, budget
+        ),
         "days_to_next_tier": tariff.days_until(current["kwh_to_next_tier"], fc["daily_rate"]),
         "recent_daily": round(recent, 3),
         "daily": daily,
@@ -151,13 +192,18 @@ GERMAN = {
 DEMO = {
     "now": NOW.isoformat(),
     "cards": {
-        "top_tier": card_data({"tariff": "pea_1_2"}, 447.53, ft=FT, budget=1900, co2=480, last_year=416),
-        "tier_two": card_data({"tariff": "pea_1_2"}, 362.0, ft=FT, budget=2000),
+        "top_tier": card_data({"tariff": "pea_1_2"}, 447.53, ft=FT, budget=1900, co2=480, last_year=416, history=12, others=["pea_tou"],
+            appliances={"Air conditioner": 212.4, "Fridge": 41.0, "Water heater": 27.8, "Washing machine": 11.4},
+        ),
+        "tier_two": card_data({"tariff": "pea_1_2"}, 362.0, ft=FT, history=4),
         "small_tariff": card_data({"tariff": "pea_1_1"}, 118.0, ft=FT, before=141.2),
-        "germany": card_data(GERMAN, 251.4, day=1, now=WORKDAY, before=268, export=84.2, advance=95, co2=363, last_year=301),
+        "germany": card_data(GERMAN, 251.4, day=1, now=WORKDAY, before=268, export=84.2, advance=95, co2=363, last_year=301, history=9,
+            others=[("Fix 24", tariff.parse_tiers("0.2790"), 10.9, ()), ("Nachtstrom Plus", tariff.parse_tiers("0.3350"), 9.9, tariff.parse_windows("Nacht 22:00-06:00 = 0.2150"))],
+            appliances={"Wärmepumpe": 96.0, "Wallbox": 52.5, "Kühlschrank": 14.1, "Server": 21.7, "Trockner": 9.3, "Spülmaschine": 8.8, "Backofen": 6.2, "TV": 5.0, "Lampen": 4.4},
+        ),
         "japan": card_data({"tariff": "jp_tepco_40"}, 288.0, day=5, before=402, ft=4.18, budget=16000, last_year=431),
         "quebec": card_data({"tariff": "ca_qc_d"}, 1610.0, day=1, now=NOW.replace(day=30), before=3080, budget=320, co2=2, last_year=3050),
-        "ontario": card_data({"tariff": "ca_on_tou"}, 512.0, day=1, now=WORKDAY, before=602, budget=90, last_year=690),
+        "ontario": card_data({"tariff": "ca_on_tou"}, 512.0, day=1, now=WORKDAY, before=602, budget=90, last_year=690, history=12, others=["ca_on_tiered"]),
         "taiwan": card_data({"tariff": "tw_taipower"}, 704.0, day=1, before=2050, last_year=1980),
     },
 }

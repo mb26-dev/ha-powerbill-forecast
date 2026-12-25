@@ -84,6 +84,24 @@ r_date: Data odczytu
 r_kwh: Zużycie (kWh)
 r_daily: średnio {n} kWh/dzień, kolor według progu
 r_footer: Obliczone przez Powerbill Forecast na podstawie Twojego licznika w Home Assistant. To szacunek, a nie faktura - o kwocie decydują odczyt i zaokrąglenia dostawcy.
+tip_budget: {n} kWh mniej dziennie i zmieścisz się w budżecie
+tip_tier: {n} kWh mniej dziennie i zostaniesz w progu {t}
+tip_shift: Przenieś {n} kWh dziennie poza {w}
+tip_daily: {n} kWh mniej dziennie do odczytu
+tip_save: oszczędność {x}
+check: Porównanie taryf
+check_n: porównane rachunki: {n}
+check_save: Taryfa {t} dałaby {x} oszczędności na rachunku
+check_best: Masz już najlepszą taryfę
+yours: twoja
+appliances: Urządzenia
+other: Pozostałe
+history: Historia rachunków
+estimated: szacunek
+e_tip: Pokaż wskazówkę oszczędzania
+e_check: Pokaż porównanie taryf
+e_appliances: Pokaż urządzenia
+e_history: Pokaż historię rachunków
 [months]
 sty lut mar kwi maj cze lip sie wrz paź lis gru
 styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień
@@ -213,3 +231,17 @@ f.power: Moc | Średnia moc urządzenia.
 f.duration: Czas trwania | Czas pracy.
 i.meter_missing: Nie znaleziono licznika {name} | Encja `{entity}` już nie istnieje. Wybierz nowy licznik w Ustawienia → Urządzenia oraz usługi → Powerbill Forecast → Konfiguruj.
 i.tariff_expired: Ceny {name} mogą być nieaktualne | Wbudowane ceny „{tariff}” obowiązywały do {date}. Zaktualizuj Powerbill Forecast albo wpisz nowe ceny jako własną taryfę.
+s.compare.title: Urządzenia i porównanie taryf
+s.compare.desc: Wszystkie pola są opcjonalne.
+n.holidays: Dni świąteczne
+n.appliances: Liczniki pojedynczych urządzeń
+n.offers: Inne oferty do porównania
+d.holidays: Kraj lub region, np. TH lub DE-BY. W święta obowiązują ceny niedzielne. Puste = bez świąt.
+d.appliances: Na przykład gniazdka z pomiarem energii. Karta pokazuje koszt każdego urządzenia; reszta to „Pozostałe”.
+d.offers: Jedna oferta w wierszu: nazwa | cena lub progi | opłata miesięczna | strefy czasowe. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Podatki i dopłata pozostają jak w twojej taryfie.
+e.main_meter: Licznik główny nie może być urządzeniem.
+e.invalid_offers: Nie udało się odczytać ofert. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: Nieznany kraj lub region. Przykłady: TH, DE-BY
+sensor.tariff_saving: Możliwa oszczędność z inną taryfą
+sensor.saving_tip: Wskazówka oszczędzania
+sensor.appliance_cost: Koszt {appliance}

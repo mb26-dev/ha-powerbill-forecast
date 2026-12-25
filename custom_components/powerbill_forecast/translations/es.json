@@ -29,6 +29,7 @@
           "tier_basis": "Los límites de los tramos cuentan por",
           "tier_mode": "Cálculo de los tramos",
           "windows": "Franjas horarias",
+          "holidays": "Días festivos",
           "price_entity": "Precio dinámico desde una entidad",
           "season_tiers": "Tramos de temporada",
           "season_months": "Meses de los tramos de temporada"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Un precio: 0.31. Tramos: 150=3.24, 400=4.22, *=4.42 (kWh máximo = precio, * = todo lo que supere). Cuota fija del tramo alcanzado: 200=120|910.",
           "windows": "Una por línea: Punta mon-fri 16:00-21:00 = 0.45. Con signo (+0.05 o -0.05), el valor se suma al precio del tramo. También meses: nov-apr. Cuenta la primera coincidencia. Días y meses en inglés.",
+          "holidays": "País o región, p. ej. TH o DE-BY. En los festivos se aplican los precios del domingo. Vacío = sin festivos.",
           "price_entity": "Para tarifas por horas, p. ej. Nord Pool, Tibber o PVPC. Cada hora se cobra a su propio precio. Sustituye a los tramos.",
           "season_tiers": "Mismo formato que arriba, para los meses de abajo.",
           "season_months": "Por ejemplo jun-sep o 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
           "co2": "Gramos de CO₂ por kWh de tu electricidad."
         }
+      },
+      "compare": {
+        "title": "Aparatos y comparación de tarifas",
+        "description": "Todos los campos son opcionales.",
+        "data": {
+          "appliances": "Contadores de aparatos individuales",
+          "offers": "Otras ofertas para comparar"
+        },
+        "data_description": {
+          "appliances": "Por ejemplo, enchufes con medición de energía. La tarjeta muestra lo que cuesta cada aparato; el resto es «Otros».",
+          "offers": "Una oferta por línea: nombre | precio o tramos | cuota mensual | franjas horarias. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Los impuestos y el recargo son los de tu tarifa."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Introduce los meses, por ejemplo jun-sep.",
       "ft_entity_required": "Elige la entidad que da el recargo.",
       "invalid_currency": "Introduce un código ISO de tres letras, p. ej. EUR o USD.",
-      "same_entity": "El consumo y los excedentes necesitan contadores distintos."
+      "same_entity": "El consumo y los excedentes necesitan contadores distintos.",
+      "main_meter": "El contador principal no puede ser un aparato.",
+      "invalid_offers": "No se pudieron leer las ofertas. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Este contador ya tiene una previsión."
@@ -104,7 +121,8 @@
           "meter": "Contador y tarifa",
           "prices": "Precios de tu tarifa",
           "charges": "Cuotas e impuestos",
-          "extras": "Presupuesto, solar y CO₂"
+          "extras": "Presupuesto, solar y CO₂",
+          "compare": "Aparatos y comparación de tarifas"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Los límites de los tramos cuentan por",
           "tier_mode": "Cálculo de los tramos",
           "windows": "Franjas horarias",
+          "holidays": "Días festivos",
           "price_entity": "Precio dinámico desde una entidad",
           "season_tiers": "Tramos de temporada",
           "season_months": "Meses de los tramos de temporada"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Un precio: 0.31. Tramos: 150=3.24, 400=4.22, *=4.42 (kWh máximo = precio, * = todo lo que supere). Cuota fija del tramo alcanzado: 200=120|910.",
           "windows": "Una por línea: Punta mon-fri 16:00-21:00 = 0.45. Con signo (+0.05 o -0.05), el valor se suma al precio del tramo. También meses: nov-apr. Cuenta la primera coincidencia. Días y meses en inglés.",
+          "holidays": "País o región, p. ej. TH o DE-BY. En los festivos se aplican los precios del domingo. Vacío = sin festivos.",
           "price_entity": "Para tarifas por horas, p. ej. Nord Pool, Tibber o PVPC. Cada hora se cobra a su propio precio. Sustituye a los tramos.",
           "season_tiers": "Mismo formato que arriba, para los meses de abajo.",
           "season_months": "Por ejemplo jun-sep o 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
           "co2": "Gramos de CO₂ por kWh de tu electricidad."
         }
+      },
+      "compare": {
+        "title": "Aparatos y comparación de tarifas",
+        "description": "Todos los campos son opcionales.",
+        "data": {
+          "appliances": "Contadores de aparatos individuales",
+          "offers": "Otras ofertas para comparar"
+        },
+        "data_description": {
+          "appliances": "Por ejemplo, enchufes con medición de energía. La tarjeta muestra lo que cuesta cada aparato; el resto es «Otros».",
+          "offers": "Una oferta por línea: nombre | precio o tramos | cuota mensual | franjas horarias. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Los impuestos y el recargo son los de tu tarifa."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Introduce los meses, por ejemplo jun-sep.",
       "ft_entity_required": "Elige la entidad que da el recargo.",
       "invalid_currency": "Introduce un código ISO de tres letras, p. ej. EUR o USD.",
-      "same_entity": "El consumo y los excedentes necesitan contadores distintos."
+      "same_entity": "El consumo y los excedentes necesitan contadores distintos.",
+      "main_meter": "El contador principal no puede ser un aparato.",
+      "invalid_offers": "No se pudieron leer las ofertas. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "Emisiones de CO₂"
+      },
+      "tariff_saving": {
+        "name": "Ahorro posible con otra tarifa"
+      },
+      "saving_tip": {
+        "name": "Consejo de ahorro"
+      },
+      "appliance_cost": {
+        "name": "Coste de {appliance}"
       }
     },
     "binary_sensor": {

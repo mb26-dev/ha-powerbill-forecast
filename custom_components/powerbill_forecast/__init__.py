@@ -147,15 +147,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         contract = coordinator.contract
         if call.data.get("tariff") and call.data["tariff"] != contract.key:
             contract = Contract.from_options({"tariff": call.data["tariff"]}, coordinator.currency)
-            await coordinator.load_recent_hours()
-        bill = coordinator.simulate(contract, "current", call.data["consumption"], call.data.get("export"))
+        bill = await coordinator.simulate(contract, "current", call.data["consumption"], call.data.get("export"))
         return {"tariff": contract.name, "currency": contract.currency, **bill}
 
     async def _compare(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(call)
         _data(coordinator)
         cycle = call.data["cycle"]
-        await coordinator.load_recent_hours()
         contracts = [coordinator.contract]
         keys = call.data.get("tariffs") or [
             k for k, p in PRESETS.items() if k != "custom" and p.currency == coordinator.currency
@@ -175,7 +173,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         rows = []
         try:
             for contract in contracts:
-                bill = coordinator.simulate(contract, cycle)
+                bill = await coordinator.simulate(contract, cycle)
                 rows.append(
                     {
                         "tariff": contract.name,

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-powerbill-forecast&category=integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=white" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.2.1"></a>
+  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.3.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=white" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -23,6 +23,10 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/themes.png" alt="The card in four themes and four languages: Thailand, Japan, Quebec and Germany" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_savings.png" alt="Saving tip, cost per appliance, tariff check and billing history in English and German" width="80%">
 </p>
 
 | Tiers and budget | Time-of-use | Six tiers, two-month bill | Compact |
@@ -44,7 +48,10 @@ Powerbill Forecast calculates your bill the way your utility does, and looks ahe
 - 🎯 **Budget** with warning before it is too late
 - 🕐 **Time-of-use and dynamic prices**, with the cheapest start for your appliances
 - ☀️ **Solar feed-in or net metering**
-- 🧾 **Tariff comparison** with your own consumption
+- 💡 **Tariff check**: with your real consumption, the card tells you how much another tariff would save you
+- 🔌 **Cost per appliance**: what the fridge, the washing machine or the air conditioner adds to the bill
+- 🌱 **Saving tip**: how many kWh less per day keep you within the budget or in the cheaper tier
+- 📊 **Billing history**: the last 12 bills at a glance
 - 📧 **Bill report** by e-mail in 10 languages, ready to compare with the paper bill
 - 📉 **Comparison** with the last cycle and with last year
 
@@ -52,13 +59,16 @@ Powerbill Forecast calculates your bill the way your utility does, and looks ahe
 
 | Country | Tariffs | Prices valid from | Not included |
 |---|---|---|---|
-| 🇹🇭 Thailand | PEA 1.1.1, PEA 1.1.2, MEA 1.1, MEA 1.2 (Ft read from the PEA website) | September 2026 | - |
+| 🇹🇭 Thailand | PEA 1.1.1, 1.1.2 and 1.2 time-of-use, MEA 1.1, 1.2 and 1.3 time-of-use, with public holidays (Ft read from the PEA website) | September 2026 | - |
 | 🇻🇳 Vietnam | EVN residential, 5 tiers | November 2026 | - |
 | 🇹🇼 Taiwan | Taipower residential, 6 tiers, summer prices | October 2025 | - |
 | 🇰🇷 South Korea | KEPCO residential low voltage, summer tiers | May 2023, surcharges Q4 2026 | extra tier above 1,000 kWh in summer and winter |
 | 🇯🇵 Japan | TEPCO Meter-Lighting B, 30 / 40 / 50 / 60 A | November 2026 | fuel adjustment and renewable levy: enter them as surcharge |
 | 🇮🇩 Indonesia | PLN R-1 (1300-2200 VA), R-2 / R-3 | October 2026 | regional street lighting tax: enter it as levy |
-| 🇨🇦 Canada | Hydro-Québec Rate D, BC Hydro tiered, Ontario RPP tiered and time-of-use | April / November 2026 | BC rate riders; Ontario delivery and regulatory charges, holidays count as normal days |
+| 🇨🇦 Canada | Hydro-Québec Rate D, BC Hydro tiered, Ontario RPP tiered and time-of-use | April / November 2026 | BC rate riders; Ontario delivery and regulatory charges |
+| 🇫🇷 France | EDF Tarif Bleu Base and Heures Creuses 6 kVA, Heures Creuses 9 kVA | August 2026, all taxes included | off-peak hours are set to 22:00-06:00; other hours: custom tariff |
+| 🇬🇧 Great Britain | Ofgem price cap, average for direct debit | January to March 2027 | regional prices: enter yours as custom tariff |
+| 🇺🇸 United States | PG&E E-ELEC and EV2-A | June 2026 | taxes, local fees, baseline plans (they depend on your climate zone) |
 | 🇿🇦 South Africa | City of Cape Town Domestic | July 2026 | - |
 
 Prices change. When built-in prices expire, Home Assistant shows a repair hint. **Is your utility missing?** Choose **Custom tariff** and enter the prices from your bill - or [open an issue](https://github.com/mb26-dev/ha-powerbill-forecast/issues) with a link to the official price list.
@@ -74,6 +84,7 @@ Prices change. When built-in prices expire, Home Assistant shows a repair hint. 
 | Peak and off-peak | `Peak mon-fri 07:00-11:00, 17:00-19:00 = 0.189` - one window per line |
 | Different in summer | `Peak jun-sep mon-fri 16:00-21:00 = 0.52` |
 | Grid fee by time of day | `High 17:00-20:00 = +0.05` - with a sign the value is added to the price |
+| Cheap on public holidays | Enter the country or region, e.g. `TH` or `DE-BY`: on holidays the prices of a Sunday apply |
 | Hourly market price | **Dynamic price from entity**, e.g. a Nord Pool, Tibber or EPEX sensor |
 
 Tier limits can count per billing cycle, per month or per day. Standing charges, VAT, levies, rebates, credits, demand charges, a minimum bill and billing cycles of up to 12 months are set in the next step.
@@ -114,8 +125,27 @@ The dashboard card is registered automatically - no resource to add.
 | **Prices** | Only for *Custom tariff*: price or tiers, time windows, dynamic price, seasonal tiers |
 | **Fees and taxes** | Service fee, daily charge, VAT, currency, surcharge per kWh, levy, rebate, credit, minimum bill, demand charge. Empty fields use the values of the tariff |
 | **Budget, solar and CO₂** | Budget per cycle, monthly advance payment, export meter with feed-in price or net metering, CO₂ intensity |
+| **Appliances and tariff check** | Energy meters of single appliances, and offers of other suppliers to compare |
 
 Everything can be changed later under **Configure**, one topic at a time. Energy in Wh or MWh and prices in cents or per MWh are converted automatically.
+
+### 🔌 Cost per appliance
+
+Choose the energy meters of your appliances, for example smart plugs. The card shows the share of each appliance in the bill; what is left is "Other". Fees and taxes are spread evenly over all kWh, so the parts always add up to the bill. Each appliance also gets its own sensor.
+
+### 💡 Would another tariff be cheaper?
+
+The card compares your tariff with
+
+- the **other tariffs of the same utility** (PEA, MEA, Ontario, EDF, PG&E), and
+- the **offers you enter**, one per line: `name | price or tiers | monthly fee | time windows`
+
+```text
+Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+Flat | 0.285 | 9.50
+```
+
+It takes up to 12 finished bills and the real consumption of every hour, so day and night prices are charged exactly as they would have been. The result is the average difference per bill. One-off costs, such as a new meter, are not included.
 
 ---
 
@@ -138,6 +168,9 @@ Everything can be changed later under **Configure**, one topic at a time. Energy
 | **Peak demand** | With a demand charge |
 | **Solar credit** | With an export meter |
 | **CO₂ emissions** | With a CO₂ intensity |
+| **Possible saving with another tariff** | Average saving per bill, `0` when you have the best tariff. Attributes: `best`, `rows`, `bills` |
+| **Saving tip** | Amount you can still save, with `kind`, `kwh_per_day` and the goal (`tier` or `window`) |
+| **Cost ...** | One per appliance, with `kwh`, `percent` and `forecast` |
 | **Top tier** | On when the most expensive tier is reached |
 | **Meter read now** (button) | Closes the bill at this moment |
 
@@ -163,6 +196,10 @@ theme: gold
 | `show_chips` | `true` | Price of the next kWh, distance to the next tier, average price, surcharge |
 | `show_stairs` | `true` | Tier staircase |
 | `show_extras` | `true` | Budget, price clock, solar, CO₂ and advance payments |
+| `show_tip` | `true` | Saving tip |
+| `show_appliances` | `true` | Cost per appliance |
+| `show_check` | `true` | Tariff check |
+| `show_history` | `true` | The last 12 bills |
 | `show_daily` | `true` | Daily energy bars (weeks for long cycles) |
 | `show_breakdown` | `true` | Collapsible bill details |
 | `animate` | `true` | Animations; *reduce motion* of the device is respected |
@@ -212,7 +249,7 @@ response_variable: run
 <details>
 <summary>Keys of the built-in tariffs</summary>
 
-`pea_1_1` · `pea_1_2` · `mea_1_1` · `mea_1_2` · `vn_evn` · `tw_taipower` · `kr_kepco` · `jp_tepco_30` · `jp_tepco_40` · `jp_tepco_50` · `jp_tepco_60` · `id_r1` · `id_r2` · `ca_qc_d` · `ca_bc_tiered` · `ca_on_tiered` · `ca_on_tou` · `za_capetown`
+`pea_1_1` · `pea_1_2` · `mea_1_1` · `mea_1_2` · `pea_tou` · `mea_tou` · `vn_evn` · `tw_taipower` · `kr_kepco` · `jp_tepco_30` · `jp_tepco_40` · `jp_tepco_50` · `jp_tepco_60` · `id_r1` · `id_r2` · `ca_qc_d` · `ca_bc_tiered` · `ca_on_tiered` · `ca_on_tou` · `fr_base` · `fr_hc` · `fr_hc_9` · `gb_cap` · `us_pge_elec` · `us_pge_ev2` · `za_capetown`
 
 </details>
 
@@ -225,18 +262,14 @@ response_variable: run
 | `powerbill_forecast_budget_exceeded` | The forecast is above the budget, once per cycle (`budget`, `forecast`) |
 | `powerbill_forecast_ft_changed` | PEA published a new Ft (`old`, `new`, `period`) |
 
-```yaml
-alias: Electricity budget warning
-triggers:
-  - trigger: event
-    event_type: powerbill_forecast_budget_exceeded
-actions:
-  - action: notify.notify
-    data:
-      message: >
-        The electricity bill will be about {{ trigger.event.data.forecast }} {{ trigger.event.data.currency }},
-        the budget is {{ trigger.event.data.budget }}.
-```
+### 🔔 Ready-made warnings
+
+| Blueprint | What it does | |
+|---|---|---|
+| **Budget warning** | Once per cycle when the forecast is above the budget, with the saving tip | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Fbudget_warning.yaml) |
+| **New price tier** | When the next, more expensive tier starts | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Ftier_warning.yaml) |
+
+Choose your forecast and add the notification, for example with `title: "{{ warning_title }}"` and `message: "{{ warning_text }}"`.
 
 ---
 
@@ -297,6 +330,7 @@ response_variable: report
 - The forecast is an estimate. The utility's own reading and rounding decide the final bill.
 - The forecast blends the average of the running cycle with the last 7 days; right after the start of a cycle, the previous cycle fills the gap. Time windows follow your habits of the last 28 days.
 - Time windows, dynamic prices and the demand charge need the long-term statistics of your energy meter (hourly values).
+- Bills from the time before the installation are estimated from the long-term statistics at today's prices and marked as estimated.
 - For seasonal prices, the month in the middle of the billing cycle decides.
 - Thai tariff 1.1.1 applies only while you stay at or below 150 kWh per month; pick the tariff that is printed on your bill.
 - The first finished cycle after the installation is stored quietly; reports start with the next meter reading.

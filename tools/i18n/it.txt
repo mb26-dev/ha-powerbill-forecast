@@ -84,6 +84,24 @@ r_date: Data lettura
 r_kwh: Consumo (kWh)
 r_daily: media {n} kWh/giorno, colore per scaglione
 r_footer: Calcolato da Powerbill Forecast con il tuo contatore in Home Assistant. È una stima, non una fattura: lettura e arrotondamenti del fornitore determinano l'importo.
+tip_budget: {n} kWh in meno al giorno e resti nel budget
+tip_tier: {n} kWh in meno al giorno e resti nello scaglione {t}
+tip_shift: Sposta {n} kWh al giorno fuori da {w}
+tip_daily: {n} kWh in meno al giorno fino alla lettura
+tip_save: risparmi {x}
+check: Confronto tariffe
+check_n: bollette confrontate: {n}
+check_save: Con {t} risparmieresti {x} a bolletta
+check_best: Hai già la tariffa migliore
+yours: la tua
+appliances: Elettrodomestici
+other: Altro
+history: Storico bollette
+estimated: stimato
+e_tip: Mostra il consiglio di risparmio
+e_check: Mostra il confronto tariffe
+e_appliances: Mostra gli elettrodomestici
+e_history: Mostra lo storico bollette
 [months]
 gen feb mar apr mag giu lug ago set ott nov dic
 gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre
@@ -213,3 +231,17 @@ f.power: Potenza | Potenza media dell'apparecchio.
 f.duration: Durata | Tempo di funzionamento.
 i.meter_missing: Contatore di {name} non trovato | L'entità `{entity}` non esiste più. Scegli il nuovo contatore in Impostazioni → Dispositivi e servizi → Powerbill Forecast → Configura.
 i.tariff_expired: I prezzi di {name} potrebbero essere superati | I prezzi inclusi di «{tariff}» erano validi fino al {date}. Aggiorna Powerbill Forecast o inserisci i nuovi prezzi come tariffa personale.
+s.compare.title: Elettrodomestici e confronto tariffe
+s.compare.desc: Tutti i campi sono facoltativi.
+n.holidays: Giorni festivi
+n.appliances: Contatori dei singoli elettrodomestici
+n.offers: Altre offerte da confrontare
+d.holidays: Paese o regione, ad es. TH o DE-BY. Nei giorni festivi valgono i prezzi della domenica. Vuoto = nessun festivo.
+d.appliances: Ad esempio prese con misura dell'energia. La scheda mostra quanto costa ogni apparecchio; il resto è «Altro».
+d.offers: Un'offerta per riga: nome | prezzo o scaglioni | quota mensile | fasce orarie. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Imposte e supplemento restano quelli della tua tariffa.
+e.main_meter: Il contatore principale non può essere un elettrodomestico.
+e.invalid_offers: Impossibile leggere le offerte. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: Paese o regione sconosciuti. Esempi: TH, DE-BY
+sensor.tariff_saving: Risparmio possibile con un'altra tariffa
+sensor.saving_tip: Consiglio di risparmio
+sensor.appliance_cost: Costo {appliance}

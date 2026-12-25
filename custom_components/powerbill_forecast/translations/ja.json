@@ -29,6 +29,7 @@
           "tier_basis": "段階の上限の単位",
           "tier_mode": "段階の計算方法",
           "windows": "時間帯別料金",
+          "holidays": "祝日",
           "price_entity": "エンティティからの変動単価",
           "season_tiers": "季節別の段階",
           "season_months": "季節別段階の月"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "単一単価: 31。段階: 120=29.85, 300=36.45, *=40.54 (上限 kWh = 単価、* = それ以上)。到達段階の固定料金: 200=120|910。",
           "windows": "1行に1つ: ピーク mon-fri 16:00-21:00 = 45。符号付き (+5 または -5) の値は段階の単価に加算されます。月も指定できます: nov-apr。最初に一致したものが有効です。曜日と月は英語で入力してください。",
+          "holidays": "国または地域(例: TH、DE-BY)。祝日は日曜日の単価になります。空欄 = 祝日なし。",
           "price_entity": "Nord Pool、Tibber、EPEX などの時間別料金用。各時間をその時間の単価で計算します。段階の代わりに使用されます。",
           "season_tiers": "上と同じ形式で、下の月に適用されます。",
           "season_months": "例: jun-sep または 7, 8"
@@ -81,6 +83,18 @@
           "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
           "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
         }
+      },
+      "compare": {
+        "title": "家電と料金プラン比較",
+        "description": "すべて任意です。",
+        "data": {
+          "appliances": "家電ごとのメーター",
+          "offers": "比較する他のプラン"
+        },
+        "data_description": {
+          "appliances": "電力量を測れるスマートプラグなど。カードに家電ごとの料金を表示し、残りは「その他」になります。",
+          "offers": "1行に1件: 名前 | 単価または段階 | 月額 | 時間帯。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22。税と調整額は現在のプランと同じです。"
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "月を入力してください。例: jun-sep",
       "ft_entity_required": "調整額のエンティティを選択してください。",
       "invalid_currency": "3文字の ISO コードを入力してください。例: JPY、USD",
-      "same_entity": "使用量と売電には別々のメーターが必要です。"
+      "same_entity": "使用量と売電には別々のメーターが必要です。",
+      "main_meter": "メインのメーターは家電に選べません。",
+      "invalid_offers": "プランを読み取れません。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY"
     },
     "abort": {
       "already_configured": "このメーターの予測はすでにあります。"
@@ -104,7 +121,8 @@
           "meter": "メーターと料金プラン",
           "prices": "料金プランの単価",
           "charges": "料金と税",
-          "extras": "予算・太陽光・CO₂"
+          "extras": "予算・太陽光・CO₂",
+          "compare": "家電と料金プラン比較"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "段階の上限の単位",
           "tier_mode": "段階の計算方法",
           "windows": "時間帯別料金",
+          "holidays": "祝日",
           "price_entity": "エンティティからの変動単価",
           "season_tiers": "季節別の段階",
           "season_months": "季節別段階の月"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "単一単価: 31。段階: 120=29.85, 300=36.45, *=40.54 (上限 kWh = 単価、* = それ以上)。到達段階の固定料金: 200=120|910。",
           "windows": "1行に1つ: ピーク mon-fri 16:00-21:00 = 45。符号付き (+5 または -5) の値は段階の単価に加算されます。月も指定できます: nov-apr。最初に一致したものが有効です。曜日と月は英語で入力してください。",
+          "holidays": "国または地域(例: TH、DE-BY)。祝日は日曜日の単価になります。空欄 = 祝日なし。",
           "price_entity": "Nord Pool、Tibber、EPEX などの時間別料金用。各時間をその時間の単価で計算します。段階の代わりに使用されます。",
           "season_tiers": "上と同じ形式で、下の月に適用されます。",
           "season_months": "例: jun-sep または 7, 8"
@@ -185,6 +205,18 @@
           "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
           "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
         }
+      },
+      "compare": {
+        "title": "家電と料金プラン比較",
+        "description": "すべて任意です。",
+        "data": {
+          "appliances": "家電ごとのメーター",
+          "offers": "比較する他のプラン"
+        },
+        "data_description": {
+          "appliances": "電力量を測れるスマートプラグなど。カードに家電ごとの料金を表示し、残りは「その他」になります。",
+          "offers": "1行に1件: 名前 | 単価または段階 | 月額 | 時間帯。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22。税と調整額は現在のプランと同じです。"
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "月を入力してください。例: jun-sep",
       "ft_entity_required": "調整額のエンティティを選択してください。",
       "invalid_currency": "3文字の ISO コードを入力してください。例: JPY、USD",
-      "same_entity": "使用量と売電には別々のメーターが必要です。"
+      "same_entity": "使用量と売電には別々のメーターが必要です。",
+      "main_meter": "メインのメーターは家電に選べません。",
+      "invalid_offers": "プランを読み取れません。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "CO₂ 排出量"
+      },
+      "tariff_saving": {
+        "name": "他のプランでの節約額"
+      },
+      "saving_tip": {
+        "name": "節約のヒント"
+      },
+      "appliance_cost": {
+        "name": "{appliance} の料金"
       }
     },
     "binary_sensor": {

@@ -1,0 +1,54 @@
+blueprint:
+  name: Powerbill Forecast - budget warning
+  description: >
+    Warns you once per billing cycle when the forecast bill is above your budget. Set the budget under
+    Settings - Devices & services - Powerbill Forecast - Configure. If a saving tip can still
+    bring you back into the budget, it is part of the message.
+    Variables for your own actions: `warning_title`, `warning_text`, `budget`, `forecast`, `currency`.
+  domain: automation
+  source_url: https://github.com/mb26-dev/ha-powerbill-forecast/blob/main/blueprints/automation/powerbill_forecast/budget_warning.yaml
+  input:
+    forecast:
+      name: Powerbill Forecast
+      description: The forecast to watch.
+      selector:
+        config_entry:
+          integration: powerbill_forecast
+    warning_actions:
+      name: Send the warning
+      description: >
+        For example a phone notification with the title "{{ warning_title }}" and the message
+        "{{ warning_text }}".
+      default: []
+      selector:
+        action: {}
+
+mode: queued
+
+variables:
+  forecast_entry: !input forecast
+
+triggers:
+  - trigger: event
+    event_type: powerbill_forecast_budget_exceeded
+    event_data:
+      entry_id: !input forecast
+
+actions:
+  - variables:
+      budget: "{{ trigger.event.data.budget }}"
+      forecast: "{{ trigger.event.data.forecast }}"
+      currency: "{{ trigger.event.data.currency }}"
+      tip: >
+        {% set ns = namespace(value='') %}
+        {% for e in integration_entities('powerbill_forecast') %}
+          {% if config_entry_id(e) == forecast_entry and state_attr(e, 'kind') == 'budget' %}
+            {% set ns.value = ' Use ' ~ state_attr(e, 'kwh_per_day') ~ ' kWh less per day to stay within the budget.' %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.value }}
+      warning_title: "Electricity: over budget"
+      warning_text: >
+        The bill will be about {{ '%.2f' | format(forecast | float) }} {{ currency }}, the budget is
+        {{ '%.2f' | format(budget | float) }} {{ currency }}. {{ tip }}
+  - sequence: !input warning_actions

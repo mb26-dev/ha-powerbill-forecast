@@ -84,6 +84,24 @@ r_date: Date de relevé
 r_kwh: Consommation (kWh)
 r_daily: moyenne {n} kWh/jour, couleur selon la tranche
 r_footer: Calculé par Powerbill Forecast à partir de votre compteur dans Home Assistant. Il s'agit d'une estimation et non d'une facture : le relevé et les arrondis du fournisseur déterminent le montant dû.
+tip_budget: {n} kWh de moins par jour pour rester dans le budget
+tip_tier: {n} kWh de moins par jour pour rester dans la tranche {t}
+tip_shift: Déplacez {n} kWh par jour hors de {w}
+tip_daily: {n} kWh de moins par jour jusqu'au relevé
+tip_save: économie {x}
+check: Comparaison des tarifs
+check_n: factures comparées : {n}
+check_save: Avec {t}, vous économiseriez {x} par facture
+check_best: Vous avez déjà le meilleur tarif
+yours: le vôtre
+appliances: Appareils
+other: Autres
+history: Historique des factures
+estimated: estimé
+e_tip: Afficher le conseil d'économie
+e_check: Afficher la comparaison des tarifs
+e_appliances: Afficher les appareils
+e_history: Afficher l'historique des factures
 [months]
 janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.
 janvier février mars avril mai juin juillet août septembre octobre novembre décembre
@@ -213,3 +231,17 @@ f.power: Puissance | Puissance moyenne de l'appareil.
 f.duration: Durée | Temps de fonctionnement.
 i.meter_missing: Compteur de {name} introuvable | L'entité `{entity}` n'existe plus. Choisissez le nouveau compteur dans Paramètres → Appareils et services → Powerbill Forecast → Configurer.
 i.tariff_expired: Les prix de {name} sont peut-être dépassés | Les prix intégrés de « {tariff} » étaient valables jusqu'au {date}. Mettez à jour Powerbill Forecast ou saisissez les nouveaux prix comme tarif personnalisé.
+s.compare.title: Appareils et comparaison des tarifs
+s.compare.desc: Tous les champs sont facultatifs.
+n.holidays: Jours fériés
+n.appliances: Compteurs des appareils
+n.offers: Autres offres à comparer
+d.holidays: Pays ou région, par ex. TH ou DE-BY. Les jours fériés, les prix du dimanche s'appliquent. Vide = aucun jour férié.
+d.appliances: Par exemple des prises avec mesure d'énergie. La carte montre le coût de chaque appareil ; le reste est « Autres ».
+d.offers: Une offre par ligne : nom | prix ou tranches | abonnement mensuel | plages horaires. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Les taxes et le supplément restent ceux de votre tarif.
+e.main_meter: Le compteur principal ne peut pas être un appareil.
+e.invalid_offers: Les offres n'ont pas pu être lues. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: Pays ou région inconnus. Exemples : TH, DE-BY
+sensor.tariff_saving: Économie possible avec un autre tarif
+sensor.saving_tip: Conseil d'économie
+sensor.appliance_cost: Coût {appliance}

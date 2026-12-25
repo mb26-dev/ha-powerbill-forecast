@@ -29,6 +29,7 @@
           "tier_basis": "Schijfgrenzen gelden per",
           "tier_mode": "Berekening van de schijven",
           "windows": "Tijdvensters",
+          "holidays": "Feestdagen",
           "price_entity": "Dynamische prijs uit entiteit",
           "season_tiers": "Schijven voor een seizoen",
           "season_months": "Maanden van het seizoen"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Eén prijs: 0.31. Schijven: 150=3.24, 400=4.22, *=4.42 (bovengrens kWh = prijs, * = alles daarboven). Vast bedrag voor de bereikte schijf: 200=120|910.",
           "windows": "Eén per regel: Piek mon-fri 16:00-21:00 = 0.45. Met een teken (+0.05 of -0.05) wordt de waarde bij de schijfprijs opgeteld. Maanden kunnen ook: nov-apr. De eerste overeenkomst telt. Dagen en maanden in het Engels.",
+          "holidays": "Land of regio, bijv. TH of DE-BY. Op feestdagen gelden de prijzen van een zondag. Leeg = geen feestdagen.",
           "price_entity": "Voor uurtarieven, bijv. Nord Pool, Tibber of EPEX. Elk uur wordt tegen zijn eigen prijs berekend. Vervangt de schijven.",
           "season_tiers": "Zelfde notatie als hierboven, geldt in de maanden hieronder.",
           "season_months": "Bijvoorbeeld jun-sep of 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
           "co2": "Gram CO₂ per kWh van je stroommix."
         }
+      },
+      "compare": {
+        "title": "Apparaten en tariefcheck",
+        "description": "Alle velden zijn optioneel.",
+        "data": {
+          "appliances": "Meters van losse apparaten",
+          "offers": "Andere aanbiedingen om te vergelijken"
+        },
+        "data_description": {
+          "appliances": "Bijvoorbeeld stekkers met energiemeting. De kaart toont wat elk apparaat kost; de rest is \"Overig\".",
+          "offers": "Eén aanbieding per regel: naam | prijs of schijven | maandbedrag | tijdvensters. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Belasting en toeslag blijven zoals in je tarief."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Vul de maanden in, bijvoorbeeld jun-sep.",
       "ft_entity_required": "Kies de entiteit die de toeslag levert.",
       "invalid_currency": "Vul een ISO-code van drie letters in, bijv. EUR of USD.",
-      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig."
+      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig.",
+      "main_meter": "De hoofdmeter kan geen apparaat zijn.",
+      "invalid_offers": "De aanbiedingen konden niet worden gelezen. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Deze energiemeter heeft al een prognose."
@@ -104,7 +121,8 @@
           "meter": "Meter en tarief",
           "prices": "Prijzen van je tarief",
           "charges": "Kosten en belastingen",
-          "extras": "Budget, zon en CO₂"
+          "extras": "Budget, zon en CO₂",
+          "compare": "Apparaten en tariefcheck"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Schijfgrenzen gelden per",
           "tier_mode": "Berekening van de schijven",
           "windows": "Tijdvensters",
+          "holidays": "Feestdagen",
           "price_entity": "Dynamische prijs uit entiteit",
           "season_tiers": "Schijven voor een seizoen",
           "season_months": "Maanden van het seizoen"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Eén prijs: 0.31. Schijven: 150=3.24, 400=4.22, *=4.42 (bovengrens kWh = prijs, * = alles daarboven). Vast bedrag voor de bereikte schijf: 200=120|910.",
           "windows": "Eén per regel: Piek mon-fri 16:00-21:00 = 0.45. Met een teken (+0.05 of -0.05) wordt de waarde bij de schijfprijs opgeteld. Maanden kunnen ook: nov-apr. De eerste overeenkomst telt. Dagen en maanden in het Engels.",
+          "holidays": "Land of regio, bijv. TH of DE-BY. Op feestdagen gelden de prijzen van een zondag. Leeg = geen feestdagen.",
           "price_entity": "Voor uurtarieven, bijv. Nord Pool, Tibber of EPEX. Elk uur wordt tegen zijn eigen prijs berekend. Vervangt de schijven.",
           "season_tiers": "Zelfde notatie als hierboven, geldt in de maanden hieronder.",
           "season_months": "Bijvoorbeeld jun-sep of 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
           "co2": "Gram CO₂ per kWh van je stroommix."
         }
+      },
+      "compare": {
+        "title": "Apparaten en tariefcheck",
+        "description": "Alle velden zijn optioneel.",
+        "data": {
+          "appliances": "Meters van losse apparaten",
+          "offers": "Andere aanbiedingen om te vergelijken"
+        },
+        "data_description": {
+          "appliances": "Bijvoorbeeld stekkers met energiemeting. De kaart toont wat elk apparaat kost; de rest is \"Overig\".",
+          "offers": "Eén aanbieding per regel: naam | prijs of schijven | maandbedrag | tijdvensters. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Belasting en toeslag blijven zoals in je tarief."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Vul de maanden in, bijvoorbeeld jun-sep.",
       "ft_entity_required": "Kies de entiteit die de toeslag levert.",
       "invalid_currency": "Vul een ISO-code van drie letters in, bijv. EUR of USD.",
-      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig."
+      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig.",
+      "main_meter": "De hoofdmeter kan geen apparaat zijn.",
+      "invalid_offers": "De aanbiedingen konden niet worden gelezen. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "CO₂-uitstoot"
+      },
+      "tariff_saving": {
+        "name": "Mogelijke besparing met ander tarief"
+      },
+      "saving_tip": {
+        "name": "Bespaartip"
+      },
+      "appliance_cost": {
+        "name": "Kosten {appliance}"
       }
     },
     "binary_sensor": {

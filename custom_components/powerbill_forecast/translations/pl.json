@@ -29,6 +29,7 @@
           "tier_basis": "Granice progów liczone na",
           "tier_mode": "Sposób naliczania progów",
           "windows": "Strefy czasowe",
+          "holidays": "Dni świąteczne",
           "price_entity": "Cena dynamiczna z encji",
           "season_tiers": "Progi sezonowe",
           "season_months": "Miesiące progów sezonowych"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Jedna cena: 0.31. Progi: 150=3.24, 400=4.22, *=4.42 (górna granica kWh = cena, * = wszystko powyżej). Stała opłata osiągniętego progu: 200=120|910.",
           "windows": "Jedna na wiersz: Szczyt mon-fri 16:00-21:00 = 0.45. Ze znakiem (+0.05 lub -0.05) wartość jest dodawana do ceny progu. Można podać miesiące: nov-apr. Liczy się pierwsze trafienie. Dni i miesiące po angielsku.",
+          "holidays": "Kraj lub region, np. TH lub DE-BY. W święta obowiązują ceny niedzielne. Puste = bez świąt.",
           "price_entity": "Dla taryf godzinowych, np. Nord Pool, Tibber lub EPEX. Każda godzina jest liczona po własnej cenie. Zastępuje progi.",
           "season_tiers": "Ten sam format co wyżej, dla miesięcy poniżej.",
           "season_months": "Na przykład jun-sep albo 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
           "co2": "Gramy CO₂ na kWh Twojej energii."
         }
+      },
+      "compare": {
+        "title": "Urządzenia i porównanie taryf",
+        "description": "Wszystkie pola są opcjonalne.",
+        "data": {
+          "appliances": "Liczniki pojedynczych urządzeń",
+          "offers": "Inne oferty do porównania"
+        },
+        "data_description": {
+          "appliances": "Na przykład gniazdka z pomiarem energii. Karta pokazuje koszt każdego urządzenia; reszta to „Pozostałe”.",
+          "offers": "Jedna oferta w wierszu: nazwa | cena lub progi | opłata miesięczna | strefy czasowe. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Podatki i dopłata pozostają jak w twojej taryfie."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Wpisz miesiące, na przykład jun-sep.",
       "ft_entity_required": "Wybierz encję, która podaje dopłatę.",
       "invalid_currency": "Wpisz trzyliterowy kod ISO, np. PLN lub EUR.",
-      "same_entity": "Zużycie i oddawanie wymagają różnych liczników."
+      "same_entity": "Zużycie i oddawanie wymagają różnych liczników.",
+      "main_meter": "Licznik główny nie może być urządzeniem.",
+      "invalid_offers": "Nie udało się odczytać ofert. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Ten licznik ma już prognozę."
@@ -104,7 +121,8 @@
           "meter": "Licznik i taryfa",
           "prices": "Ceny Twojej taryfy",
           "charges": "Opłaty i podatki",
-          "extras": "Budżet, słońce i CO₂"
+          "extras": "Budżet, słońce i CO₂",
+          "compare": "Urządzenia i porównanie taryf"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Granice progów liczone na",
           "tier_mode": "Sposób naliczania progów",
           "windows": "Strefy czasowe",
+          "holidays": "Dni świąteczne",
           "price_entity": "Cena dynamiczna z encji",
           "season_tiers": "Progi sezonowe",
           "season_months": "Miesiące progów sezonowych"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Jedna cena: 0.31. Progi: 150=3.24, 400=4.22, *=4.42 (górna granica kWh = cena, * = wszystko powyżej). Stała opłata osiągniętego progu: 200=120|910.",
           "windows": "Jedna na wiersz: Szczyt mon-fri 16:00-21:00 = 0.45. Ze znakiem (+0.05 lub -0.05) wartość jest dodawana do ceny progu. Można podać miesiące: nov-apr. Liczy się pierwsze trafienie. Dni i miesiące po angielsku.",
+          "holidays": "Kraj lub region, np. TH lub DE-BY. W święta obowiązują ceny niedzielne. Puste = bez świąt.",
           "price_entity": "Dla taryf godzinowych, np. Nord Pool, Tibber lub EPEX. Każda godzina jest liczona po własnej cenie. Zastępuje progi.",
           "season_tiers": "Ten sam format co wyżej, dla miesięcy poniżej.",
           "season_months": "Na przykład jun-sep albo 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
           "co2": "Gramy CO₂ na kWh Twojej energii."
         }
+      },
+      "compare": {
+        "title": "Urządzenia i porównanie taryf",
+        "description": "Wszystkie pola są opcjonalne.",
+        "data": {
+          "appliances": "Liczniki pojedynczych urządzeń",
+          "offers": "Inne oferty do porównania"
+        },
+        "data_description": {
+          "appliances": "Na przykład gniazdka z pomiarem energii. Karta pokazuje koszt każdego urządzenia; reszta to „Pozostałe”.",
+          "offers": "Jedna oferta w wierszu: nazwa | cena lub progi | opłata miesięczna | strefy czasowe. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Podatki i dopłata pozostają jak w twojej taryfie."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Wpisz miesiące, na przykład jun-sep.",
       "ft_entity_required": "Wybierz encję, która podaje dopłatę.",
       "invalid_currency": "Wpisz trzyliterowy kod ISO, np. PLN lub EUR.",
-      "same_entity": "Zużycie i oddawanie wymagają różnych liczników."
+      "same_entity": "Zużycie i oddawanie wymagają różnych liczników.",
+      "main_meter": "Licznik główny nie może być urządzeniem.",
+      "invalid_offers": "Nie udało się odczytać ofert. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "Emisja CO₂"
+      },
+      "tariff_saving": {
+        "name": "Możliwa oszczędność z inną taryfą"
+      },
+      "saving_tip": {
+        "name": "Wskazówka oszczędzania"
+      },
+      "appliance_cost": {
+        "name": "Koszt {appliance}"
       }
     },
     "binary_sensor": {

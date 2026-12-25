@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+import math
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from .tariff import (
@@ -81,6 +82,8 @@ class Contract:
     cycle_months: int
     dynamic: bool
     preset: Preset
+    holiday_code: str = ""  # country or region of the public holidays, e.g. TH or DE-BY
+    holidays: frozenset[date] = frozenset()  # filled by the coordinator
 
     @classmethod
     def from_options(cls, opts: dict[str, Any], default_currency: str = "") -> Contract:
@@ -122,7 +125,20 @@ class Contract:
             cycle_months=int(pick("cycle_months", preset.cycle_months)),
             dynamic=custom and bool(opts.get("price_entity")),
             preset=preset,
+            holiday_code=text("holidays").upper() or preset.holidays,
         )
+
+    def offer(self, name: str, tiers: tuple[Tier, ...], fee: float, windows: tuple[Window, ...]) -> Contract:
+        """Another contract with its own prices; taxes, surcharge and all other rules stay the same."""
+        return replace(
+            self, key="offer", name=name, tiers=tiers, basis=BASIS_CYCLE if len(tiers) == 1 else BASIS_MONTH, mode=MODE_PROGRESSIVE,
+            season_tiers=(), season_months=frozenset(), windows=windows, service_fee=fee, daily_fee=0.0, minimum=0.0,
+            demand_rate=0.0, dynamic=False, preset=PRESETS["custom"], vat=self.preset.vat if self.vat is None else self.vat,
+        )
+
+    def window_index(self, when: datetime) -> int | None:
+        """The active time window at a local time."""
+        return window_at(when, self.windows, self.holidays)
 
     @property
     def decimals(self) -> int:
@@ -163,7 +179,7 @@ class Contract:
             mode=self.mode,
             windows=self.windows,
             window_kwh=usage.window_kwh,
-            window_now=window_at(usage.now, self.windows) if usage.now and self.windows else None,
+            window_now=self.window_index(usage.now) if usage.now and self.windows else None,
             daily_fee=self.daily_fee,
             days=usage.days,
             demand_rate=self.demand_rate,
@@ -194,7 +210,7 @@ class Contract:
         segments: list[dict[str, Any]] = []
         for q in range(96):
             moment = day.replace(hour=q // 4, minute=q % 4 * 15, second=0, microsecond=0)
-            index = window_at(moment, self.windows)
+            index = self.window_index(moment)
             if segments and segments[-1]["index"] == index:
                 segments[-1]["to"] = (q + 1) * 15
                 continue
@@ -214,7 +230,7 @@ class Contract:
         """Average energy price of a run that starts at `start`."""
         steps = max(1, round(minutes / 5))
         prices = (
-            self.window_price(window_at(start + timedelta(minutes=5 * k), self.windows), tier_rate) for k in range(steps)
+            self.window_price(self.window_index(start + timedelta(minutes=5 * k)), tier_rate) for k in range(steps)
         )
         return sum(prices) / steps
 
@@ -225,3 +241,49 @@ class Contract:
         priced = [(round(self.run_price(start, minutes, tier_rate), 6), k) for k, start in enumerate(starts)]
         price, index = min(priced)
         return starts[index], price
+
+
+def saving_tip(deal: Contract, expected: Usage, kwh: float, remaining: float, budget: float | None) -> dict[str, Any] | None:
+    """The most useful way to a lower bill in the rest of the cycle.
+
+    budget: use less per day and stay within the budget; tier: stay in the cheaper tier;
+    shift: move consumption to the cheapest hours; daily: what one kWh less per day saves.
+    """
+    end = expected.kwh
+    if remaining < 1 or end <= kwh:
+        return None
+    daily = (end - kwh) / remaining
+
+    def total(value: float) -> float:
+        return deal.bill(replace(expected, kwh=value))["total"]
+
+    full = deal.bill(expected)
+
+    def tip(kind: str, per_day: float, **extra: Any) -> dict[str, Any]:
+        per_day = math.ceil(round(per_day * 10, 6)) / 10
+        saving = full["total"] - total(max(kwh, end - per_day * remaining))
+        return {"kind": kind, "kwh_per_day": per_day, "saving": round(saving, deal.decimals), **extra}
+
+    if budget and full["total"] > budget >= total(kwh):
+        low, high = kwh, end
+        for _ in range(40):
+            middle = (low + high) / 2
+            low, high = (middle, high) if total(middle) <= budget else (low, middle)
+        if (end - low) / remaining <= 0.5 * daily:
+            return tip("budget", (end - low) / remaining)
+    fixed_prices = any(not w.adjust for w in deal.windows)
+    tier = full["current_tier"]
+    if tier > 1 and not deal.dynamic and not fixed_prices:
+        too_much = full["tier_kwh"] - full["tiers"][tier - 2]["to"]
+        if 0 < too_much / remaining <= 0.3 * daily:
+            return tip("tier", too_much / remaining, tier=tier - 1)
+    if deal.windows and not deal.dynamic:
+        rate = full["tiers"][tier - 1]["rate"]
+        used = [i for i, v in expected.window_kwh.items() if v > 0]
+        prices = {i: deal.window_price(i, rate) for i in used}
+        if len(set(prices.values())) > 1:
+            dear = max(prices, key=lambda i: prices[i])
+            if dear is not None and expected.window_kwh[dear] / sum(expected.window_kwh.values()) * daily >= 1:
+                gain = (prices[dear] - min(prices.values())) * remaining * deal.tax_factor(expected.end)
+                return {"kind": "shift", "kwh_per_day": 1.0, "saving": round(gain, deal.decimals), "window": deal.windows[dear].name}
+    return tip("daily", 1.0) if daily > 1 else None

@@ -29,6 +29,7 @@
           "tier_basis": "Les limites des tranches valent par",
           "tier_mode": "Calcul des tranches",
           "windows": "Plages horaires",
+          "holidays": "Jours fériés",
           "price_entity": "Prix dynamique depuis une entité",
           "season_tiers": "Tranches saisonnières",
           "season_months": "Mois des tranches saisonnières"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Un seul prix : 0.31. Tranches : 150=3.24, 400=4.22, *=4.42 (kWh maximum = prix, * = tout au-delà). Frais fixes de la tranche atteinte : 200=120|910.",
           "windows": "Une par ligne : Pointe mon-fri 16:00-21:00 = 0.45. Avec un signe (+0.05 ou -0.05), la valeur s'ajoute au prix de la tranche. Mois possibles : nov-apr. La première correspondance compte. Jours et mois en anglais.",
+          "holidays": "Pays ou région, par ex. TH ou DE-BY. Les jours fériés, les prix du dimanche s'appliquent. Vide = aucun jour férié.",
           "price_entity": "Pour les tarifs horaires, p. ex. Nord Pool, Tibber ou EPEX. Chaque heure est facturée à son propre prix. Remplace les tranches.",
           "season_tiers": "Même format que ci-dessus, pour les mois ci-dessous.",
           "season_months": "Par exemple jun-sep ou 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "L'énergie injectée est déduite de la consommation ; seul l'excédent est payé.",
           "co2": "Grammes de CO₂ par kWh de votre électricité."
         }
+      },
+      "compare": {
+        "title": "Appareils et comparaison des tarifs",
+        "description": "Tous les champs sont facultatifs.",
+        "data": {
+          "appliances": "Compteurs des appareils",
+          "offers": "Autres offres à comparer"
+        },
+        "data_description": {
+          "appliances": "Par exemple des prises avec mesure d'énergie. La carte montre le coût de chaque appareil ; le reste est « Autres ».",
+          "offers": "Une offre par ligne : nom | prix ou tranches | abonnement mensuel | plages horaires. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Les taxes et le supplément restent ceux de votre tarif."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Saisissez les mois, par exemple jun-sep.",
       "ft_entity_required": "Choisissez l'entité qui fournit le supplément.",
       "invalid_currency": "Saisissez un code ISO à trois lettres, p. ex. EUR ou USD.",
-      "same_entity": "La consommation et l'injection ont besoin de compteurs différents."
+      "same_entity": "La consommation et l'injection ont besoin de compteurs différents.",
+      "main_meter": "Le compteur principal ne peut pas être un appareil.",
+      "invalid_offers": "Les offres n'ont pas pu être lues. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY"
     },
     "abort": {
       "already_configured": "Ce compteur a déjà une prévision."
@@ -104,7 +121,8 @@
           "meter": "Compteur et tarif",
           "prices": "Prix de votre tarif",
           "charges": "Frais et taxes",
-          "extras": "Budget, solaire et CO₂"
+          "extras": "Budget, solaire et CO₂",
+          "compare": "Appareils et comparaison des tarifs"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Les limites des tranches valent par",
           "tier_mode": "Calcul des tranches",
           "windows": "Plages horaires",
+          "holidays": "Jours fériés",
           "price_entity": "Prix dynamique depuis une entité",
           "season_tiers": "Tranches saisonnières",
           "season_months": "Mois des tranches saisonnières"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Un seul prix : 0.31. Tranches : 150=3.24, 400=4.22, *=4.42 (kWh maximum = prix, * = tout au-delà). Frais fixes de la tranche atteinte : 200=120|910.",
           "windows": "Une par ligne : Pointe mon-fri 16:00-21:00 = 0.45. Avec un signe (+0.05 ou -0.05), la valeur s'ajoute au prix de la tranche. Mois possibles : nov-apr. La première correspondance compte. Jours et mois en anglais.",
+          "holidays": "Pays ou région, par ex. TH ou DE-BY. Les jours fériés, les prix du dimanche s'appliquent. Vide = aucun jour férié.",
           "price_entity": "Pour les tarifs horaires, p. ex. Nord Pool, Tibber ou EPEX. Chaque heure est facturée à son propre prix. Remplace les tranches.",
           "season_tiers": "Même format que ci-dessus, pour les mois ci-dessous.",
           "season_months": "Par exemple jun-sep ou 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "L'énergie injectée est déduite de la consommation ; seul l'excédent est payé.",
           "co2": "Grammes de CO₂ par kWh de votre électricité."
         }
+      },
+      "compare": {
+        "title": "Appareils et comparaison des tarifs",
+        "description": "Tous les champs sont facultatifs.",
+        "data": {
+          "appliances": "Compteurs des appareils",
+          "offers": "Autres offres à comparer"
+        },
+        "data_description": {
+          "appliances": "Par exemple des prises avec mesure d'énergie. La carte montre le coût de chaque appareil ; le reste est « Autres ».",
+          "offers": "Une offre par ligne : nom | prix ou tranches | abonnement mensuel | plages horaires. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Les taxes et le supplément restent ceux de votre tarif."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Saisissez les mois, par exemple jun-sep.",
       "ft_entity_required": "Choisissez l'entité qui fournit le supplément.",
       "invalid_currency": "Saisissez un code ISO à trois lettres, p. ex. EUR ou USD.",
-      "same_entity": "La consommation et l'injection ont besoin de compteurs différents."
+      "same_entity": "La consommation et l'injection ont besoin de compteurs différents.",
+      "main_meter": "Le compteur principal ne peut pas être un appareil.",
+      "invalid_offers": "Les offres n'ont pas pu être lues. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "Émissions de CO₂"
+      },
+      "tariff_saving": {
+        "name": "Économie possible avec un autre tarif"
+      },
+      "saving_tip": {
+        "name": "Conseil d'économie"
+      },
+      "appliance_cost": {
+        "name": "Coût {appliance}"
       }
     },
     "binary_sensor": {

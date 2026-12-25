@@ -84,6 +84,24 @@ r_date: Opnamedatum
 r_kwh: Verbruik (kWh)
 r_daily: gemiddeld {n} kWh/dag, kleur per schijf
 r_footer: Berekend door Powerbill Forecast met je eigen energiemeter in Home Assistant. Dit is een schatting, geen factuur - de meteropname en afronding van de leverancier bepalen het bedrag.
+tip_budget: {n} kWh minder per dag en je blijft binnen budget
+tip_tier: {n} kWh minder per dag en je blijft in schijf {t}
+tip_shift: Verplaats {n} kWh per dag uit {w}
+tip_daily: {n} kWh minder per dag tot de meteropname
+tip_save: bespaart {x}
+check: Tariefcheck
+check_n: vergeleken rekeningen: {n}
+check_save: Met {t} bespaar je {x} per rekening
+check_best: Je hebt al het beste tarief
+yours: jouw tarief
+appliances: Apparaten
+other: Overig
+history: Rekeninghistorie
+estimated: geschat
+e_tip: Bespaartip tonen
+e_check: Tariefcheck tonen
+e_appliances: Apparaten tonen
+e_history: Rekeninghistorie tonen
 [months]
 jan feb mrt apr mei jun jul aug sep okt nov dec
 januari februari maart april mei juni juli augustus september oktober november december
@@ -213,3 +231,17 @@ f.power: Vermogen | Gemiddeld vermogen van het apparaat.
 f.duration: Duur | Looptijd.
 i.meter_missing: Energiemeter van {name} niet gevonden | De entiteit `{entity}` bestaat niet meer. Kies de nieuwe meter via Instellingen → Apparaten en diensten → Powerbill Forecast → Configureren.
 i.tariff_expired: Prijzen van {name} zijn mogelijk verouderd | De ingebouwde prijzen van "{tariff}" golden tot {date}. Werk Powerbill Forecast bij of vul de nieuwe prijzen in als eigen tarief.
+s.compare.title: Apparaten en tariefcheck
+s.compare.desc: Alle velden zijn optioneel.
+n.holidays: Feestdagen
+n.appliances: Meters van losse apparaten
+n.offers: Andere aanbiedingen om te vergelijken
+d.holidays: Land of regio, bijv. TH of DE-BY. Op feestdagen gelden de prijzen van een zondag. Leeg = geen feestdagen.
+d.appliances: Bijvoorbeeld stekkers met energiemeting. De kaart toont wat elk apparaat kost; de rest is "Overig".
+d.offers: Eén aanbieding per regel: naam | prijs of schijven | maandbedrag | tijdvensters. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Belasting en toeslag blijven zoals in je tarief.
+e.main_meter: De hoofdmeter kan geen apparaat zijn.
+e.invalid_offers: De aanbiedingen konden niet worden gelezen. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22
+e.invalid_holidays: Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY
+sensor.tariff_saving: Mogelijke besparing met ander tarief
+sensor.saving_tip: Bespaartip
+sensor.appliance_cost: Kosten {appliance}

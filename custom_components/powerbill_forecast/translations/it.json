@@ -29,6 +29,7 @@
           "tier_basis": "I limiti degli scaglioni valgono per",
           "tier_mode": "Calcolo degli scaglioni",
           "windows": "Fasce orarie",
+          "holidays": "Giorni festivi",
           "price_entity": "Prezzo dinamico da entità",
           "season_tiers": "Scaglioni stagionali",
           "season_months": "Mesi degli scaglioni stagionali"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Un prezzo: 0.31. Scaglioni: 150=3.24, 400=4.22, *=4.42 (kWh massimi = prezzo, * = tutto oltre). Quota fissa dello scaglione raggiunto: 200=120|910.",
           "windows": "Una per riga: Punta mon-fri 16:00-21:00 = 0.45. Con il segno (+0.05 o -0.05) il valore si somma al prezzo dello scaglione. Anche mesi: nov-apr. Vale la prima corrispondenza. Giorni e mesi in inglese.",
+          "holidays": "Paese o regione, ad es. TH o DE-BY. Nei giorni festivi valgono i prezzi della domenica. Vuoto = nessun festivo.",
           "price_entity": "Per tariffe orarie, ad es. Nord Pool, Tibber o PUN. Ogni ora è calcolata al proprio prezzo. Sostituisce gli scaglioni.",
           "season_tiers": "Stesso formato di sopra, valido nei mesi sotto.",
           "season_months": "Per esempio jun-sep o 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
           "co2": "Grammi di CO₂ per kWh della tua elettricità."
         }
+      },
+      "compare": {
+        "title": "Elettrodomestici e confronto tariffe",
+        "description": "Tutti i campi sono facoltativi.",
+        "data": {
+          "appliances": "Contatori dei singoli elettrodomestici",
+          "offers": "Altre offerte da confrontare"
+        },
+        "data_description": {
+          "appliances": "Ad esempio prese con misura dell'energia. La scheda mostra quanto costa ogni apparecchio; il resto è «Altro».",
+          "offers": "Un'offerta per riga: nome | prezzo o scaglioni | quota mensile | fasce orarie. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Imposte e supplemento restano quelli della tua tariffa."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Inserisci i mesi, per esempio jun-sep.",
       "ft_entity_required": "Scegli l'entità che fornisce il supplemento.",
       "invalid_currency": "Inserisci un codice ISO di tre lettere, ad es. EUR o USD.",
-      "same_entity": "Consumo e immissione richiedono contatori diversi."
+      "same_entity": "Consumo e immissione richiedono contatori diversi.",
+      "main_meter": "Il contatore principale non può essere un elettrodomestico.",
+      "invalid_offers": "Impossibile leggere le offerte. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Questo contatore ha già una previsione."
@@ -104,7 +121,8 @@
           "meter": "Contatore e tariffa",
           "prices": "Prezzi della tua tariffa",
           "charges": "Quote e imposte",
-          "extras": "Budget, solare e CO₂"
+          "extras": "Budget, solare e CO₂",
+          "compare": "Elettrodomestici e confronto tariffe"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "I limiti degli scaglioni valgono per",
           "tier_mode": "Calcolo degli scaglioni",
           "windows": "Fasce orarie",
+          "holidays": "Giorni festivi",
           "price_entity": "Prezzo dinamico da entità",
           "season_tiers": "Scaglioni stagionali",
           "season_months": "Mesi degli scaglioni stagionali"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Un prezzo: 0.31. Scaglioni: 150=3.24, 400=4.22, *=4.42 (kWh massimi = prezzo, * = tutto oltre). Quota fissa dello scaglione raggiunto: 200=120|910.",
           "windows": "Una per riga: Punta mon-fri 16:00-21:00 = 0.45. Con il segno (+0.05 o -0.05) il valore si somma al prezzo dello scaglione. Anche mesi: nov-apr. Vale la prima corrispondenza. Giorni e mesi in inglese.",
+          "holidays": "Paese o regione, ad es. TH o DE-BY. Nei giorni festivi valgono i prezzi della domenica. Vuoto = nessun festivo.",
           "price_entity": "Per tariffe orarie, ad es. Nord Pool, Tibber o PUN. Ogni ora è calcolata al proprio prezzo. Sostituisce gli scaglioni.",
           "season_tiers": "Stesso formato di sopra, valido nei mesi sotto.",
           "season_months": "Per esempio jun-sep o 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
           "co2": "Grammi di CO₂ per kWh della tua elettricità."
         }
+      },
+      "compare": {
+        "title": "Elettrodomestici e confronto tariffe",
+        "description": "Tutti i campi sono facoltativi.",
+        "data": {
+          "appliances": "Contatori dei singoli elettrodomestici",
+          "offers": "Altre offerte da confrontare"
+        },
+        "data_description": {
+          "appliances": "Ad esempio prese con misura dell'energia. La scheda mostra quanto costa ogni apparecchio; il resto è «Altro».",
+          "offers": "Un'offerta per riga: nome | prezzo o scaglioni | quota mensile | fasce orarie. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Imposte e supplemento restano quelli della tua tariffa."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Inserisci i mesi, per esempio jun-sep.",
       "ft_entity_required": "Scegli l'entità che fornisce il supplemento.",
       "invalid_currency": "Inserisci un codice ISO di tre lettere, ad es. EUR o USD.",
-      "same_entity": "Consumo e immissione richiedono contatori diversi."
+      "same_entity": "Consumo e immissione richiedono contatori diversi.",
+      "main_meter": "Il contatore principale non può essere un elettrodomestico.",
+      "invalid_offers": "Impossibile leggere le offerte. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "Emissioni di CO₂"
+      },
+      "tariff_saving": {
+        "name": "Risparmio possibile con un'altra tariffa"
+      },
+      "saving_tip": {
+        "name": "Consiglio di risparmio"
+      },
+      "appliance_cost": {
+        "name": "Costo {appliance}"
       }
     },
     "binary_sensor": {

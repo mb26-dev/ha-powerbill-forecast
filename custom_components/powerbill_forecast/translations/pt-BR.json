@@ -29,6 +29,7 @@
           "tier_basis": "Limites das faixas valem por",
           "tier_mode": "Cálculo das faixas",
           "windows": "Postos horários",
+          "holidays": "Feriados",
           "price_entity": "Preço dinâmico de uma entidade",
           "season_tiers": "Faixas sazonais",
           "season_months": "Meses das faixas sazonais"
@@ -36,6 +37,7 @@
         "data_description": {
           "tiers": "Um preço: 0.31. Faixas: 150=3.24, 400=4.22, *=4.42 (kWh máximo = preço, * = tudo acima). Taxa fixa da faixa atingida: 200=120|910.",
           "windows": "Um por linha: Ponta mon-fri 18:00-21:00 = 0.45. Com sinal (+0.05 ou -0.05), o valor é somado ao preço da faixa. Meses também: nov-apr. Vale a primeira correspondência. Dias e meses em inglês.",
+          "holidays": "País ou região, por ex. TH ou DE-BY. Nos feriados valem os preços de domingo. Vazio = sem feriados.",
           "price_entity": "Para tarifas horárias, p. ex. Nord Pool, Tibber ou EPEX. Cada hora é cobrada pelo próprio preço. Substitui as faixas.",
           "season_tiers": "Mesmo formato acima, usado nos meses abaixo.",
           "season_months": "Por exemplo jun-sep ou 7, 8."
@@ -81,6 +83,18 @@
           "net_metering": "A energia injetada é descontada do consumo; só o excedente é pago.",
           "co2": "Gramas de CO₂ por kWh da sua eletricidade."
         }
+      },
+      "compare": {
+        "title": "Aparelhos e comparação de tarifas",
+        "description": "Todos os campos são opcionais.",
+        "data": {
+          "appliances": "Medidores de aparelhos individuais",
+          "offers": "Outras ofertas para comparar"
+        },
+        "data_description": {
+          "appliances": "Por exemplo, tomadas com medição de energia. O cartão mostra quanto custa cada aparelho; o resto é \"Outros\".",
+          "offers": "Uma oferta por linha: nome | preço ou faixas | taxa mensal | horários. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Impostos e adicional continuam como na sua tarifa."
+        }
       }
     },
     "error": {
@@ -90,7 +104,10 @@
       "invalid_months": "Informe os meses, por exemplo jun-sep.",
       "ft_entity_required": "Escolha a entidade que fornece o adicional.",
       "invalid_currency": "Informe um código ISO de três letras, p. ex. BRL ou USD.",
-      "same_entity": "Consumo e injeção precisam de medidores diferentes."
+      "same_entity": "Consumo e injeção precisam de medidores diferentes.",
+      "main_meter": "O medidor principal não pode ser um aparelho.",
+      "invalid_offers": "Não foi possível ler as ofertas. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY"
     },
     "abort": {
       "already_configured": "Este medidor já tem uma previsão."
@@ -104,7 +121,8 @@
           "meter": "Medidor e tarifa",
           "prices": "Preços da sua tarifa",
           "charges": "Taxas e impostos",
-          "extras": "Orçamento, solar e CO₂"
+          "extras": "Orçamento, solar e CO₂",
+          "compare": "Aparelhos e comparação de tarifas"
         }
       },
       "meter": {
@@ -133,6 +151,7 @@
           "tier_basis": "Limites das faixas valem por",
           "tier_mode": "Cálculo das faixas",
           "windows": "Postos horários",
+          "holidays": "Feriados",
           "price_entity": "Preço dinâmico de uma entidade",
           "season_tiers": "Faixas sazonais",
           "season_months": "Meses das faixas sazonais"
@@ -140,6 +159,7 @@
         "data_description": {
           "tiers": "Um preço: 0.31. Faixas: 150=3.24, 400=4.22, *=4.42 (kWh máximo = preço, * = tudo acima). Taxa fixa da faixa atingida: 200=120|910.",
           "windows": "Um por linha: Ponta mon-fri 18:00-21:00 = 0.45. Com sinal (+0.05 ou -0.05), o valor é somado ao preço da faixa. Meses também: nov-apr. Vale a primeira correspondência. Dias e meses em inglês.",
+          "holidays": "País ou região, por ex. TH ou DE-BY. Nos feriados valem os preços de domingo. Vazio = sem feriados.",
           "price_entity": "Para tarifas horárias, p. ex. Nord Pool, Tibber ou EPEX. Cada hora é cobrada pelo próprio preço. Substitui as faixas.",
           "season_tiers": "Mesmo formato acima, usado nos meses abaixo.",
           "season_months": "Por exemplo jun-sep ou 7, 8."
@@ -185,6 +205,18 @@
           "net_metering": "A energia injetada é descontada do consumo; só o excedente é pago.",
           "co2": "Gramas de CO₂ por kWh da sua eletricidade."
         }
+      },
+      "compare": {
+        "title": "Aparelhos e comparação de tarifas",
+        "description": "Todos os campos são opcionais.",
+        "data": {
+          "appliances": "Medidores de aparelhos individuais",
+          "offers": "Outras ofertas para comparar"
+        },
+        "data_description": {
+          "appliances": "Por exemplo, tomadas com medição de energia. O cartão mostra quanto custa cada aparelho; o resto é \"Outros\".",
+          "offers": "Uma oferta por linha: nome | preço ou faixas | taxa mensal | horários. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Impostos e adicional continuam como na sua tarifa."
+        }
       }
     },
     "error": {
@@ -194,7 +226,10 @@
       "invalid_months": "Informe os meses, por exemplo jun-sep.",
       "ft_entity_required": "Escolha a entidade que fornece o adicional.",
       "invalid_currency": "Informe um código ISO de três letras, p. ex. BRL ou USD.",
-      "same_entity": "Consumo e injeção precisam de medidores diferentes."
+      "same_entity": "Consumo e injeção precisam de medidores diferentes.",
+      "main_meter": "O medidor principal não pode ser um aparelho.",
+      "invalid_offers": "Não foi possível ler as ofertas. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
+      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY"
     }
   },
   "selector": {
@@ -295,6 +330,15 @@
       },
       "co2": {
         "name": "Emissões de CO₂"
+      },
+      "tariff_saving": {
+        "name": "Economia possível com outra tarifa"
+      },
+      "saving_tip": {
+        "name": "Dica de economia"
+      },
+      "appliance_cost": {
+        "name": "Custo {appliance}"
       }
     },
     "binary_sensor": {

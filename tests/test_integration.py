@@ -176,7 +176,7 @@ async def test_comparison_respects_consumption_limits(hass: HomeAssistant) -> No
     await start(hass, OLD)
     answer = await ask(hass, "compare_tariffs", cycle="current")
     available = {r["key"]: r["available"] for r in answer["tariffs"]}
-    assert available == {"pea_1_1": False, "mea_1_1": False, "pea_1_2": True, "mea_1_2": True}
+    assert available == {"pea_1_1": False, "mea_1_1": False, "pea_1_2": True, "mea_1_2": True, "pea_tou": True, "mea_tou": True}
     assert answer["cheapest"].startswith("PEA 1.1.2") and not answer["tariffs"][-1]["available"]
 
 
@@ -185,6 +185,44 @@ async def test_comparison_for_a_small_household(hass: HomeAssistant) -> None:
     await start(hass, OLD)
     answer = await ask(hass, "compare_tariffs", cycle="current")
     assert all(r["available"] for r in answer["tariffs"]) and "1.1" in answer["cheapest"] and "up to 150" in answer["cheapest"]
+
+
+async def test_appliances_history_and_tariff_check(hass: HomeAssistant) -> None:
+    await seed(hass)
+    offer = "Cheap | 2.0 | 0\nNight | 9 | 0 | Night 22:00-06:00 = 1"
+    entry = await start(hass, {**OLD, "appliances": [EXPORT], "offers": offer})
+    data = hass.states.get("sensor.powerbill_forecast_forecast_bill").attributes["card_data"]
+    # history: the statistics cover 420 days
+    assert len(data["bills"]) == 12 and [b["date"] for b in data["bills"]] == sorted(b["date"] for b in data["bills"])
+    assert data["bills"][0]["estimated"] is True and data["bills"][-1]["total"] == data["previous"]["bill"]["total"]
+    # appliances: 0.1 of 0.6 kWh per hour
+    plug, other = data["appliances"]
+    assert plug["percent"] == pytest.approx(16.7, abs=0.4) and other["entity"] is None
+    assert plug["cost"] + other["cost"] == pytest.approx(data["bill"]["total"], abs=0.02)
+    costs = [s for s in hass.states.async_all("sensor") if "cost" in s.entity_id]
+    assert len(costs) == 1 and float(costs[0].state) == plug["cost"]
+    # tariff check: own tariff, time-of-use of the same utility and both offers; nothing of MEA, nothing limited to 150 kWh
+    check = data["tariff_check"]
+    names = {r["tariff"]: r for r in check["rows"]}
+    assert set(names) == {"PEA 1.1.2 Residential (over 150 kWh/month)", "PEA 1.2 Residential time-of-use", "Cheap", "Night"}
+    assert check["best"] == "Cheap" and check["bills"] == 12 and check["saving"] == -names["Cheap"]["difference"] > 0
+    kwh = sum(b["kwh"] for b in data["bills"]) / 12
+    assert names["Cheap"]["total"] == pytest.approx(kwh * (2.0 + 0.1623) * 1.07, abs=0.1)
+    assert names["Night"]["total"] == pytest.approx(kwh * (9 * 16 / 24 + 8 / 24 + 0.1623) * 1.07, abs=0.5)
+    assert float(hass.states.get("sensor.powerbill_forecast_possible_saving_with_another_tariff").state) == check["saving"]
+    # an appliance that is removed takes its entity along
+    hass.config_entries.async_update_entry(entry, options=OLD)
+    await hass.async_block_till_done()
+    assert not [s for s in hass.states.async_all("sensor") if "cost" in s.entity_id]
+    data = hass.states.get("sensor.powerbill_forecast_forecast_bill").attributes["card_data"]
+    assert data["appliances"] == [] and data["tariff_check"]["saving"] >= 0
+
+
+async def test_new_installation_without_history(hass: HomeAssistant) -> None:
+    await seed(hass, 3)
+    await start(hass, {**OLD, "appliances": ["sensor.not_there"]})
+    data = hass.states.get("sensor.powerbill_forecast_forecast_bill").attributes["card_data"]
+    assert data["bills"] == [] and data["tariff_check"] is None and data["appliances"][0]["kwh"] == 0
 
 
 async def test_missing_meter_and_expired_tariff(hass: HomeAssistant, freezer) -> None:
@@ -217,9 +255,9 @@ async def test_setup_dialog(hass: HomeAssistant) -> None:
     assert step["step_id"] == "prices"
     step = await go(tier_basis="cycle", tier_mode="progressive")
     assert step["errors"] == {"tiers": "tiers_required"}
-    step = await go(tiers="a=b", tier_basis="cycle", tier_mode="progressive", windows="x", season_tiers="0.3")
-    assert step["errors"] == {"tiers": "invalid_tiers", "windows": "invalid_windows", "season_months": "invalid_months"}
-    step = await go(tiers="600=0.11; *=0.13", tier_basis="month", tier_mode="progressive", windows="Peak mon-fri 16:00-21:00 = +0.05")
+    step = await go(tiers="a=b", tier_basis="cycle", tier_mode="progressive", windows="x", season_tiers="0.3", holidays="Mars")
+    assert step["errors"] == {"holidays": "invalid_holidays", "tiers": "invalid_tiers", "windows": "invalid_windows", "season_months": "invalid_months"}
+    step = await go(tiers="600=0.11; *=0.13", tier_basis="month", tier_mode="progressive", windows="Peak mon-fri 16:00-21:00 = +0.05", holidays="ca-on")
     assert step["step_id"] == "charges"
     step = await go(ft_source="entity", currency="dollar")
     assert step["errors"] == {"ft_entity": "ft_entity_required", "currency": "invalid_currency"}
@@ -228,6 +266,10 @@ async def test_setup_dialog(hass: HomeAssistant) -> None:
     step = await go(net_metering=False, export_entity=METER)
     assert step["errors"] == {"export_entity": "same_entity"}
     step = await go(net_metering=False, budget=200)
+    assert step["step_id"] == "compare"
+    step = await go(appliances=[METER], offers="Broken")
+    assert step["errors"] == {"appliances": "main_meter", "offers": "invalid_offers"}
+    step = await go(offers="Flat | 0.12 | 5")
     assert step["type"] is FlowResultType.CREATE_ENTRY and step["title"] == "Home"
     assert step["data"]["currency"] == "CAD" and "name" not in step["data"]
     await hass.async_block_till_done()
@@ -237,7 +279,7 @@ async def test_setup_dialog(hass: HomeAssistant) -> None:
 
     # change to a built-in tariff: the old prices, fees and the currency must disappear
     menu = await hass.config_entries.options.async_init(entry.entry_id)
-    assert menu["type"] is FlowResultType.MENU and menu["menu_options"] == ["meter", "prices", "charges", "extras"]
+    assert menu["type"] is FlowResultType.MENU and menu["menu_options"] == ["meter", "prices", "charges", "extras", "compare"]
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "meter"})
     step = await hass.config_entries.options.async_configure(
         menu["flow_id"], {"source_entity": METER, "meter_type": "lifetime", "tariff": "ca_on_tou", "reset_day": 1}
@@ -259,7 +301,7 @@ async def test_options_of_the_old_version(hass: HomeAssistant) -> None:
     await seed(hass, 40)
     entry = await start(hass, OLD)
     menu = await hass.config_entries.options.async_init(entry.entry_id)
-    assert menu["menu_options"] == ["meter", "charges", "extras"]
+    assert menu["menu_options"] == ["meter", "charges", "extras", "compare"]
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "extras"})
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"net_metering": False, "budget": 1500})
     assert step["type"] is FlowResultType.CREATE_ENTRY
