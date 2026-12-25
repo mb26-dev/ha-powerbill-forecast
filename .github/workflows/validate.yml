@@ -39,6 +39,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - run: pip install holidays
       - run: python tests/test_tariff.py
       - run: python tests/test_report.py
       - run: python tools/build_i18n.py --check
@@ -53,7 +54,7 @@ jobs:
           python-version: "3.13"
       - name: Install Home Assistant
         run: |
-          pip install pytest-homeassistant-custom-component
+          pip install pytest-homeassistant-custom-component holidays
           pip install $(python -c "import json, pathlib, homeassistant; p = pathlib.Path(homeassistant.__file__).parent / 'components'; print(*(r for c in ('frontend', 'http', 'recorder', 'file_upload', 'image_upload') if (p / c / 'manifest.json').exists() for r in json.loads((p / c / 'manifest.json').read_text()).get('requirements', [])))")
       - run: pytest tests/test_integration.py -q --asyncio-mode=auto --show-capture=no
 
