@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-25
+
+- **Tariff comparison**: tariffs with a consumption limit (PEA 1.1.1 and MEA 1.1, up to 150 kWh per month) are no longer named as the cheapest when you use more. They are marked with `available: false` and listed last
+
 ## 0.2.0 - 2026-12-25
 
 Powerbill Forecast goes international: 18 built-in tariffs in 8 countries, 10 languages, and a tariff engine for contracts anywhere in the world. Existing setups keep working without any change.

@@ -128,6 +128,11 @@ class Contract:
     def decimals(self) -> int:
         return money_decimals(self.currency)
 
+    def available_for(self, kwh: float, months: int) -> bool:
+        """False when the utility does not offer this tariff for such a high consumption."""
+        limit = self.preset.max_month_kwh
+        return limit is None or kwh / max(1, months) <= limit
+
     def vat_for(self, end: datetime) -> float:
         """VAT of a cycle; a changed rate counts from the first cycle that ends after the change."""
         return self.preset.vat_on(end.date()) if self.vat is None else self.vat

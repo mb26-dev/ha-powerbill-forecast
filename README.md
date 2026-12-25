@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-powerbill-forecast&category=integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=white" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.2.0"></a>
+  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.2.1"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=white" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -176,7 +176,7 @@ All options are available in the visual editor. The card works on phones and wal
 | Action | What it returns |
 |---|---|
 | `powerbill_forecast.calculate_bill` | The complete bill for any consumption, also in another built-in tariff |
-| `powerbill_forecast.compare_tariffs` | Your consumption in other tariffs, sorted by price |
+| `powerbill_forecast.compare_tariffs` | Your consumption in other tariffs, sorted by price. Tariffs with a consumption limit you exceed are marked `available: false` and come last |
 | `powerbill_forecast.appliance_cost` | Cost of one run, and the cheapest start within 24 hours |
 | `powerbill_forecast.export_history` | All finished bills as a list and as CSV |
 | `powerbill_forecast.build_report` | Subject, HTML and text of the bill report |

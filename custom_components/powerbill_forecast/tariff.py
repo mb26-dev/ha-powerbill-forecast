@@ -63,6 +63,7 @@ class Preset:
     rebate: float = 0.0  # percent
     minimum: float = 0.0
     cycle_months: int = 1
+    max_month_kwh: float | None = None  # the tariff is only available up to this consumption per month
     valid_from: str = ""
     valid_until: str = ""
     vat_change: tuple[str, float] | None = None  # (first day, new VAT)
@@ -215,9 +216,9 @@ def _presets() -> dict[str, Preset]:
     th = {"country": "TH", "valid_from": "2026-09-01"}
     on = {"country": "CA", "rebate": 15.7, "valid_from": "2026-11-01", "valid_until": "2027-10-31"}
     return {
-        "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", **th),
+        "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **th),
         "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
-        "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", **th),
+        "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **th),
         "mea_1_2": Preset("MEA 1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
         "vn_evn": Preset(
             "EVN Residential", _t("100=1901, 200=2289, 400=2894, 700=3456, *=3844"), 0.0, 8.0, "VND", "VN",

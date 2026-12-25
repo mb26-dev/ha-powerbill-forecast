@@ -170,6 +170,23 @@ async def test_meter_reading_archive_and_diagnostics(hass: HomeAssistant) -> Non
     assert info["tariff"]["key"] == "pea_1_2" and info["archive"]
 
 
+async def test_comparison_respects_consumption_limits(hass: HomeAssistant) -> None:
+    """PEA 1.1.1 ends at 150 kWh per month: never the cheapest for a large household, but for a small one."""
+    await seed(hass, 70)
+    await start(hass, OLD)
+    answer = await ask(hass, "compare_tariffs", cycle="current")
+    available = {r["key"]: r["available"] for r in answer["tariffs"]}
+    assert available == {"pea_1_1": False, "mea_1_1": False, "pea_1_2": True, "mea_1_2": True}
+    assert answer["cheapest"].startswith("PEA 1.1.2") and not answer["tariffs"][-1]["available"]
+
+
+async def test_comparison_for_a_small_household(hass: HomeAssistant) -> None:
+    await seed(hass, 70, 0.15)
+    await start(hass, OLD)
+    answer = await ask(hass, "compare_tariffs", cycle="current")
+    assert all(r["available"] for r in answer["tariffs"]) and "1.1" in answer["cheapest"] and "up to 150" in answer["cheapest"]
+
+
 async def test_missing_meter_and_expired_tariff(hass: HomeAssistant, freezer) -> None:
     freezer.move_to("2028-01-10 12:00:00+00:00")
     hass.states.async_set(METER, 100, {"unit_of_measurement": "kWh", "device_class": "energy"})

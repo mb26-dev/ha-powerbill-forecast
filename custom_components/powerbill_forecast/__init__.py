@@ -184,6 +184,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                         "currency": contract.currency,
                         "total": bill["total"],
                         "average_price": bill["average_price"],
+                        "available": contract.available_for(bill["kwh"], coordinator.months),
                     }
                 )
         except ValueError as err:
@@ -192,8 +193,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         for row in rows:
             same = row["currency"] == own["currency"]
             row["difference"] = round(row["total"] - own["total"], 2) if same else None
-        rows.sort(key=lambda r: (r["currency"] != own["currency"], r["total"]))
-        return {"cycle": cycle, "tariffs": rows, "cheapest": rows[0]["tariff"]}
+        # tariffs you cannot get for this consumption come last and are never the cheapest
+        rows.sort(key=lambda r: (not r["available"], r["currency"] != own["currency"], r["total"]))
+        return {"cycle": cycle, "tariffs": rows, "cheapest": rows[0]["tariff"] if rows[0]["available"] else None}
 
     async def _appliance(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(call)
