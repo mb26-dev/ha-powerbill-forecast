@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Bill so far
+forecast: Forecast
+tier: Tier
+days_left: {n} days left
+top_tier: Top tier reached
+to_tier: {kwh} kWh to tier {n}
+days: ~{n} d
+next_kwh: Next kWh
+average: Average
+daily: Daily energy
+per_day: Ø {n} kWh/day
+last7: last 7 d {n}
+details: Bill details
+now: Now
+energy: Energy
+service: Service fee
+daily_fee: Daily fee
+surcharge: Surcharge
+demand: Demand charge
+levy: Levy
+vat: VAT
+rebate: Rebate
+credit: Credit
+solar: Solar feed-in
+minimum: Minimum bill applies
+total: Total
+last_cycle: Last cycle
+last_year: Last year
+budget: Budget
+budget_ok: within budget
+budget_over: {x} over budget
+advance: Advance payments
+refund: Refund
+extra: Extra payment
+standard: Standard
+price_today: Price today
+no_data: No data yet
+no_data_hint: Add the integration under Settings → Devices & services, or choose the forecast sensor in the card.
+e_entity: Forecast bill sensor
+e_title: Title
+e_theme: Colour theme
+e_language: Language
+e_compact: Compact card
+e_chips: Show price chips
+e_stairs: Show tier staircase
+e_daily: Show daily energy bars
+e_breakdown: Show bill details
+e_extras: Show budget, solar, CO₂ and price clock
+e_animate: Animations
+t_auto: Like Home Assistant
+r_subject: Electricity bill {month}: {amount}
+r_so_far: so far
+r_tariff: TARIFF
+r_period: BILL PERIOD
+r_reading: METER READING DATE
+r_next: next
+r_consumption: CONSUMPTION
+r_cycle: CYCLE
+r_tier: TIER REACHED
+r_of: {a} of {b}
+r_average: AVERAGE PRICE
+r_read_at: Meter read {t}
+r_utility: utility meter
+r_energy: Energy charge
+r_units: Units
+r_service: Monthly service charge
+r_ft: Ft (fuel adjustment)
+r_subtotal: Total electricity charge
+r_total: Total amount
+r_vs: vs. previous bill
+r_vs_year: vs. last year
+r_forecast: FORECAST AT THE METER READING
+r_title: ELECTRICITY BILL
+r_running: RUNNING CYCLE - ESTIMATE
+r_estimate: ESTIMATE FROM YOUR METER
+r_item: Item
+r_detail: Detail
+r_amount: Amount
+r_bill_so_far: BILL SO FAR
+r_to_pay: TOTAL AMOUNT TO PAY
+r_history: Usage history
+r_date: Reading date
+r_kwh: Consumption (kWh)
+r_daily: average {n} kWh/day, coloured by tier
+r_footer: Calculated by Powerbill Forecast from your own energy meter in Home Assistant. This is an estimate, not an invoice - the utility's meter reading and rounding decide the amount you pay.
+[months]
+Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
+January February March April May June July August September October November December
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Turn your energy meter into a live bill with a forecast for the end of the billing cycle.
+s.meter.title: Meter and tariff
+s.prices.title: Prices of your tariff
+s.prices.desc: Enter the prices from your contract or bill. Everything you leave empty is not used.
+s.charges.title: Fees and taxes
+s.charges.desc: Leave a field empty to use the value of the tariff.
+s.extras.title: Budget, solar and CO₂
+s.extras.desc: All fields are optional.
+s.init.title: What do you want to change?
+n.name: Name
+n.source_entity: Energy meter
+n.meter_type: Meter type
+n.tariff: Tariff
+n.reset_day: Billing cycle starts on day
+n.cycle_months: Length of the billing cycle
+n.anchor_month: Month in which a cycle starts (1-12)
+n.tiers: Price or tiers per kWh
+n.tier_basis: Tier limits count per
+n.tier_mode: How the tiers are charged
+n.windows: Time-of-use windows
+n.price_entity: Dynamic price from entity
+n.season_tiers: Seasonal tiers
+n.season_months: Months of the seasonal tiers
+n.service_fee: Monthly service fee
+n.daily_fee: Daily standing charge
+n.vat: VAT
+n.currency: Currency (ISO code)
+n.ft_source: Surcharge per kWh: source
+n.ft_entity: Surcharge from entity
+n.ft_value: Surcharge per kWh
+n.levy: Levy or duty in percent
+n.rebate: Rebate in percent
+n.credit: Fixed credit per cycle
+n.minimum: Minimum bill
+n.demand_rate: Demand charge per kW
+n.budget: Budget per billing cycle
+n.advance: Monthly advance payment
+n.export_entity: Meter for exported solar energy
+n.feed_in: Feed-in price per kWh
+n.net_metering: Net metering
+n.co2: CO₂ intensity
+n.co2_entity: CO₂ intensity from entity
+d.source_entity: A utility meter that resets every billing cycle, or a total meter that only counts up.
+d.tariff: Pick your utility, or "Custom tariff" for any contract in the world.
+d.reset_day: The day your utility reads the meter; it is printed on the bill.
+d.cycle_months: Empty = as usual for the tariff.
+d.anchor_month: Only for cycles longer than one month.
+d.tiers: One price: 0.31. Tiers: 150=3.24, 400=4.22, *=4.42 (upper kWh = price, * = everything above). A fixed fee for the tier reached: 200=120|910.
+d.windows: One per line: Peak mon-fri 16:00-21:00 = 0.45. With a sign (+0.05 or -0.05) the value is added to the tier price. Months are possible too: nov-apr. The first match counts.
+d.price_entity: For hourly tariffs, e.g. Nord Pool, Tibber or EPEX. Every hour is charged at its own price. Replaces the tiers.
+d.season_tiers: Same format as above, used in the months below.
+d.season_months: For example jun-sep or 7, 8.
+d.ft_source: For fuel adjustments, grid fees or taxes per kWh. The PEA website is read twice a day; the same Ft applies to PEA and MEA.
+d.ft_value: Can be negative. Also used until an entity or the website delivers a value.
+d.rebate: Calculated on the amount before VAT, e.g. 15.7 for the Ontario Electricity Rebate.
+d.demand_rate: Multiplied by the highest hourly average power of the cycle.
+d.net_metering: Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.
+d.co2: Gram CO₂ per kWh of your electricity mix.
+e.tiers_required: Please enter a price, tiers or a price entity.
+e.invalid_tiers: The tiers could not be read. Example: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: The windows could not be read. Example: Peak mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Please enter the months, for example jun-sep.
+e.ft_entity_required: Please choose the entity that provides the surcharge.
+e.invalid_currency: Please enter a three-letter ISO code, e.g. EUR or USD.
+e.same_entity: Consumption and export need different meters.
+a.already_configured: This energy meter already has a forecast.
+o.meter_type.cycle: Resets every billing cycle (utility meter)
+o.meter_type.lifetime: Counts up forever (total meter)
+o.ft_source.pea: Official PEA website (Thailand, automatic)
+o.ft_source.entity: Entity
+o.ft_source.fixed: Fixed value
+o.cycle_months.1: 1 month
+o.cycle_months.2: 2 months
+o.cycle_months.3: 3 months
+o.cycle_months.6: 6 months
+o.cycle_months.12: 12 months
+o.tier_basis.cycle: Billing cycle
+o.tier_basis.month: Month
+o.tier_basis.day: Day
+o.tier_mode.progressive: Every kWh at the price of its own tier
+o.tier_mode.slab: All kWh at the price of the tier reached
+o.cycle.previous: Finished cycle
+o.cycle.current: Running cycle
+sensor.forecast_bill: Forecast bill
+sensor.current_bill: Current bill
+sensor.previous_bill: Previous cycle bill
+sensor.ft: Ft surcharge
+sensor.cycle_energy: Cycle energy
+sensor.forecast_energy: Forecast energy
+sensor.current_tier: Current tier
+sensor.kwh_to_next_tier: Energy to next tier
+sensor.marginal_price: Price of next kWh
+sensor.average_price: Average price
+sensor.days_remaining: Days left in cycle
+sensor.last_year_bill: Same cycle last year
+sensor.budget_used: Budget used
+sensor.advance_balance: Balance of advance payments
+sensor.price_window: Price window
+sensor.peak_demand: Peak demand
+sensor.solar_credit: Solar credit
+sensor.co2: CO₂ emissions
+binary_sensor.over_budget: Over budget
+binary_sensor.top_tier: Top tier
+binary_sensor.peak_window: Peak price
+button.meter_read: Meter read now
+v.build_report: Build bill report | Returns subject, HTML and text of the bill report - send it with any notify or e-mail action.
+v.meter_reading: Meter reading | Closes the billing cycle at the utility's meter reading, with the date and time printed on the bill.
+v.calculate_bill: Calculate bill | What would the bill be for this consumption?
+v.compare_tariffs: Compare tariffs | Calculates your own consumption with other tariffs and sorts them by price.
+v.appliance_cost: Appliance cost | Cost of one run of an appliance, and the cheapest start within 24 hours for time-of-use tariffs.
+v.export_history: Export history | Returns all finished bills as a list and as CSV.
+f.config_entry_id: Powerbill Forecast | Which forecast. Optional if you have only one.
+f.cycle: Cycle | The finished billing cycle or the running one with its forecast.
+f.language: Language | Language of the report. Empty = language of Home Assistant.
+f.reading_time: Reading date and time | As printed on the bill. Empty = now.
+f.consumption: Consumption | Energy in kWh. For a meter reading: the value printed on the bill (optional).
+f.export: Exported energy | Solar energy fed into the grid.
+f.tariff: Tariff | Key of a built-in tariff, see the documentation. Empty = your own tariff.
+f.tariffs: Tariffs | Keys of built-in tariffs. Empty = all in your currency.
+f.custom: Own offers | List of tariffs with name, tiers, windows, service_fee, vat and so on.
+f.power: Power | Average power of the appliance.
+f.duration: Duration | Running time.
+i.meter_missing: Energy meter of {name} not found | The entity `{entity}` does not exist any more. Choose the new meter under Settings → Devices & services → Powerbill Forecast → Configure.
+i.tariff_expired: Prices of {name} may be outdated | The built-in prices of "{tariff}" were valid until {date}. Update Powerbill Forecast, or enter the new prices as a custom tariff.

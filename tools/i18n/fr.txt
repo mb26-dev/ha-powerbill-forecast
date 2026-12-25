@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Facture à ce jour
+forecast: Prévision
+tier: Tranche
+days_left: {n} jours restants
+top_tier: Tranche maximale atteinte
+to_tier: {kwh} kWh avant la tranche {n}
+days: ~{n} j
+next_kwh: Prochain kWh
+average: Moyenne
+daily: Énergie par jour
+per_day: Ø {n} kWh/jour
+last7: 7 derniers j {n}
+details: Détail de la facture
+now: Actuel
+energy: Énergie
+service: Abonnement
+daily_fee: Frais journaliers
+surcharge: Supplément
+demand: Prime de puissance
+levy: Taxe
+vat: TVA
+rebate: Remise
+credit: Crédit
+solar: Injection solaire
+minimum: Facture minimale appliquée
+total: Total
+last_cycle: Période précédente
+last_year: Année précédente
+budget: Budget
+budget_ok: dans le budget
+budget_over: {x} au-dessus du budget
+advance: Mensualités
+refund: Remboursement
+extra: Complément à payer
+standard: Standard
+price_today: Prix du jour
+no_data: Pas encore de données
+no_data_hint: Ajoutez l'intégration dans Paramètres → Appareils et services, ou choisissez le capteur de prévision dans la carte.
+e_entity: Capteur de prévision
+e_title: Titre
+e_theme: Thème de couleurs
+e_language: Langue
+e_compact: Carte compacte
+e_chips: Afficher les prix
+e_stairs: Afficher l'escalier des tranches
+e_daily: Afficher les barres journalières
+e_breakdown: Afficher le détail de la facture
+e_extras: Afficher budget, solaire, CO₂ et horloge des prix
+e_animate: Animations
+t_auto: Comme Home Assistant
+r_subject: Facture d'électricité {month} : {amount}
+r_so_far: à ce jour
+r_tariff: TARIF
+r_period: MOIS DE FACTURATION
+r_reading: DATE DE RELEVÉ
+r_next: prochain
+r_consumption: CONSOMMATION
+r_cycle: PÉRIODE
+r_tier: TRANCHE ATTEINTE
+r_of: {a} sur {b}
+r_average: PRIX MOYEN
+r_read_at: Compteur relevé {t}
+r_utility: compteur du fournisseur
+r_energy: Coût de l'énergie
+r_units: Unités
+r_service: Abonnement mensuel
+r_ft: Ft (ajustement combustible)
+r_subtotal: Total électricité
+r_total: Montant total
+r_vs: par rapport à la facture précédente
+r_vs_year: par rapport à l'année précédente
+r_forecast: PRÉVISION AU RELEVÉ
+r_title: FACTURE D'ÉLECTRICITÉ
+r_running: PÉRIODE EN COURS - ESTIMATION
+r_estimate: ESTIMATION DE VOTRE COMPTEUR
+r_item: Poste
+r_detail: Détail
+r_amount: Montant
+r_bill_so_far: FACTURE À CE JOUR
+r_to_pay: MONTANT À PAYER
+r_history: Historique de consommation
+r_date: Date de relevé
+r_kwh: Consommation (kWh)
+r_daily: moyenne {n} kWh/jour, couleur selon la tranche
+r_footer: Calculé par Powerbill Forecast à partir de votre compteur dans Home Assistant. Il s'agit d'une estimation et non d'une facture : le relevé et les arrondis du fournisseur déterminent le montant dû.
+[months]
+janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.
+janvier février mars avril mai juin juillet août septembre octobre novembre décembre
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Transforme votre compteur d'énergie en facture en direct, avec une prévision pour la fin de la période.
+s.meter.title: Compteur et tarif
+s.prices.title: Prix de votre tarif
+s.prices.desc: Saisissez les prix de votre contrat ou de votre facture. Les champs vides ne sont pas utilisés.
+s.charges.title: Frais et taxes
+s.charges.desc: Laissez un champ vide pour utiliser la valeur du tarif.
+s.extras.title: Budget, solaire et CO₂
+s.extras.desc: Tous les champs sont facultatifs.
+s.init.title: Que voulez-vous modifier ?
+n.name: Nom
+n.source_entity: Compteur d'énergie
+n.meter_type: Type de compteur
+n.tariff: Tarif
+n.reset_day: Jour de début de la période
+n.cycle_months: Durée de la période de facturation
+n.anchor_month: Mois de début d'une période (1-12)
+n.tiers: Prix ou tranches par kWh
+n.tier_basis: Les limites des tranches valent par
+n.tier_mode: Calcul des tranches
+n.windows: Plages horaires
+n.price_entity: Prix dynamique depuis une entité
+n.season_tiers: Tranches saisonnières
+n.season_months: Mois des tranches saisonnières
+n.service_fee: Abonnement mensuel
+n.daily_fee: Frais fixes par jour
+n.vat: TVA
+n.currency: Devise (code ISO)
+n.ft_source: Supplément par kWh : source
+n.ft_entity: Supplément depuis une entité
+n.ft_value: Supplément par kWh
+n.levy: Taxe en pourcentage
+n.rebate: Remise en pourcentage
+n.credit: Crédit fixe par période
+n.minimum: Facture minimale
+n.demand_rate: Prime de puissance par kW
+n.budget: Budget par période
+n.advance: Mensualité
+n.export_entity: Compteur d'énergie solaire injectée
+n.feed_in: Prix de rachat par kWh
+n.net_metering: Compensation (net metering)
+n.co2: Intensité CO₂
+n.co2_entity: Intensité CO₂ depuis une entité
+d.source_entity: Un compteur remis à zéro à chaque période, ou un compteur total qui ne fait qu'augmenter.
+d.tariff: Choisissez votre fournisseur, ou « Custom tariff » pour n'importe quel contrat.
+d.reset_day: Le jour du relevé ; il figure sur la facture.
+d.cycle_months: Vide = durée habituelle du tarif.
+d.anchor_month: Seulement pour les périodes de plus d'un mois.
+d.tiers: Un seul prix : 0.31. Tranches : 150=3.24, 400=4.22, *=4.42 (kWh maximum = prix, * = tout au-delà). Frais fixes de la tranche atteinte : 200=120|910.
+d.windows: Une par ligne : Pointe mon-fri 16:00-21:00 = 0.45. Avec un signe (+0.05 ou -0.05), la valeur s'ajoute au prix de la tranche. Mois possibles : nov-apr. La première correspondance compte. Jours et mois en anglais.
+d.price_entity: Pour les tarifs horaires, p. ex. Nord Pool, Tibber ou EPEX. Chaque heure est facturée à son propre prix. Remplace les tranches.
+d.season_tiers: Même format que ci-dessus, pour les mois ci-dessous.
+d.season_months: Par exemple jun-sep ou 7, 8.
+d.ft_source: Pour l'ajustement combustible, l'acheminement ou les taxes par kWh. Le site de PEA est lu deux fois par jour ; le même Ft s'applique à PEA et MEA.
+d.ft_value: Peut être négatif. Sert aussi tant que l'entité ou le site ne fournit pas de valeur.
+d.rebate: Calculée sur le montant hors TVA, p. ex. 15.7 pour la remise de l'Ontario.
+d.demand_rate: Multipliée par la puissance horaire moyenne la plus élevée de la période.
+d.net_metering: L'énergie injectée est déduite de la consommation ; seul l'excédent est payé.
+d.co2: Grammes de CO₂ par kWh de votre électricité.
+e.tiers_required: Saisissez un prix, des tranches ou une entité de prix.
+e.invalid_tiers: Tranches illisibles. Exemple : 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: Plages illisibles. Exemple : Pointe mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Saisissez les mois, par exemple jun-sep.
+e.ft_entity_required: Choisissez l'entité qui fournit le supplément.
+e.invalid_currency: Saisissez un code ISO à trois lettres, p. ex. EUR ou USD.
+e.same_entity: La consommation et l'injection ont besoin de compteurs différents.
+a.already_configured: Ce compteur a déjà une prévision.
+o.meter_type.cycle: Remis à zéro à chaque période
+o.meter_type.lifetime: Augmente sans fin (compteur total)
+o.ft_source.pea: Site officiel de PEA (Thaïlande, automatique)
+o.ft_source.entity: Entité
+o.ft_source.fixed: Valeur fixe
+o.cycle_months.1: 1 mois
+o.cycle_months.2: 2 mois
+o.cycle_months.3: 3 mois
+o.cycle_months.6: 6 mois
+o.cycle_months.12: 12 mois
+o.tier_basis.cycle: Période de facturation
+o.tier_basis.month: Mois
+o.tier_basis.day: Jour
+o.tier_mode.progressive: Chaque kWh au prix de sa propre tranche
+o.tier_mode.slab: Tous les kWh au prix de la tranche atteinte
+o.cycle.previous: Période terminée
+o.cycle.current: Période en cours
+sensor.forecast_bill: Facture prévue
+sensor.current_bill: Facture actuelle
+sensor.previous_bill: Facture précédente
+sensor.ft: Supplément par kWh
+sensor.cycle_energy: Énergie de la période
+sensor.forecast_energy: Énergie prévue
+sensor.current_tier: Tranche actuelle
+sensor.kwh_to_next_tier: Énergie avant la tranche suivante
+sensor.marginal_price: Prix du prochain kWh
+sensor.average_price: Prix moyen
+sensor.days_remaining: Jours restants
+sensor.last_year_bill: Même période l'année précédente
+sensor.budget_used: Budget utilisé
+sensor.advance_balance: Solde des mensualités
+sensor.price_window: Plage tarifaire
+sensor.peak_demand: Pointe de puissance
+sensor.solar_credit: Crédit solaire
+sensor.co2: Émissions de CO₂
+binary_sensor.over_budget: Budget dépassé
+binary_sensor.top_tier: Tranche maximale
+binary_sensor.peak_window: Prix de pointe
+button.meter_read: Compteur relevé maintenant
+v.build_report: Créer le rapport de facture | Renvoie l'objet, le HTML et le texte du rapport, à envoyer avec n'importe quelle action de notification ou d'e-mail.
+v.meter_reading: Relevé du compteur | Clôture la période au relevé du fournisseur, avec la date et l'heure de la facture.
+v.calculate_bill: Calculer la facture | Quel serait le montant pour cette consommation ?
+v.compare_tariffs: Comparer les tarifs | Calcule votre consommation avec d'autres tarifs et les trie par prix.
+v.appliance_cost: Coût d'un appareil | Coût d'un cycle d'un appareil et, avec des plages horaires, le départ le moins cher sous 24 heures.
+v.export_history: Exporter l'historique | Renvoie toutes les factures terminées sous forme de liste et de CSV.
+f.config_entry_id: Powerbill Forecast | Quelle prévision. Facultatif si vous n'en avez qu'une.
+f.cycle: Période | La période terminée ou celle en cours avec sa prévision.
+f.language: Langue | Langue du rapport. Vide = langue de Home Assistant.
+f.reading_time: Date et heure du relevé | Comme sur la facture. Vide = maintenant.
+f.consumption: Consommation | Énergie en kWh. Pour un relevé : la valeur de la facture (facultatif).
+f.export: Énergie injectée | Énergie solaire envoyée au réseau.
+f.tariff: Tarif | Clé d'un tarif intégré, voir la documentation. Vide = votre tarif.
+f.tariffs: Tarifs | Clés de tarifs intégrés. Vide = tous dans votre devise.
+f.custom: Offres personnelles | Liste de tarifs avec name, tiers, windows, service_fee, vat, etc.
+f.power: Puissance | Puissance moyenne de l'appareil.
+f.duration: Durée | Temps de fonctionnement.
+i.meter_missing: Compteur de {name} introuvable | L'entité `{entity}` n'existe plus. Choisissez le nouveau compteur dans Paramètres → Appareils et services → Powerbill Forecast → Configurer.
+i.tariff_expired: Les prix de {name} sont peut-être dépassés | Les prix intégrés de « {tariff} » étaient valables jusqu'au {date}. Mettez à jour Powerbill Forecast ou saisissez les nouveaux prix comme tarif personnalisé.

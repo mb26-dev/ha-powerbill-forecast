@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Conta até agora
+forecast: Previsão
+tier: Faixa
+days_left: faltam {n} dias
+top_tier: Faixa máxima atingida
+to_tier: {kwh} kWh até a faixa {n}
+days: ~{n} d
+next_kwh: Próximo kWh
+average: Média
+daily: Energia diária
+per_day: Ø {n} kWh/dia
+last7: últimos 7 d {n}
+details: Detalhes da conta
+now: Agora
+energy: Energia
+service: Taxa fixa
+daily_fee: Taxa diária
+surcharge: Adicional
+demand: Taxa de demanda
+levy: Tributo
+vat: Imposto
+rebate: Desconto
+credit: Crédito
+solar: Energia solar injetada
+minimum: Conta mínima aplicada
+total: Total
+last_cycle: Período anterior
+last_year: Ano passado
+budget: Orçamento
+budget_ok: dentro do orçamento
+budget_over: {x} acima do orçamento
+advance: Pagamentos antecipados
+refund: Reembolso
+extra: Pagamento extra
+standard: Padrão
+price_today: Preço hoje
+no_data: Ainda sem dados
+no_data_hint: Adicione a integração em Configurações → Dispositivos e serviços ou escolha o sensor de previsão no cartão.
+e_entity: Sensor de previsão
+e_title: Título
+e_theme: Tema de cores
+e_language: Idioma
+e_compact: Cartão compacto
+e_chips: Mostrar preços
+e_stairs: Mostrar escada de faixas
+e_daily: Mostrar barras diárias
+e_breakdown: Mostrar detalhes da conta
+e_extras: Mostrar orçamento, solar, CO₂ e relógio de preços
+e_animate: Animações
+t_auto: Como o Home Assistant
+r_subject: Conta de luz {month}: {amount}
+r_so_far: até agora
+r_tariff: TARIFA
+r_period: MÊS DA CONTA
+r_reading: DATA DA LEITURA
+r_next: próxima
+r_consumption: CONSUMO
+r_cycle: PERÍODO
+r_tier: FAIXA ATINGIDA
+r_of: {a} de {b}
+r_average: PREÇO MÉDIO
+r_read_at: Medidor lido {t}
+r_utility: medidor da distribuidora
+r_energy: Custo da energia
+r_units: Unidades
+r_service: Taxa fixa mensal
+r_ft: Ft (ajuste de combustível)
+r_subtotal: Total de eletricidade
+r_total: Valor total
+r_vs: em relação à conta anterior
+r_vs_year: em relação ao ano passado
+r_forecast: PREVISÃO NA LEITURA
+r_title: CONTA DE LUZ
+r_running: PERÍODO ATUAL - ESTIMATIVA
+r_estimate: ESTIMATIVA DO SEU MEDIDOR
+r_item: Item
+r_detail: Detalhe
+r_amount: Valor
+r_bill_so_far: CONTA ATÉ AGORA
+r_to_pay: VALOR A PAGAR
+r_history: Histórico de consumo
+r_date: Data da leitura
+r_kwh: Consumo (kWh)
+r_daily: média {n} kWh/dia, cor por faixa
+r_footer: Calculado pelo Powerbill Forecast com o seu próprio medidor no Home Assistant. É uma estimativa, não uma fatura - a leitura e o arredondamento da distribuidora definem o valor.
+[months]
+jan fev mar abr mai jun jul ago set out nov dez
+janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Transforma seu medidor de energia em uma conta ao vivo com previsão para o fim do período.
+s.meter.title: Medidor e tarifa
+s.prices.title: Preços da sua tarifa
+s.prices.desc: Informe os preços do contrato ou da conta. Campos vazios não são usados.
+s.charges.title: Taxas e impostos
+s.charges.desc: Deixe um campo vazio para usar o valor da tarifa.
+s.extras.title: Orçamento, solar e CO₂
+s.extras.desc: Todos os campos são opcionais.
+s.init.title: O que você quer alterar?
+n.name: Nome
+n.source_entity: Medidor de energia
+n.meter_type: Tipo de medidor
+n.tariff: Tarifa
+n.reset_day: Dia de início do período
+n.cycle_months: Duração do período de cobrança
+n.anchor_month: Mês em que um período começa (1-12)
+n.tiers: Preço ou faixas por kWh
+n.tier_basis: Limites das faixas valem por
+n.tier_mode: Cálculo das faixas
+n.windows: Postos horários
+n.price_entity: Preço dinâmico de uma entidade
+n.season_tiers: Faixas sazonais
+n.season_months: Meses das faixas sazonais
+n.service_fee: Taxa fixa mensal
+n.daily_fee: Taxa fixa por dia
+n.vat: Imposto
+n.currency: Moeda (código ISO)
+n.ft_source: Adicional por kWh: origem
+n.ft_entity: Adicional de uma entidade
+n.ft_value: Adicional por kWh
+n.levy: Tributo em porcentagem
+n.rebate: Desconto em porcentagem
+n.credit: Crédito fixo por período
+n.minimum: Conta mínima
+n.demand_rate: Taxa de demanda por kW
+n.budget: Orçamento por período
+n.advance: Pagamento antecipado mensal
+n.export_entity: Medidor da energia solar injetada
+n.feed_in: Preço da energia injetada por kWh
+n.net_metering: Compensação de energia
+n.co2: Intensidade de CO₂
+n.co2_entity: Intensidade de CO₂ de uma entidade
+d.source_entity: Um medidor que zera a cada período ou um medidor total que só aumenta.
+d.tariff: Escolha sua distribuidora ou "Custom tariff" para qualquer contrato.
+d.reset_day: O dia da leitura; está impresso na conta.
+d.cycle_months: Vazio = como é usual na tarifa.
+d.anchor_month: Só para períodos maiores que um mês.
+d.tiers: Um preço: 0.31. Faixas: 150=3.24, 400=4.22, *=4.42 (kWh máximo = preço, * = tudo acima). Taxa fixa da faixa atingida: 200=120|910.
+d.windows: Um por linha: Ponta mon-fri 18:00-21:00 = 0.45. Com sinal (+0.05 ou -0.05), o valor é somado ao preço da faixa. Meses também: nov-apr. Vale a primeira correspondência. Dias e meses em inglês.
+d.price_entity: Para tarifas horárias, p. ex. Nord Pool, Tibber ou EPEX. Cada hora é cobrada pelo próprio preço. Substitui as faixas.
+d.season_tiers: Mesmo formato acima, usado nos meses abaixo.
+d.season_months: Por exemplo jun-sep ou 7, 8.
+d.ft_source: Para bandeiras tarifárias, ajuste de combustível ou impostos por kWh. O site da PEA é lido duas vezes por dia; o mesmo Ft vale para PEA e MEA.
+d.ft_value: Pode ser negativo. Também usado até a entidade ou o site fornecer um valor.
+d.rebate: Calculado sobre o valor sem imposto, p. ex. 15.7 em Ontário.
+d.demand_rate: Multiplicada pela maior potência média horária do período.
+d.net_metering: A energia injetada é descontada do consumo; só o excedente é pago.
+d.co2: Gramas de CO₂ por kWh da sua eletricidade.
+e.tiers_required: Informe um preço, faixas ou uma entidade de preço.
+e.invalid_tiers: Não foi possível ler as faixas. Exemplo: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: Não foi possível ler os postos horários. Exemplo: Ponta mon-fri 18:00-21:00 = 0.45
+e.invalid_months: Informe os meses, por exemplo jun-sep.
+e.ft_entity_required: Escolha a entidade que fornece o adicional.
+e.invalid_currency: Informe um código ISO de três letras, p. ex. BRL ou USD.
+e.same_entity: Consumo e injeção precisam de medidores diferentes.
+a.already_configured: Este medidor já tem uma previsão.
+o.meter_type.cycle: Zera a cada período
+o.meter_type.lifetime: Aumenta sempre (medidor total)
+o.ft_source.pea: Site oficial da PEA (Tailândia, automático)
+o.ft_source.entity: Entidade
+o.ft_source.fixed: Valor fixo
+o.cycle_months.1: 1 mês
+o.cycle_months.2: 2 meses
+o.cycle_months.3: 3 meses
+o.cycle_months.6: 6 meses
+o.cycle_months.12: 12 meses
+o.tier_basis.cycle: Período de cobrança
+o.tier_basis.month: Mês
+o.tier_basis.day: Dia
+o.tier_mode.progressive: Cada kWh pelo preço da própria faixa
+o.tier_mode.slab: Todos os kWh pelo preço da faixa atingida
+o.cycle.previous: Período encerrado
+o.cycle.current: Período atual
+sensor.forecast_bill: Conta prevista
+sensor.current_bill: Conta atual
+sensor.previous_bill: Conta anterior
+sensor.ft: Adicional por kWh
+sensor.cycle_energy: Energia do período
+sensor.forecast_energy: Energia prevista
+sensor.current_tier: Faixa atual
+sensor.kwh_to_next_tier: Energia até a próxima faixa
+sensor.marginal_price: Preço do próximo kWh
+sensor.average_price: Preço médio
+sensor.days_remaining: Dias restantes
+sensor.last_year_bill: Mesmo período do ano passado
+sensor.budget_used: Orçamento usado
+sensor.advance_balance: Saldo dos pagamentos antecipados
+sensor.price_window: Posto horário
+sensor.peak_demand: Demanda máxima
+sensor.solar_credit: Crédito solar
+sensor.co2: Emissões de CO₂
+binary_sensor.over_budget: Acima do orçamento
+binary_sensor.top_tier: Faixa máxima
+binary_sensor.peak_window: Preço de ponta
+button.meter_read: Medidor lido agora
+v.build_report: Criar relatório da conta | Retorna assunto, HTML e texto do relatório para enviar com qualquer ação de notificação ou e-mail.
+v.meter_reading: Leitura do medidor | Encerra o período na leitura da distribuidora, com data e hora impressas na conta.
+v.calculate_bill: Calcular conta | Quanto seria a conta com este consumo?
+v.compare_tariffs: Comparar tarifas | Calcula o seu consumo com outras tarifas e ordena por preço.
+v.appliance_cost: Custo do aparelho | Custo de um uso do aparelho e, com postos horários, o início mais barato em 24 horas.
+v.export_history: Exportar histórico | Retorna todas as contas encerradas como lista e CSV.
+f.config_entry_id: Powerbill Forecast | Qual previsão. Opcional se você tiver só uma.
+f.cycle: Período | O período encerrado ou o atual com previsão.
+f.language: Idioma | Idioma do relatório. Vazio = idioma do Home Assistant.
+f.reading_time: Data e hora da leitura | Como na conta. Vazio = agora.
+f.consumption: Consumo | Energia em kWh. Para uma leitura: o valor da conta (opcional).
+f.export: Energia injetada | Energia solar enviada à rede.
+f.tariff: Tarifa | Chave de uma tarifa incluída, veja a documentação. Vazio = sua tarifa.
+f.tariffs: Tarifas | Chaves de tarifas incluídas. Vazio = todas na sua moeda.
+f.custom: Ofertas próprias | Lista de tarifas com name, tiers, windows, service_fee, vat etc.
+f.power: Potência | Potência média do aparelho.
+f.duration: Duração | Tempo de funcionamento.
+i.meter_missing: Medidor de {name} não encontrado | A entidade `{entity}` não existe mais. Escolha o novo medidor em Configurações → Dispositivos e serviços → Powerbill Forecast → Configurar.
+i.tariff_expired: Os preços de {name} podem estar desatualizados | Os preços incluídos de "{tariff}" eram válidos até {date}. Atualize o Powerbill Forecast ou informe os novos preços como tarifa própria.

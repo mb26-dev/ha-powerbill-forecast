@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Rechnung bisher
+forecast: Prognose
+tier: Stufe
+days_left: noch {n} Tage
+top_tier: Höchste Stufe erreicht
+to_tier: {kwh} kWh bis Stufe {n}
+days: ~{n} T
+next_kwh: Nächste kWh
+average: Durchschnitt
+daily: Tagesverbrauch
+per_day: Ø {n} kWh/Tag
+last7: letzte 7 T {n}
+details: Rechnungsdetails
+now: Jetzt
+energy: Energie
+service: Grundgebühr
+daily_fee: Tagesgebühr
+surcharge: Zuschlag
+demand: Leistungspreis
+levy: Abgabe
+vat: MwSt.
+rebate: Rabatt
+credit: Gutschrift
+solar: Einspeisung
+minimum: Mindestbetrag gilt
+total: Gesamt
+last_cycle: Letzter Zeitraum
+last_year: Vorjahr
+budget: Budget
+budget_ok: im Budget
+budget_over: {x} über Budget
+advance: Abschläge
+refund: Erstattung
+extra: Nachzahlung
+standard: Standard
+price_today: Preis heute
+no_data: Noch keine Daten
+no_data_hint: Füge die Integration unter Einstellungen → Geräte & Dienste hinzu oder wähle in der Karte den Prognose-Sensor.
+e_entity: Sensor „Rechnungsprognose“
+e_title: Titel
+e_theme: Farbwelt
+e_language: Sprache
+e_compact: Kompakte Karte
+e_chips: Preisfelder anzeigen
+e_stairs: Stufentreppe anzeigen
+e_daily: Tagesbalken anzeigen
+e_breakdown: Rechnungsdetails anzeigen
+e_extras: Budget, Solar, CO₂ und Preisuhr anzeigen
+e_animate: Animationen
+t_auto: Wie Home Assistant
+r_subject: Stromrechnung {month}: {amount}
+r_so_far: bisher
+r_tariff: TARIF
+r_period: ABRECHNUNGSMONAT
+r_reading: ABLESEDATUM
+r_next: nächste
+r_consumption: VERBRAUCH
+r_cycle: ZEITRAUM
+r_tier: ERREICHTE STUFE
+r_of: {a} von {b}
+r_average: DURCHSCHNITTSPREIS
+r_read_at: Zähler abgelesen {t}
+r_utility: Zähler des Versorgers
+r_energy: Energiekosten
+r_units: Einheiten
+r_service: Monatliche Grundgebühr
+r_ft: Ft (Brennstoffzuschlag)
+r_subtotal: Stromkosten gesamt
+r_total: Gesamtbetrag
+r_vs: gegenüber der letzten Rechnung
+r_vs_year: gegenüber dem Vorjahr
+r_forecast: PROGNOSE ZUR ABLESUNG
+r_title: STROMRECHNUNG
+r_running: LAUFENDER ZEITRAUM - SCHÄTZUNG
+r_estimate: SCHÄTZUNG AUS DEINEM ZÄHLER
+r_item: Posten
+r_detail: Detail
+r_amount: Betrag
+r_bill_so_far: RECHNUNG BISHER
+r_to_pay: ZU ZAHLENDER BETRAG
+r_history: Verbrauchsverlauf
+r_date: Ablesedatum
+r_kwh: Verbrauch (kWh)
+r_daily: Durchschnitt {n} kWh/Tag, Farbe nach Stufe
+r_footer: Berechnet von Powerbill Forecast mit deinem eigenen Stromzähler in Home Assistant. Dies ist eine Schätzung, keine Rechnung - Ablesung und Rundung des Versorgers bestimmen den Betrag.
+[months]
+Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.
+Januar Februar März April Mai Juni Juli August September Oktober November Dezember
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Macht aus deinem Stromzähler eine laufende Rechnung mit Prognose zum Ende des Abrechnungszeitraums.
+s.meter.title: Zähler und Tarif
+s.prices.title: Preise deines Tarifs
+s.prices.desc: Trage die Preise aus deinem Vertrag oder deiner Rechnung ein. Leere Felder werden nicht verwendet.
+s.charges.title: Gebühren und Steuern
+s.charges.desc: Lass ein Feld leer, um den Wert des Tarifs zu verwenden.
+s.extras.title: Budget, Solar und CO₂
+s.extras.desc: Alle Felder sind freiwillig.
+s.init.title: Was möchtest du ändern?
+n.name: Name
+n.source_entity: Stromzähler
+n.meter_type: Art des Zählers
+n.tariff: Tarif
+n.reset_day: Abrechnungszeitraum beginnt am Tag
+n.cycle_months: Länge des Abrechnungszeitraums
+n.anchor_month: Monat, in dem ein Zeitraum beginnt (1-12)
+n.tiers: Preis oder Preisstufen pro kWh
+n.tier_basis: Stufengrenzen gelten pro
+n.tier_mode: Berechnung der Stufen
+n.windows: Zeitfenster (Zeittarif)
+n.price_entity: Dynamischer Preis aus Entität
+n.season_tiers: Preisstufen für eine Saison
+n.season_months: Monate der Saison
+n.service_fee: Monatliche Grundgebühr
+n.daily_fee: Grundpreis pro Tag
+n.vat: Mehrwertsteuer
+n.currency: Währung (ISO-Code)
+n.ft_source: Zuschlag pro kWh: Quelle
+n.ft_entity: Zuschlag aus Entität
+n.ft_value: Zuschlag pro kWh
+n.levy: Abgabe in Prozent
+n.rebate: Rabatt in Prozent
+n.credit: Feste Gutschrift pro Zeitraum
+n.minimum: Mindestrechnung
+n.demand_rate: Leistungspreis pro kW
+n.budget: Budget pro Abrechnungszeitraum
+n.advance: Monatlicher Abschlag
+n.export_entity: Zähler für eingespeisten Solarstrom
+n.feed_in: Einspeisevergütung pro kWh
+n.net_metering: Verrechnung mit dem Verbrauch (Net Metering)
+n.co2: CO₂-Intensität
+n.co2_entity: CO₂-Intensität aus Entität
+d.source_entity: Ein Verbrauchszähler, der sich jeden Abrechnungszeitraum zurücksetzt, oder ein Gesamtzähler, der nur hochzählt.
+d.tariff: Wähle deinen Versorger oder „Custom tariff“ für jeden Vertrag der Welt.
+d.reset_day: Der Tag, an dem dein Versorger abliest; er steht auf der Rechnung.
+d.cycle_months: Leer = wie beim Tarif üblich.
+d.anchor_month: Nur für Zeiträume, die länger als ein Monat sind.
+d.tiers: Ein Preis: 0.31. Stufen: 150=3.24, 400=4.22, *=4.42 (obere kWh = Preis, * = alles darüber). Feste Gebühr der erreichten Stufe: 200=120|910.
+d.windows: Eins pro Zeile: Spitze mon-fri 16:00-21:00 = 0.45. Mit Vorzeichen (+0.05 oder -0.05) wird der Wert zum Stufenpreis addiert. Auch Monate sind möglich: nov-apr. Der erste Treffer zählt. Tage und Monate auf Englisch.
+d.price_entity: Für Stundentarife, z. B. Nord Pool, Tibber oder EPEX. Jede Stunde wird mit ihrem eigenen Preis berechnet. Ersetzt die Stufen.
+d.season_tiers: Gleiches Format wie oben, gilt in den Monaten darunter.
+d.season_months: Zum Beispiel jun-sep oder 7, 8.
+d.ft_source: Für Brennstoffzuschlag, Netzentgelt oder Steuern pro kWh. Die PEA-Webseite wird zweimal am Tag gelesen; für PEA und MEA gilt derselbe Ft.
+d.ft_value: Darf negativ sein. Gilt auch, bis eine Entität oder die Webseite einen Wert liefert.
+d.rebate: Wird vom Betrag vor Mehrwertsteuer berechnet, z. B. 15.7 beim Ontario Electricity Rebate.
+d.demand_rate: Wird mit der höchsten mittleren Stundenleistung des Zeitraums multipliziert.
+d.net_metering: Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.
+d.co2: Gramm CO₂ pro kWh deines Strommixes.
+e.tiers_required: Bitte gib einen Preis, Stufen oder eine Preis-Entität an.
+e.invalid_tiers: Die Stufen sind nicht lesbar. Beispiel: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: Die Zeitfenster sind nicht lesbar. Beispiel: Spitze mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Bitte gib die Monate an, zum Beispiel jun-sep.
+e.ft_entity_required: Bitte wähle die Entität, die den Zuschlag liefert.
+e.invalid_currency: Bitte gib einen ISO-Code mit drei Buchstaben ein, z. B. EUR oder USD.
+e.same_entity: Verbrauch und Einspeisung brauchen verschiedene Zähler.
+a.already_configured: Für diesen Stromzähler gibt es schon eine Prognose.
+o.meter_type.cycle: Setzt sich jeden Abrechnungszeitraum zurück (Verbrauchszähler)
+o.meter_type.lifetime: Zählt immer weiter (Gesamtzähler)
+o.ft_source.pea: Offizielle PEA-Webseite (Thailand, automatisch)
+o.ft_source.entity: Entität
+o.ft_source.fixed: Fester Wert
+o.cycle_months.1: 1 Monat
+o.cycle_months.2: 2 Monate
+o.cycle_months.3: 3 Monate
+o.cycle_months.6: 6 Monate
+o.cycle_months.12: 12 Monate
+o.tier_basis.cycle: Abrechnungszeitraum
+o.tier_basis.month: Monat
+o.tier_basis.day: Tag
+o.tier_mode.progressive: Jede kWh zum Preis ihrer eigenen Stufe
+o.tier_mode.slab: Alle kWh zum Preis der erreichten Stufe
+o.cycle.previous: Abgeschlossener Zeitraum
+o.cycle.current: Laufender Zeitraum
+sensor.forecast_bill: Rechnungsprognose
+sensor.current_bill: Aktuelle Rechnung
+sensor.previous_bill: Letzte Rechnung
+sensor.ft: Zuschlag pro kWh
+sensor.cycle_energy: Verbrauch im Zeitraum
+sensor.forecast_energy: Verbrauchsprognose
+sensor.current_tier: Aktuelle Stufe
+sensor.kwh_to_next_tier: Energie bis zur nächsten Stufe
+sensor.marginal_price: Preis der nächsten kWh
+sensor.average_price: Durchschnittspreis
+sensor.days_remaining: Verbleibende Tage
+sensor.last_year_bill: Gleicher Zeitraum im Vorjahr
+sensor.budget_used: Budget verbraucht
+sensor.advance_balance: Saldo der Abschläge
+sensor.price_window: Preisfenster
+sensor.peak_demand: Leistungsspitze
+sensor.solar_credit: Solargutschrift
+sensor.co2: CO₂-Ausstoß
+binary_sensor.over_budget: Über Budget
+binary_sensor.top_tier: Höchste Stufe
+binary_sensor.peak_window: Spitzenpreis
+button.meter_read: Zähler jetzt abgelesen
+v.build_report: Rechnungsbericht erstellen | Liefert Betreff, HTML und Text des Berichts - zum Versenden mit jeder Benachrichtigungs- oder E-Mail-Aktion.
+v.meter_reading: Zählerablesung | Schließt den Zeitraum bei der Ablesung des Versorgers ab, mit Datum und Uhrzeit von der Rechnung.
+v.calculate_bill: Rechnung berechnen | Wie hoch wäre die Rechnung bei diesem Verbrauch?
+v.compare_tariffs: Tarife vergleichen | Berechnet deinen eigenen Verbrauch mit anderen Tarifen und sortiert sie nach Preis.
+v.appliance_cost: Gerätekosten | Kosten für einen Lauf eines Geräts und bei Zeittarifen der günstigste Start in den nächsten 24 Stunden.
+v.export_history: Verlauf exportieren | Liefert alle abgeschlossenen Rechnungen als Liste und als CSV.
+f.config_entry_id: Powerbill Forecast | Welche Prognose. Nicht nötig, wenn du nur eine hast.
+f.cycle: Zeitraum | Der abgeschlossene Zeitraum oder der laufende mit Prognose.
+f.language: Sprache | Sprache des Berichts. Leer = Sprache von Home Assistant.
+f.reading_time: Datum und Uhrzeit der Ablesung | Wie auf der Rechnung. Leer = jetzt.
+f.consumption: Verbrauch | Energie in kWh. Bei einer Ablesung: der Wert von der Rechnung (freiwillig).
+f.export: Eingespeiste Energie | Solarstrom, der ins Netz ging.
+f.tariff: Tarif | Schlüssel eines eingebauten Tarifs, siehe Dokumentation. Leer = dein eigener Tarif.
+f.tariffs: Tarife | Schlüssel eingebauter Tarife. Leer = alle in deiner Währung.
+f.custom: Eigene Angebote | Liste von Tarifen mit name, tiers, windows, service_fee, vat und so weiter.
+f.power: Leistung | Durchschnittliche Leistung des Geräts.
+f.duration: Dauer | Laufzeit.
+i.meter_missing: Stromzähler von {name} nicht gefunden | Die Entität `{entity}` gibt es nicht mehr. Wähle den neuen Zähler unter Einstellungen → Geräte & Dienste → Powerbill Forecast → Konfigurieren.
+i.tariff_expired: Preise von {name} sind vielleicht veraltet | Die eingebauten Preise von „{tariff}“ galten bis {date}. Aktualisiere Powerbill Forecast oder trage die neuen Preise als eigenen Tarif ein.

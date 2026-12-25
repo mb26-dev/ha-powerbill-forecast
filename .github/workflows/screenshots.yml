@@ -1,12 +1,7 @@
 name: Render screenshots
 
+# started by hand: the images belong to a release, not to every commit
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/demo/**"
-      - "custom_components/powerbill_forecast/frontend/**"
-      - ".github/workflows/screenshots.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +24,7 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-core fonts-noto-cjk fonts-inter
       - name: Render
         run: python docs/demo/render.py
       - name: Commit

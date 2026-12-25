@@ -3,39 +3,94 @@
     "step": {
       "user": {
         "title": "Powerbill Forecast",
-        "description": "Turn your energy meter into a live bill with tier tracking and a month-end forecast.",
+        "description": "Turn your energy meter into a live bill with a forecast for the end of the billing cycle.",
         "data": {
           "name": "Name",
-          "source_entity": "Energy meter (kWh)",
+          "source_entity": "Energy meter",
           "meter_type": "Meter type",
-          "reset_day": "Billing cycle starts on day",
           "tariff": "Tariff",
-          "tiers": "Custom tiers",
-          "service_fee": "Monthly service fee",
-          "vat": "VAT",
-          "currency": "Currency (ISO code)",
-          "ft_source": "Fuel adjustment (Ft) source",
-          "ft_entity": "Fuel adjustment (Ft) from entity",
-          "ft_value": "Fuel adjustment (Ft) per kWh"
+          "reset_day": "Billing cycle starts on day",
+          "cycle_months": "Length of the billing cycle",
+          "anchor_month": "Month in which a cycle starts (1-12)"
         },
         "data_description": {
           "source_entity": "A utility meter that resets every billing cycle, or a total meter that only counts up.",
-          "reset_day": "The day your utility reads the meter. PEA/MEA print it on the bill.",
-          "tiers": "Only for 'Custom tariff'. Format: 150=3.2484, 400=4.2218, *=4.4217 (upper kWh = price, * = everything above). One flat price: just the price.",
-          "service_fee": "Leave empty to use the value of the tariff.",
-          "vat": "Leave empty to use the value of the tariff.",
-          "currency": "Leave empty to use the tariff or Home Assistant currency.",
-          "ft_entity": "Only for the source 'Entity'.",
-          "ft_value": "Only for the source 'Fixed value'. Also used as fallback until the first Ft download. Can be negative.",
-          "ft_source": "Official PEA website: fetched twice a day, the same Ft applies to PEA and MEA. Entity: any sensor with the Ft per kWh. Fixed: the value below (0 if your utility has no surcharge)."
+          "tariff": "Pick your utility, or \"Custom tariff\" for any contract in the world.",
+          "reset_day": "The day your utility reads the meter; it is printed on the bill.",
+          "cycle_months": "Empty = as usual for the tariff.",
+          "anchor_month": "Only for cycles longer than one month."
+        }
+      },
+      "prices": {
+        "title": "Prices of your tariff",
+        "description": "Enter the prices from your contract or bill. Everything you leave empty is not used.",
+        "data": {
+          "tiers": "Price or tiers per kWh",
+          "tier_basis": "Tier limits count per",
+          "tier_mode": "How the tiers are charged",
+          "windows": "Time-of-use windows",
+          "price_entity": "Dynamic price from entity",
+          "season_tiers": "Seasonal tiers",
+          "season_months": "Months of the seasonal tiers"
+        },
+        "data_description": {
+          "tiers": "One price: 0.31. Tiers: 150=3.24, 400=4.22, *=4.42 (upper kWh = price, * = everything above). A fixed fee for the tier reached: 200=120|910.",
+          "windows": "One per line: Peak mon-fri 16:00-21:00 = 0.45. With a sign (+0.05 or -0.05) the value is added to the tier price. Months are possible too: nov-apr. The first match counts.",
+          "price_entity": "For hourly tariffs, e.g. Nord Pool, Tibber or EPEX. Every hour is charged at its own price. Replaces the tiers.",
+          "season_tiers": "Same format as above, used in the months below.",
+          "season_months": "For example jun-sep or 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Fees and taxes",
+        "description": "Leave a field empty to use the value of the tariff.",
+        "data": {
+          "service_fee": "Monthly service fee",
+          "daily_fee": "Daily standing charge",
+          "vat": "VAT",
+          "currency": "Currency (ISO code)",
+          "ft_source": "Surcharge per kWh: source",
+          "ft_entity": "Surcharge from entity",
+          "ft_value": "Surcharge per kWh",
+          "levy": "Levy or duty in percent",
+          "rebate": "Rebate in percent",
+          "credit": "Fixed credit per cycle",
+          "minimum": "Minimum bill",
+          "demand_rate": "Demand charge per kW"
+        },
+        "data_description": {
+          "ft_source": "For fuel adjustments, grid fees or taxes per kWh. The PEA website is read twice a day; the same Ft applies to PEA and MEA.",
+          "ft_value": "Can be negative. Also used until an entity or the website delivers a value.",
+          "rebate": "Calculated on the amount before VAT, e.g. 15.7 for the Ontario Electricity Rebate.",
+          "demand_rate": "Multiplied by the highest hourly average power of the cycle."
+        }
+      },
+      "extras": {
+        "title": "Budget, solar and CO₂",
+        "description": "All fields are optional.",
+        "data": {
+          "budget": "Budget per billing cycle",
+          "advance": "Monthly advance payment",
+          "export_entity": "Meter for exported solar energy",
+          "feed_in": "Feed-in price per kWh",
+          "net_metering": "Net metering",
+          "co2": "CO₂ intensity",
+          "co2_entity": "CO₂ intensity from entity"
+        },
+        "data_description": {
+          "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
+          "co2": "Gram CO₂ per kWh of your electricity mix."
         }
       }
     },
     "error": {
-      "tiers_required": "Please enter the tiers of your custom tariff.",
-      "invalid_tiers": "The tiers could not be read. Example: 150=3.2484, 400=4.2218, *=4.4217",
-      "ft_entity_required": "Please choose the sensor that provides the Ft.",
-      "invalid_currency": "Please enter the currency as a three-letter ISO code, e.g. THB or EUR."
+      "tiers_required": "Please enter a price, tiers or a price entity.",
+      "invalid_tiers": "The tiers could not be read. Example: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "The windows could not be read. Example: Peak mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Please enter the months, for example jun-sep.",
+      "ft_entity_required": "Please choose the entity that provides the surcharge.",
+      "invalid_currency": "Please enter a three-letter ISO code, e.g. EUR or USD.",
+      "same_entity": "Consumption and export need different meters."
     },
     "abort": {
       "already_configured": "This energy meter already has a forecast."
@@ -44,35 +99,102 @@
   "options": {
     "step": {
       "init": {
-        "title": "Powerbill Forecast",
+        "title": "What do you want to change?",
+        "menu_options": {
+          "meter": "Meter and tariff",
+          "prices": "Prices of your tariff",
+          "charges": "Fees and taxes",
+          "extras": "Budget, solar and CO₂"
+        }
+      },
+      "meter": {
+        "title": "Meter and tariff",
         "data": {
-          "source_entity": "Energy meter (kWh)",
+          "source_entity": "Energy meter",
           "meter_type": "Meter type",
-          "reset_day": "Billing cycle starts on day",
           "tariff": "Tariff",
-          "tiers": "Custom tiers",
-          "service_fee": "Monthly service fee",
-          "vat": "VAT",
-          "currency": "Currency (ISO code)",
-          "ft_source": "Fuel adjustment (Ft) source",
-          "ft_entity": "Fuel adjustment (Ft) from entity",
-          "ft_value": "Fuel adjustment (Ft) per kWh"
+          "reset_day": "Billing cycle starts on day",
+          "cycle_months": "Length of the billing cycle",
+          "anchor_month": "Month in which a cycle starts (1-12)"
         },
         "data_description": {
-          "tiers": "Only for 'Custom tariff'. Format: 150=3.2484, 400=4.2218, *=4.4217",
-          "service_fee": "Leave empty to use the value of the tariff.",
-          "vat": "Leave empty to use the value of the tariff.",
-          "ft_entity": "Only for the source 'Entity'.",
-          "ft_source": "Official PEA website: fetched twice a day, the same Ft applies to PEA and MEA. Entity: any sensor with the Ft per kWh. Fixed: the value below (0 if your utility has no surcharge).",
-          "ft_value": "Only for the source 'Fixed value'. Also used as fallback until the first Ft download. Can be negative."
+          "source_entity": "A utility meter that resets every billing cycle, or a total meter that only counts up.",
+          "tariff": "Pick your utility, or \"Custom tariff\" for any contract in the world.",
+          "reset_day": "The day your utility reads the meter; it is printed on the bill.",
+          "cycle_months": "Empty = as usual for the tariff.",
+          "anchor_month": "Only for cycles longer than one month."
+        }
+      },
+      "prices": {
+        "title": "Prices of your tariff",
+        "description": "Enter the prices from your contract or bill. Everything you leave empty is not used.",
+        "data": {
+          "tiers": "Price or tiers per kWh",
+          "tier_basis": "Tier limits count per",
+          "tier_mode": "How the tiers are charged",
+          "windows": "Time-of-use windows",
+          "price_entity": "Dynamic price from entity",
+          "season_tiers": "Seasonal tiers",
+          "season_months": "Months of the seasonal tiers"
+        },
+        "data_description": {
+          "tiers": "One price: 0.31. Tiers: 150=3.24, 400=4.22, *=4.42 (upper kWh = price, * = everything above). A fixed fee for the tier reached: 200=120|910.",
+          "windows": "One per line: Peak mon-fri 16:00-21:00 = 0.45. With a sign (+0.05 or -0.05) the value is added to the tier price. Months are possible too: nov-apr. The first match counts.",
+          "price_entity": "For hourly tariffs, e.g. Nord Pool, Tibber or EPEX. Every hour is charged at its own price. Replaces the tiers.",
+          "season_tiers": "Same format as above, used in the months below.",
+          "season_months": "For example jun-sep or 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Fees and taxes",
+        "description": "Leave a field empty to use the value of the tariff.",
+        "data": {
+          "service_fee": "Monthly service fee",
+          "daily_fee": "Daily standing charge",
+          "vat": "VAT",
+          "currency": "Currency (ISO code)",
+          "ft_source": "Surcharge per kWh: source",
+          "ft_entity": "Surcharge from entity",
+          "ft_value": "Surcharge per kWh",
+          "levy": "Levy or duty in percent",
+          "rebate": "Rebate in percent",
+          "credit": "Fixed credit per cycle",
+          "minimum": "Minimum bill",
+          "demand_rate": "Demand charge per kW"
+        },
+        "data_description": {
+          "ft_source": "For fuel adjustments, grid fees or taxes per kWh. The PEA website is read twice a day; the same Ft applies to PEA and MEA.",
+          "ft_value": "Can be negative. Also used until an entity or the website delivers a value.",
+          "rebate": "Calculated on the amount before VAT, e.g. 15.7 for the Ontario Electricity Rebate.",
+          "demand_rate": "Multiplied by the highest hourly average power of the cycle."
+        }
+      },
+      "extras": {
+        "title": "Budget, solar and CO₂",
+        "description": "All fields are optional.",
+        "data": {
+          "budget": "Budget per billing cycle",
+          "advance": "Monthly advance payment",
+          "export_entity": "Meter for exported solar energy",
+          "feed_in": "Feed-in price per kWh",
+          "net_metering": "Net metering",
+          "co2": "CO₂ intensity",
+          "co2_entity": "CO₂ intensity from entity"
+        },
+        "data_description": {
+          "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
+          "co2": "Gram CO₂ per kWh of your electricity mix."
         }
       }
     },
     "error": {
-      "tiers_required": "Please enter the tiers of your custom tariff.",
-      "invalid_tiers": "The tiers could not be read. Example: 150=3.2484, 400=4.2218, *=4.4217",
-      "ft_entity_required": "Please choose the sensor that provides the Ft.",
-      "invalid_currency": "Please enter the currency as a three-letter ISO code, e.g. THB or EUR."
+      "tiers_required": "Please enter a price, tiers or a price entity.",
+      "invalid_tiers": "The tiers could not be read. Example: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "The windows could not be read. Example: Peak mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Please enter the months, for example jun-sep.",
+      "ft_entity_required": "Please choose the entity that provides the surcharge.",
+      "invalid_currency": "Please enter a three-letter ISO code, e.g. EUR or USD.",
+      "same_entity": "Consumption and export need different meters."
     }
   },
   "selector": {
@@ -88,12 +210,124 @@
         "entity": "Entity",
         "fixed": "Fixed value"
       }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 month",
+        "2": "2 months",
+        "3": "3 months",
+        "6": "6 months",
+        "12": "12 months"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Billing cycle",
+        "month": "Month",
+        "day": "Day"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Every kWh at the price of its own tier",
+        "slab": "All kWh at the price of the tier reached"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Finished cycle",
+        "current": "Running cycle"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Forecast bill"
+      },
+      "current_bill": {
+        "name": "Current bill"
+      },
+      "previous_bill": {
+        "name": "Previous cycle bill"
+      },
+      "ft": {
+        "name": "Ft surcharge"
+      },
+      "cycle_energy": {
+        "name": "Cycle energy"
+      },
+      "forecast_energy": {
+        "name": "Forecast energy"
+      },
+      "current_tier": {
+        "name": "Current tier"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energy to next tier"
+      },
+      "marginal_price": {
+        "name": "Price of next kWh"
+      },
+      "average_price": {
+        "name": "Average price"
+      },
+      "days_remaining": {
+        "name": "Days left in cycle"
+      },
+      "last_year_bill": {
+        "name": "Same cycle last year"
+      },
+      "budget_used": {
+        "name": "Budget used"
+      },
+      "advance_balance": {
+        "name": "Balance of advance payments"
+      },
+      "price_window": {
+        "name": "Price window"
+      },
+      "peak_demand": {
+        "name": "Peak demand"
+      },
+      "solar_credit": {
+        "name": "Solar credit"
+      },
+      "co2": {
+        "name": "CO₂ emissions"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Over budget"
+      },
+      "top_tier": {
+        "name": "Top tier"
+      },
+      "peak_window": {
+        "name": "Peak price"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Meter read now"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "Energy meter of {name} not found",
+      "description": "The entity `{entity}` does not exist any more. Choose the new meter under Settings → Devices & services → Powerbill Forecast → Configure."
+    },
+    "tariff_expired": {
+      "title": "Prices of {name} may be outdated",
+      "description": "The built-in prices of \"{tariff}\" were valid until {date}. Update Powerbill Forecast, or enter the new prices as a custom tariff."
     }
   },
   "services": {
     "build_report": {
       "name": "Build bill report",
-      "description": "Returns subject, HTML and text of the bill report in the Powerbill design - send it with any notify or e-mail action.",
+      "description": "Returns subject, HTML and text of the bill report - send it with any notify or e-mail action.",
       "fields": {
         "config_entry_id": {
           "name": "Powerbill Forecast",
@@ -101,13 +335,17 @@
         },
         "cycle": {
           "name": "Cycle",
-          "description": "previous = the finished billing cycle (the bill), current = the running cycle with forecast."
+          "description": "The finished billing cycle or the running one with its forecast."
+        },
+        "language": {
+          "name": "Language",
+          "description": "Language of the report. Empty = language of Home Assistant."
         }
       }
     },
     "meter_reading": {
       "name": "Meter reading",
-      "description": "Close the billing cycle at the utility's meter reading - with the date and time printed on the bill the report matches the paper bill exactly.",
+      "description": "Closes the billing cycle at the utility's meter reading, with the date and time printed on the bill.",
       "fields": {
         "config_entry_id": {
           "name": "Powerbill Forecast",
@@ -115,11 +353,83 @@
         },
         "reading_time": {
           "name": "Reading date and time",
-          "description": "As printed on the bill (meter reading date). Empty = now."
+          "description": "As printed on the bill. Empty = now."
         },
         "consumption": {
-          "name": "Consumption on the bill",
-          "description": "Optional: the kWh printed on the bill. The bill is then calculated with this value and compared with your Home Assistant meter."
+          "name": "Consumption",
+          "description": "Energy in kWh. For a meter reading: the value printed on the bill (optional)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Calculate bill",
+      "description": "What would the bill be for this consumption?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Which forecast. Optional if you have only one."
+        },
+        "consumption": {
+          "name": "Consumption",
+          "description": "Energy in kWh. For a meter reading: the value printed on the bill (optional)."
+        },
+        "export": {
+          "name": "Exported energy",
+          "description": "Solar energy fed into the grid."
+        },
+        "tariff": {
+          "name": "Tariff",
+          "description": "Key of a built-in tariff, see the documentation. Empty = your own tariff."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Compare tariffs",
+      "description": "Calculates your own consumption with other tariffs and sorts them by price.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Which forecast. Optional if you have only one."
+        },
+        "cycle": {
+          "name": "Cycle",
+          "description": "The finished billing cycle or the running one with its forecast."
+        },
+        "tariffs": {
+          "name": "Tariffs",
+          "description": "Keys of built-in tariffs. Empty = all in your currency."
+        },
+        "custom": {
+          "name": "Own offers",
+          "description": "List of tariffs with name, tiers, windows, service_fee, vat and so on."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Appliance cost",
+      "description": "Cost of one run of an appliance, and the cheapest start within 24 hours for time-of-use tariffs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Which forecast. Optional if you have only one."
+        },
+        "power": {
+          "name": "Power",
+          "description": "Average power of the appliance."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Running time."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Export history",
+      "description": "Returns all finished bills as a list and as CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Which forecast. Optional if you have only one."
         }
       }
     }

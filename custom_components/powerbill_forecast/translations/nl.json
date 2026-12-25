@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "Maakt van je energiemeter een actuele rekening met een prognose voor het einde van de periode.",
+        "data": {
+          "name": "Naam",
+          "source_entity": "Energiemeter",
+          "meter_type": "Soort meter",
+          "tariff": "Tarief",
+          "reset_day": "Periode begint op dag",
+          "cycle_months": "Lengte van de rekeningperiode",
+          "anchor_month": "Maand waarin een periode begint (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Een verbruiksmeter die elke periode op nul begint, of een totaalmeter die alleen optelt.",
+          "tariff": "Kies je leverancier, of \"Custom tariff\" voor elk ander contract.",
+          "reset_day": "De dag van de meteropname; die staat op de rekening.",
+          "cycle_months": "Leeg = zoals gebruikelijk bij het tarief.",
+          "anchor_month": "Alleen voor periodes langer dan een maand."
+        }
+      },
+      "prices": {
+        "title": "Prijzen van je tarief",
+        "description": "Vul de prijzen van je contract of rekening in. Lege velden worden niet gebruikt.",
+        "data": {
+          "tiers": "Prijs of schijven per kWh",
+          "tier_basis": "Schijfgrenzen gelden per",
+          "tier_mode": "Berekening van de schijven",
+          "windows": "Tijdvensters",
+          "price_entity": "Dynamische prijs uit entiteit",
+          "season_tiers": "Schijven voor een seizoen",
+          "season_months": "Maanden van het seizoen"
+        },
+        "data_description": {
+          "tiers": "Eén prijs: 0.31. Schijven: 150=3.24, 400=4.22, *=4.42 (bovengrens kWh = prijs, * = alles daarboven). Vast bedrag voor de bereikte schijf: 200=120|910.",
+          "windows": "Eén per regel: Piek mon-fri 16:00-21:00 = 0.45. Met een teken (+0.05 of -0.05) wordt de waarde bij de schijfprijs opgeteld. Maanden kunnen ook: nov-apr. De eerste overeenkomst telt. Dagen en maanden in het Engels.",
+          "price_entity": "Voor uurtarieven, bijv. Nord Pool, Tibber of EPEX. Elk uur wordt tegen zijn eigen prijs berekend. Vervangt de schijven.",
+          "season_tiers": "Zelfde notatie als hierboven, geldt in de maanden hieronder.",
+          "season_months": "Bijvoorbeeld jun-sep of 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Kosten en belastingen",
+        "description": "Laat een veld leeg om de waarde van het tarief te gebruiken.",
+        "data": {
+          "service_fee": "Vaste kosten per maand",
+          "daily_fee": "Vaste kosten per dag",
+          "vat": "Btw",
+          "currency": "Valuta (ISO-code)",
+          "ft_source": "Toeslag per kWh: bron",
+          "ft_entity": "Toeslag uit entiteit",
+          "ft_value": "Toeslag per kWh",
+          "levy": "Heffing in procenten",
+          "rebate": "Korting in procenten",
+          "credit": "Vast tegoed per periode",
+          "minimum": "Minimumrekening",
+          "demand_rate": "Vermogenstarief per kW"
+        },
+        "data_description": {
+          "ft_source": "Voor brandstoftoeslag, netkosten of belasting per kWh. De PEA-website wordt twee keer per dag gelezen; dezelfde Ft geldt voor PEA en MEA.",
+          "ft_value": "Mag negatief zijn. Geldt ook tot een entiteit of de website een waarde levert.",
+          "rebate": "Berekend over het bedrag zonder btw, bijv. 15.7 in Ontario.",
+          "demand_rate": "Wordt vermenigvuldigd met het hoogste gemiddelde uurvermogen van de periode."
+        }
+      },
+      "extras": {
+        "title": "Budget, zon en CO₂",
+        "description": "Alle velden zijn optioneel.",
+        "data": {
+          "budget": "Budget per periode",
+          "advance": "Maandelijks termijnbedrag",
+          "export_entity": "Meter voor teruggeleverde zonnestroom",
+          "feed_in": "Terugleververgoeding per kWh",
+          "net_metering": "Salderen",
+          "co2": "CO₂-intensiteit",
+          "co2_entity": "CO₂-intensiteit uit entiteit"
+        },
+        "data_description": {
+          "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
+          "co2": "Gram CO₂ per kWh van je stroommix."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Vul een prijs, schijven of een prijsentiteit in.",
+      "invalid_tiers": "De schijven zijn niet leesbaar. Voorbeeld: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "De tijdvensters zijn niet leesbaar. Voorbeeld: Piek mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Vul de maanden in, bijvoorbeeld jun-sep.",
+      "ft_entity_required": "Kies de entiteit die de toeslag levert.",
+      "invalid_currency": "Vul een ISO-code van drie letters in, bijv. EUR of USD.",
+      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig."
+    },
+    "abort": {
+      "already_configured": "Deze energiemeter heeft al een prognose."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wat wil je wijzigen?",
+        "menu_options": {
+          "meter": "Meter en tarief",
+          "prices": "Prijzen van je tarief",
+          "charges": "Kosten en belastingen",
+          "extras": "Budget, zon en CO₂"
+        }
+      },
+      "meter": {
+        "title": "Meter en tarief",
+        "data": {
+          "source_entity": "Energiemeter",
+          "meter_type": "Soort meter",
+          "tariff": "Tarief",
+          "reset_day": "Periode begint op dag",
+          "cycle_months": "Lengte van de rekeningperiode",
+          "anchor_month": "Maand waarin een periode begint (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Een verbruiksmeter die elke periode op nul begint, of een totaalmeter die alleen optelt.",
+          "tariff": "Kies je leverancier, of \"Custom tariff\" voor elk ander contract.",
+          "reset_day": "De dag van de meteropname; die staat op de rekening.",
+          "cycle_months": "Leeg = zoals gebruikelijk bij het tarief.",
+          "anchor_month": "Alleen voor periodes langer dan een maand."
+        }
+      },
+      "prices": {
+        "title": "Prijzen van je tarief",
+        "description": "Vul de prijzen van je contract of rekening in. Lege velden worden niet gebruikt.",
+        "data": {
+          "tiers": "Prijs of schijven per kWh",
+          "tier_basis": "Schijfgrenzen gelden per",
+          "tier_mode": "Berekening van de schijven",
+          "windows": "Tijdvensters",
+          "price_entity": "Dynamische prijs uit entiteit",
+          "season_tiers": "Schijven voor een seizoen",
+          "season_months": "Maanden van het seizoen"
+        },
+        "data_description": {
+          "tiers": "Eén prijs: 0.31. Schijven: 150=3.24, 400=4.22, *=4.42 (bovengrens kWh = prijs, * = alles daarboven). Vast bedrag voor de bereikte schijf: 200=120|910.",
+          "windows": "Eén per regel: Piek mon-fri 16:00-21:00 = 0.45. Met een teken (+0.05 of -0.05) wordt de waarde bij de schijfprijs opgeteld. Maanden kunnen ook: nov-apr. De eerste overeenkomst telt. Dagen en maanden in het Engels.",
+          "price_entity": "Voor uurtarieven, bijv. Nord Pool, Tibber of EPEX. Elk uur wordt tegen zijn eigen prijs berekend. Vervangt de schijven.",
+          "season_tiers": "Zelfde notatie als hierboven, geldt in de maanden hieronder.",
+          "season_months": "Bijvoorbeeld jun-sep of 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Kosten en belastingen",
+        "description": "Laat een veld leeg om de waarde van het tarief te gebruiken.",
+        "data": {
+          "service_fee": "Vaste kosten per maand",
+          "daily_fee": "Vaste kosten per dag",
+          "vat": "Btw",
+          "currency": "Valuta (ISO-code)",
+          "ft_source": "Toeslag per kWh: bron",
+          "ft_entity": "Toeslag uit entiteit",
+          "ft_value": "Toeslag per kWh",
+          "levy": "Heffing in procenten",
+          "rebate": "Korting in procenten",
+          "credit": "Vast tegoed per periode",
+          "minimum": "Minimumrekening",
+          "demand_rate": "Vermogenstarief per kW"
+        },
+        "data_description": {
+          "ft_source": "Voor brandstoftoeslag, netkosten of belasting per kWh. De PEA-website wordt twee keer per dag gelezen; dezelfde Ft geldt voor PEA en MEA.",
+          "ft_value": "Mag negatief zijn. Geldt ook tot een entiteit of de website een waarde levert.",
+          "rebate": "Berekend over het bedrag zonder btw, bijv. 15.7 in Ontario.",
+          "demand_rate": "Wordt vermenigvuldigd met het hoogste gemiddelde uurvermogen van de periode."
+        }
+      },
+      "extras": {
+        "title": "Budget, zon en CO₂",
+        "description": "Alle velden zijn optioneel.",
+        "data": {
+          "budget": "Budget per periode",
+          "advance": "Maandelijks termijnbedrag",
+          "export_entity": "Meter voor teruggeleverde zonnestroom",
+          "feed_in": "Terugleververgoeding per kWh",
+          "net_metering": "Salderen",
+          "co2": "CO₂-intensiteit",
+          "co2_entity": "CO₂-intensiteit uit entiteit"
+        },
+        "data_description": {
+          "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
+          "co2": "Gram CO₂ per kWh van je stroommix."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Vul een prijs, schijven of een prijsentiteit in.",
+      "invalid_tiers": "De schijven zijn niet leesbaar. Voorbeeld: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "De tijdvensters zijn niet leesbaar. Voorbeeld: Piek mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Vul de maanden in, bijvoorbeeld jun-sep.",
+      "ft_entity_required": "Kies de entiteit die de toeslag levert.",
+      "invalid_currency": "Vul een ISO-code van drie letters in, bijv. EUR of USD.",
+      "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig."
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "Begint elke periode op nul (verbruiksmeter)",
+        "lifetime": "Telt altijd door (totaalmeter)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "Officiële PEA-website (Thailand, automatisch)",
+        "entity": "Entiteit",
+        "fixed": "Vaste waarde"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 maand",
+        "2": "2 maanden",
+        "3": "3 maanden",
+        "6": "6 maanden",
+        "12": "12 maanden"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Rekeningperiode",
+        "month": "Maand",
+        "day": "Dag"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Elke kWh tegen de prijs van zijn eigen schijf",
+        "slab": "Alle kWh tegen de prijs van de bereikte schijf"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Afgesloten periode",
+        "current": "Lopende periode"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Verwachte rekening"
+      },
+      "current_bill": {
+        "name": "Huidige rekening"
+      },
+      "previous_bill": {
+        "name": "Vorige rekening"
+      },
+      "ft": {
+        "name": "Toeslag per kWh"
+      },
+      "cycle_energy": {
+        "name": "Verbruik in de periode"
+      },
+      "forecast_energy": {
+        "name": "Verwacht verbruik"
+      },
+      "current_tier": {
+        "name": "Huidige schijf"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energie tot de volgende schijf"
+      },
+      "marginal_price": {
+        "name": "Prijs van de volgende kWh"
+      },
+      "average_price": {
+        "name": "Gemiddelde prijs"
+      },
+      "days_remaining": {
+        "name": "Resterende dagen"
+      },
+      "last_year_bill": {
+        "name": "Zelfde periode vorig jaar"
+      },
+      "budget_used": {
+        "name": "Budget gebruikt"
+      },
+      "advance_balance": {
+        "name": "Saldo termijnbedragen"
+      },
+      "price_window": {
+        "name": "Prijsvenster"
+      },
+      "peak_demand": {
+        "name": "Piekvermogen"
+      },
+      "solar_credit": {
+        "name": "Zonnetegoed"
+      },
+      "co2": {
+        "name": "CO₂-uitstoot"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Boven budget"
+      },
+      "top_tier": {
+        "name": "Hoogste schijf"
+      },
+      "peak_window": {
+        "name": "Piekprijs"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Meter nu opgenomen"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "Energiemeter van {name} niet gevonden",
+      "description": "De entiteit `{entity}` bestaat niet meer. Kies de nieuwe meter via Instellingen → Apparaten en diensten → Powerbill Forecast → Configureren."
+    },
+    "tariff_expired": {
+      "title": "Prijzen van {name} zijn mogelijk verouderd",
+      "description": "De ingebouwde prijzen van \"{tariff}\" golden tot {date}. Werk Powerbill Forecast bij of vul de nieuwe prijzen in als eigen tarief."
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "Rekeningrapport maken",
+      "description": "Geeft onderwerp, HTML en tekst van het rapport, om te versturen met elke meldings- of e-mailactie.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "cycle": {
+          "name": "Periode",
+          "description": "De afgesloten periode of de lopende met prognose."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "Taal van het rapport. Leeg = taal van Home Assistant."
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "Meteropname",
+      "description": "Sluit de periode af bij de meteropname van de leverancier, met datum en tijd van de rekening.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "reading_time": {
+          "name": "Datum en tijd van de opname",
+          "description": "Zoals op de rekening. Leeg = nu."
+        },
+        "consumption": {
+          "name": "Verbruik",
+          "description": "Energie in kWh. Bij een meteropname: de waarde van de rekening (optioneel)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Rekening berekenen",
+      "description": "Wat zou de rekening zijn bij dit verbruik?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "consumption": {
+          "name": "Verbruik",
+          "description": "Energie in kWh. Bij een meteropname: de waarde van de rekening (optioneel)."
+        },
+        "export": {
+          "name": "Teruggeleverde energie",
+          "description": "Zonnestroom die naar het net ging."
+        },
+        "tariff": {
+          "name": "Tarief",
+          "description": "Sleutel van een ingebouwd tarief, zie de documentatie. Leeg = je eigen tarief."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Tarieven vergelijken",
+      "description": "Berekent je eigen verbruik met andere tarieven en sorteert ze op prijs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "cycle": {
+          "name": "Periode",
+          "description": "De afgesloten periode of de lopende met prognose."
+        },
+        "tariffs": {
+          "name": "Tarieven",
+          "description": "Sleutels van ingebouwde tarieven. Leeg = alle in jouw valuta."
+        },
+        "custom": {
+          "name": "Eigen aanbiedingen",
+          "description": "Lijst van tarieven met name, tiers, windows, service_fee, vat enzovoort."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Apparaatkosten",
+      "description": "Kosten van één beurt van een apparaat en bij tijdvensters de goedkoopste start binnen 24 uur.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "power": {
+          "name": "Vermogen",
+          "description": "Gemiddeld vermogen van het apparaat."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Looptijd."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Geschiedenis exporteren",
+      "description": "Geeft alle afgesloten rekeningen als lijst en als CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        }
+      }
+    }
+  }
+}

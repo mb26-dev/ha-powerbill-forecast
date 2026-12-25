@@ -1,4 +1,4 @@
-"""Generate the Powerbill Forecast brand images (icon, logo, dark variants) from the artwork.
+"""Generate the Powerbill Forecast brand images (icon, logo) from the artwork.
 
 Put the square artwork into brand_src/ as a .jpg or .png (any name); this script renders the
 PNG sizes Home Assistant needs plus the README logo. The brand workflow runs it on every change.
@@ -39,7 +39,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 DOCS.mkdir(parents=True, exist_ok=True)
 for suffix, size in (("", 256), ("@2x", 512)):
     img = rounded(art.resize((size, size), Image.LANCZOS), 0.18)
-    for base in ("icon", "logo", "dark_icon", "dark_logo"):
+    # no dark_* files: they would be identical, and hassfest reports identical files
+    for base in ("icon", "logo"):
         img.save(OUT / f"{base}{suffix}.png", optimize=True)
 rounded(art.resize((320, 320), Image.LANCZOS), 0.18).save(DOCS / "logo.png", optimize=True)
 print("brand images written from", sources[0].name)

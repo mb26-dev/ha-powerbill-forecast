@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -13,14 +14,15 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfMass, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, VERSION
+from .const import DOMAIN
 from .coordinator import PowerbillCoordinator
+from .entity import device_info
 
 MONEY = "money"  # placeholder unit, replaced by the configured currency
 PRICE = "price"  # currency per kWh
@@ -32,6 +34,7 @@ class PowerbillSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict[str, Any]], Any]
     attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    enabled_fn: Callable[[PowerbillCoordinator], bool] | None = None  # only with the matching option
 
 
 def _bill_attrs(key: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
@@ -53,7 +56,6 @@ def _bill_attrs(key: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
 SENSORS: tuple[PowerbillSensorDescription, ...] = (
     PowerbillSensorDescription(
         key="forecast_bill",
-        name="Forecast bill",
         icon="mdi:crystal-ball",
         device_class=SensorDeviceClass.MONETARY,
         native_unit_of_measurement=MONEY,
@@ -63,17 +65,16 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="current_bill",
-        name="Current bill",
         icon="mdi:receipt-text",
         device_class=SensorDeviceClass.MONETARY,
         native_unit_of_measurement=MONEY,
         suggested_display_precision=2,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda d: d["bill"]["total"],
         attrs_fn=_bill_attrs("bill"),
     ),
     PowerbillSensorDescription(
         key="previous_bill",
-        name="Previous cycle bill",
         icon="mdi:receipt-text-clock",
         device_class=SensorDeviceClass.MONETARY,
         native_unit_of_measurement=MONEY,
@@ -94,7 +95,6 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="ft",
-        name="Ft surcharge",
         icon="mdi:gas-station",
         native_unit_of_measurement=PRICE,
         suggested_display_precision=4,
@@ -104,16 +104,15 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="cycle_energy",
-        name="Cycle energy",
         icon="mdi:lightning-bolt",
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         suggested_display_precision=1,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda d: d["kwh"],
     ),
     PowerbillSensorDescription(
         key="forecast_energy",
-        name="Forecast energy",
         icon="mdi:lightning-bolt-outline",
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -123,7 +122,6 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="current_tier",
-        name="Current tier",
         icon="mdi:stairs-up",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d["bill"]["current_tier"],
@@ -135,7 +133,6 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="kwh_to_next_tier",
-        name="Energy to next tier",
         icon="mdi:stairs-box",
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -145,7 +142,6 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="marginal_price",
-        name="Price of next kWh",
         icon="mdi:cash-plus",
         native_unit_of_measurement=PRICE,
         suggested_display_precision=4,
@@ -155,7 +151,6 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="average_price",
-        name="Average price",
         icon="mdi:cash-multiple",
         native_unit_of_measurement=PRICE,
         suggested_display_precision=4,
@@ -164,12 +159,77 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
     ),
     PowerbillSensorDescription(
         key="days_remaining",
-        name="Days left in cycle",
         icon="mdi:calendar-clock",
         native_unit_of_measurement=UnitOfTime.DAYS,
         suggested_display_precision=1,
         value_fn=lambda d: d["forecast"]["days_remaining"],
         attrs_fn=lambda d: {"cycle_start": d["cycle_start"], "cycle_end": d["cycle_end"]},
+    ),
+    PowerbillSensorDescription(
+        key="last_year_bill",
+        icon="mdi:calendar-sync",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("last_year") or {}).get("total"),
+        attrs_fn=lambda d: d.get("last_year") or {},
+    ),
+    PowerbillSensorDescription(
+        key="budget_used",
+        icon="mdi:piggy-bank",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=0,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: (d.get("budget") or {}).get("used_percent"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("budget") or {}).items() if k != "used_percent"},
+        enabled_fn=lambda c: bool(c.budget),
+    ),
+    PowerbillSensorDescription(
+        key="advance_balance",
+        icon="mdi:scale-balance",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("advance") or {}).get("balance"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("advance") or {}).items() if k != "balance"},
+        enabled_fn=lambda c: bool(c.advance),
+    ),
+    PowerbillSensorDescription(
+        key="price_window",
+        icon="mdi:clock-time-four",
+        value_fn=lambda d: d.get("window") or "standard",
+        attrs_fn=lambda d: {"level": d.get("window_level"), "today": d.get("plan")},
+        enabled_fn=lambda c: bool(c.contract.windows),
+    ),
+    PowerbillSensorDescription(
+        key="peak_demand",
+        icon="mdi:chart-bell-curve",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        suggested_display_precision=2,
+        value_fn=lambda d: d["bill"]["peak_kw"],
+        attrs_fn=lambda d: {"cost": d["bill"]["demand"]},
+        enabled_fn=lambda c: bool(c.contract.demand_rate),
+    ),
+    PowerbillSensorDescription(
+        key="solar_credit",
+        icon="mdi:solar-power",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("solar") or {}).get("credit"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("solar") or {}).items() if k != "credit"},
+        enabled_fn=lambda c: bool(c.export_entity),
+    ),
+    PowerbillSensorDescription(
+        key="co2",
+        icon="mdi:molecule-co2",
+        device_class=SensorDeviceClass.WEIGHT,
+        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        suggested_display_precision=1,
+        value_fn=lambda d: (d.get("co2") or {}).get("kg"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("co2") or {}).items() if k != "kg"},
+        enabled_fn=lambda c: c.has_co2,
     ),
 )
 
@@ -178,7 +238,9 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: PowerbillCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(PowerbillSensor(coordinator, entry, desc) for desc in SENSORS)
+    async_add_entities(
+        PowerbillSensor(coordinator, entry, desc) for desc in SENSORS if desc.enabled_fn is None or desc.enabled_fn(coordinator)
+    )
 
 
 class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
@@ -186,7 +248,7 @@ class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
 
     _attr_has_entity_name = True
     # the card payload changes constantly and would bloat the database
-    _unrecorded_attributes = frozenset({"card_data"})
+    _unrecorded_attributes = frozenset({"card_data", "today"})
 
     def __init__(
         self, coordinator: PowerbillCoordinator, entry: ConfigEntry, description: PowerbillSensorDescription
@@ -194,19 +256,21 @@ class PowerbillSensor(CoordinatorEntity[PowerbillCoordinator], SensorEntity):
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer="mb26-dev",
-            model=coordinator.tariff_name,
-            sw_version=VERSION,
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_translation_key = description.key
+        self._attr_device_info = device_info(coordinator, entry)
         unit = description.native_unit_of_measurement
         if unit == MONEY:
             self._attr_native_unit_of_measurement = coordinator.currency or None
+            self._attr_suggested_display_precision = coordinator.contract.decimals
         elif unit == PRICE:
             self._attr_native_unit_of_measurement = f"{coordinator.currency}/kWh" if coordinator.currency else "/kWh"
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """The totals start again with every billing cycle."""
+        if self.entity_description.state_class is not SensorStateClass.TOTAL or not self.coordinator.data:
+            return None
+        return dt_util.parse_datetime(self.coordinator.data["cycle_start"])
 
     @property
     def native_value(self) -> Any:

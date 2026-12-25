@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "Macht aus deinem Stromzähler eine laufende Rechnung mit Prognose zum Ende des Abrechnungszeitraums.",
+        "data": {
+          "name": "Name",
+          "source_entity": "Stromzähler",
+          "meter_type": "Art des Zählers",
+          "tariff": "Tarif",
+          "reset_day": "Abrechnungszeitraum beginnt am Tag",
+          "cycle_months": "Länge des Abrechnungszeitraums",
+          "anchor_month": "Monat, in dem ein Zeitraum beginnt (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Ein Verbrauchszähler, der sich jeden Abrechnungszeitraum zurücksetzt, oder ein Gesamtzähler, der nur hochzählt.",
+          "tariff": "Wähle deinen Versorger oder „Custom tariff“ für jeden Vertrag der Welt.",
+          "reset_day": "Der Tag, an dem dein Versorger abliest; er steht auf der Rechnung.",
+          "cycle_months": "Leer = wie beim Tarif üblich.",
+          "anchor_month": "Nur für Zeiträume, die länger als ein Monat sind."
+        }
+      },
+      "prices": {
+        "title": "Preise deines Tarifs",
+        "description": "Trage die Preise aus deinem Vertrag oder deiner Rechnung ein. Leere Felder werden nicht verwendet.",
+        "data": {
+          "tiers": "Preis oder Preisstufen pro kWh",
+          "tier_basis": "Stufengrenzen gelten pro",
+          "tier_mode": "Berechnung der Stufen",
+          "windows": "Zeitfenster (Zeittarif)",
+          "price_entity": "Dynamischer Preis aus Entität",
+          "season_tiers": "Preisstufen für eine Saison",
+          "season_months": "Monate der Saison"
+        },
+        "data_description": {
+          "tiers": "Ein Preis: 0.31. Stufen: 150=3.24, 400=4.22, *=4.42 (obere kWh = Preis, * = alles darüber). Feste Gebühr der erreichten Stufe: 200=120|910.",
+          "windows": "Eins pro Zeile: Spitze mon-fri 16:00-21:00 = 0.45. Mit Vorzeichen (+0.05 oder -0.05) wird der Wert zum Stufenpreis addiert. Auch Monate sind möglich: nov-apr. Der erste Treffer zählt. Tage und Monate auf Englisch.",
+          "price_entity": "Für Stundentarife, z. B. Nord Pool, Tibber oder EPEX. Jede Stunde wird mit ihrem eigenen Preis berechnet. Ersetzt die Stufen.",
+          "season_tiers": "Gleiches Format wie oben, gilt in den Monaten darunter.",
+          "season_months": "Zum Beispiel jun-sep oder 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Gebühren und Steuern",
+        "description": "Lass ein Feld leer, um den Wert des Tarifs zu verwenden.",
+        "data": {
+          "service_fee": "Monatliche Grundgebühr",
+          "daily_fee": "Grundpreis pro Tag",
+          "vat": "Mehrwertsteuer",
+          "currency": "Währung (ISO-Code)",
+          "ft_source": "Zuschlag pro kWh: Quelle",
+          "ft_entity": "Zuschlag aus Entität",
+          "ft_value": "Zuschlag pro kWh",
+          "levy": "Abgabe in Prozent",
+          "rebate": "Rabatt in Prozent",
+          "credit": "Feste Gutschrift pro Zeitraum",
+          "minimum": "Mindestrechnung",
+          "demand_rate": "Leistungspreis pro kW"
+        },
+        "data_description": {
+          "ft_source": "Für Brennstoffzuschlag, Netzentgelt oder Steuern pro kWh. Die PEA-Webseite wird zweimal am Tag gelesen; für PEA und MEA gilt derselbe Ft.",
+          "ft_value": "Darf negativ sein. Gilt auch, bis eine Entität oder die Webseite einen Wert liefert.",
+          "rebate": "Wird vom Betrag vor Mehrwertsteuer berechnet, z. B. 15.7 beim Ontario Electricity Rebate.",
+          "demand_rate": "Wird mit der höchsten mittleren Stundenleistung des Zeitraums multipliziert."
+        }
+      },
+      "extras": {
+        "title": "Budget, Solar und CO₂",
+        "description": "Alle Felder sind freiwillig.",
+        "data": {
+          "budget": "Budget pro Abrechnungszeitraum",
+          "advance": "Monatlicher Abschlag",
+          "export_entity": "Zähler für eingespeisten Solarstrom",
+          "feed_in": "Einspeisevergütung pro kWh",
+          "net_metering": "Verrechnung mit dem Verbrauch (Net Metering)",
+          "co2": "CO₂-Intensität",
+          "co2_entity": "CO₂-Intensität aus Entität"
+        },
+        "data_description": {
+          "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
+          "co2": "Gramm CO₂ pro kWh deines Strommixes."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Bitte gib einen Preis, Stufen oder eine Preis-Entität an.",
+      "invalid_tiers": "Die Stufen sind nicht lesbar. Beispiel: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Die Zeitfenster sind nicht lesbar. Beispiel: Spitze mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Bitte gib die Monate an, zum Beispiel jun-sep.",
+      "ft_entity_required": "Bitte wähle die Entität, die den Zuschlag liefert.",
+      "invalid_currency": "Bitte gib einen ISO-Code mit drei Buchstaben ein, z. B. EUR oder USD.",
+      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler."
+    },
+    "abort": {
+      "already_configured": "Für diesen Stromzähler gibt es schon eine Prognose."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Was möchtest du ändern?",
+        "menu_options": {
+          "meter": "Zähler und Tarif",
+          "prices": "Preise deines Tarifs",
+          "charges": "Gebühren und Steuern",
+          "extras": "Budget, Solar und CO₂"
+        }
+      },
+      "meter": {
+        "title": "Zähler und Tarif",
+        "data": {
+          "source_entity": "Stromzähler",
+          "meter_type": "Art des Zählers",
+          "tariff": "Tarif",
+          "reset_day": "Abrechnungszeitraum beginnt am Tag",
+          "cycle_months": "Länge des Abrechnungszeitraums",
+          "anchor_month": "Monat, in dem ein Zeitraum beginnt (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Ein Verbrauchszähler, der sich jeden Abrechnungszeitraum zurücksetzt, oder ein Gesamtzähler, der nur hochzählt.",
+          "tariff": "Wähle deinen Versorger oder „Custom tariff“ für jeden Vertrag der Welt.",
+          "reset_day": "Der Tag, an dem dein Versorger abliest; er steht auf der Rechnung.",
+          "cycle_months": "Leer = wie beim Tarif üblich.",
+          "anchor_month": "Nur für Zeiträume, die länger als ein Monat sind."
+        }
+      },
+      "prices": {
+        "title": "Preise deines Tarifs",
+        "description": "Trage die Preise aus deinem Vertrag oder deiner Rechnung ein. Leere Felder werden nicht verwendet.",
+        "data": {
+          "tiers": "Preis oder Preisstufen pro kWh",
+          "tier_basis": "Stufengrenzen gelten pro",
+          "tier_mode": "Berechnung der Stufen",
+          "windows": "Zeitfenster (Zeittarif)",
+          "price_entity": "Dynamischer Preis aus Entität",
+          "season_tiers": "Preisstufen für eine Saison",
+          "season_months": "Monate der Saison"
+        },
+        "data_description": {
+          "tiers": "Ein Preis: 0.31. Stufen: 150=3.24, 400=4.22, *=4.42 (obere kWh = Preis, * = alles darüber). Feste Gebühr der erreichten Stufe: 200=120|910.",
+          "windows": "Eins pro Zeile: Spitze mon-fri 16:00-21:00 = 0.45. Mit Vorzeichen (+0.05 oder -0.05) wird der Wert zum Stufenpreis addiert. Auch Monate sind möglich: nov-apr. Der erste Treffer zählt. Tage und Monate auf Englisch.",
+          "price_entity": "Für Stundentarife, z. B. Nord Pool, Tibber oder EPEX. Jede Stunde wird mit ihrem eigenen Preis berechnet. Ersetzt die Stufen.",
+          "season_tiers": "Gleiches Format wie oben, gilt in den Monaten darunter.",
+          "season_months": "Zum Beispiel jun-sep oder 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Gebühren und Steuern",
+        "description": "Lass ein Feld leer, um den Wert des Tarifs zu verwenden.",
+        "data": {
+          "service_fee": "Monatliche Grundgebühr",
+          "daily_fee": "Grundpreis pro Tag",
+          "vat": "Mehrwertsteuer",
+          "currency": "Währung (ISO-Code)",
+          "ft_source": "Zuschlag pro kWh: Quelle",
+          "ft_entity": "Zuschlag aus Entität",
+          "ft_value": "Zuschlag pro kWh",
+          "levy": "Abgabe in Prozent",
+          "rebate": "Rabatt in Prozent",
+          "credit": "Feste Gutschrift pro Zeitraum",
+          "minimum": "Mindestrechnung",
+          "demand_rate": "Leistungspreis pro kW"
+        },
+        "data_description": {
+          "ft_source": "Für Brennstoffzuschlag, Netzentgelt oder Steuern pro kWh. Die PEA-Webseite wird zweimal am Tag gelesen; für PEA und MEA gilt derselbe Ft.",
+          "ft_value": "Darf negativ sein. Gilt auch, bis eine Entität oder die Webseite einen Wert liefert.",
+          "rebate": "Wird vom Betrag vor Mehrwertsteuer berechnet, z. B. 15.7 beim Ontario Electricity Rebate.",
+          "demand_rate": "Wird mit der höchsten mittleren Stundenleistung des Zeitraums multipliziert."
+        }
+      },
+      "extras": {
+        "title": "Budget, Solar und CO₂",
+        "description": "Alle Felder sind freiwillig.",
+        "data": {
+          "budget": "Budget pro Abrechnungszeitraum",
+          "advance": "Monatlicher Abschlag",
+          "export_entity": "Zähler für eingespeisten Solarstrom",
+          "feed_in": "Einspeisevergütung pro kWh",
+          "net_metering": "Verrechnung mit dem Verbrauch (Net Metering)",
+          "co2": "CO₂-Intensität",
+          "co2_entity": "CO₂-Intensität aus Entität"
+        },
+        "data_description": {
+          "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
+          "co2": "Gramm CO₂ pro kWh deines Strommixes."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Bitte gib einen Preis, Stufen oder eine Preis-Entität an.",
+      "invalid_tiers": "Die Stufen sind nicht lesbar. Beispiel: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Die Zeitfenster sind nicht lesbar. Beispiel: Spitze mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Bitte gib die Monate an, zum Beispiel jun-sep.",
+      "ft_entity_required": "Bitte wähle die Entität, die den Zuschlag liefert.",
+      "invalid_currency": "Bitte gib einen ISO-Code mit drei Buchstaben ein, z. B. EUR oder USD.",
+      "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler."
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "Setzt sich jeden Abrechnungszeitraum zurück (Verbrauchszähler)",
+        "lifetime": "Zählt immer weiter (Gesamtzähler)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "Offizielle PEA-Webseite (Thailand, automatisch)",
+        "entity": "Entität",
+        "fixed": "Fester Wert"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 Monat",
+        "2": "2 Monate",
+        "3": "3 Monate",
+        "6": "6 Monate",
+        "12": "12 Monate"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Abrechnungszeitraum",
+        "month": "Monat",
+        "day": "Tag"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Jede kWh zum Preis ihrer eigenen Stufe",
+        "slab": "Alle kWh zum Preis der erreichten Stufe"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Abgeschlossener Zeitraum",
+        "current": "Laufender Zeitraum"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Rechnungsprognose"
+      },
+      "current_bill": {
+        "name": "Aktuelle Rechnung"
+      },
+      "previous_bill": {
+        "name": "Letzte Rechnung"
+      },
+      "ft": {
+        "name": "Zuschlag pro kWh"
+      },
+      "cycle_energy": {
+        "name": "Verbrauch im Zeitraum"
+      },
+      "forecast_energy": {
+        "name": "Verbrauchsprognose"
+      },
+      "current_tier": {
+        "name": "Aktuelle Stufe"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energie bis zur nächsten Stufe"
+      },
+      "marginal_price": {
+        "name": "Preis der nächsten kWh"
+      },
+      "average_price": {
+        "name": "Durchschnittspreis"
+      },
+      "days_remaining": {
+        "name": "Verbleibende Tage"
+      },
+      "last_year_bill": {
+        "name": "Gleicher Zeitraum im Vorjahr"
+      },
+      "budget_used": {
+        "name": "Budget verbraucht"
+      },
+      "advance_balance": {
+        "name": "Saldo der Abschläge"
+      },
+      "price_window": {
+        "name": "Preisfenster"
+      },
+      "peak_demand": {
+        "name": "Leistungsspitze"
+      },
+      "solar_credit": {
+        "name": "Solargutschrift"
+      },
+      "co2": {
+        "name": "CO₂-Ausstoß"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Über Budget"
+      },
+      "top_tier": {
+        "name": "Höchste Stufe"
+      },
+      "peak_window": {
+        "name": "Spitzenpreis"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Zähler jetzt abgelesen"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "Stromzähler von {name} nicht gefunden",
+      "description": "Die Entität `{entity}` gibt es nicht mehr. Wähle den neuen Zähler unter Einstellungen → Geräte & Dienste → Powerbill Forecast → Konfigurieren."
+    },
+    "tariff_expired": {
+      "title": "Preise von {name} sind vielleicht veraltet",
+      "description": "Die eingebauten Preise von „{tariff}“ galten bis {date}. Aktualisiere Powerbill Forecast oder trage die neuen Preise als eigenen Tarif ein."
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "Rechnungsbericht erstellen",
+      "description": "Liefert Betreff, HTML und Text des Berichts - zum Versenden mit jeder Benachrichtigungs- oder E-Mail-Aktion.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "cycle": {
+          "name": "Zeitraum",
+          "description": "Der abgeschlossene Zeitraum oder der laufende mit Prognose."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Sprache des Berichts. Leer = Sprache von Home Assistant."
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "Zählerablesung",
+      "description": "Schließt den Zeitraum bei der Ablesung des Versorgers ab, mit Datum und Uhrzeit von der Rechnung.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "reading_time": {
+          "name": "Datum und Uhrzeit der Ablesung",
+          "description": "Wie auf der Rechnung. Leer = jetzt."
+        },
+        "consumption": {
+          "name": "Verbrauch",
+          "description": "Energie in kWh. Bei einer Ablesung: der Wert von der Rechnung (freiwillig)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Rechnung berechnen",
+      "description": "Wie hoch wäre die Rechnung bei diesem Verbrauch?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "consumption": {
+          "name": "Verbrauch",
+          "description": "Energie in kWh. Bei einer Ablesung: der Wert von der Rechnung (freiwillig)."
+        },
+        "export": {
+          "name": "Eingespeiste Energie",
+          "description": "Solarstrom, der ins Netz ging."
+        },
+        "tariff": {
+          "name": "Tarif",
+          "description": "Schlüssel eines eingebauten Tarifs, siehe Dokumentation. Leer = dein eigener Tarif."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Tarife vergleichen",
+      "description": "Berechnet deinen eigenen Verbrauch mit anderen Tarifen und sortiert sie nach Preis.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "cycle": {
+          "name": "Zeitraum",
+          "description": "Der abgeschlossene Zeitraum oder der laufende mit Prognose."
+        },
+        "tariffs": {
+          "name": "Tarife",
+          "description": "Schlüssel eingebauter Tarife. Leer = alle in deiner Währung."
+        },
+        "custom": {
+          "name": "Eigene Angebote",
+          "description": "Liste von Tarifen mit name, tiers, windows, service_fee, vat und so weiter."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Gerätekosten",
+      "description": "Kosten für einen Lauf eines Geräts und bei Zeittarifen der günstigste Start in den nächsten 24 Stunden.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "power": {
+          "name": "Leistung",
+          "description": "Durchschnittliche Leistung des Geräts."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Laufzeit."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Verlauf exportieren",
+      "description": "Liefert alle abgeschlossenen Rechnungen als Liste und als CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        }
+      }
+    }
+  }
+}

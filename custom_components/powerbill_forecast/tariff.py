@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import calendar
+import math
 import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
@@ -14,10 +15,30 @@ INF = float("inf")
 
 @dataclass(frozen=True)
 class Tier:
-    """One step of a progressive tariff: rate applies up to `limit` kWh per billing cycle."""
+    """One step of a tariff: rate applies up to `limit` kWh; `fee` is a fixed charge once this step is reached."""
 
     limit: float  # cumulative upper bound in kWh, INF for the last step
     rate: float  # price per kWh
+    fee: float = 0.0  # fixed charge of the highest step reached (e.g. Korea)
+
+
+@dataclass(frozen=True)
+class Window:
+    """A time-of-use window: an absolute price or an adjustment on top of the tier price."""
+
+    name: str
+    price: float
+    adjust: bool  # True: added to the tier price, False: replaces it
+    days: frozenset[int]  # 0 = Monday
+    months: frozenset[int]
+    spans: tuple[tuple[int, int], ...]  # minutes of the day, start < end
+
+
+BASIS_CYCLE = "cycle"  # tier limits count per billing cycle
+BASIS_MONTH = "month"  # tier limits count per month (two-month bills double them)
+BASIS_DAY = "day"  # tier limits count per day of the cycle
+MODE_PROGRESSIVE = "progressive"  # every kWh is charged at the price of its own step
+MODE_SLAB = "slab"  # all kWh are charged at the price of the step reached
 
 
 @dataclass(frozen=True)
@@ -29,6 +50,141 @@ class Preset:
     service_fee: float
     vat: float
     currency: str
+    country: str = ""
+    basis: str = BASIS_CYCLE
+    mode: str = MODE_PROGRESSIVE
+    season_tiers: tuple[Tier, ...] = ()
+    season_months: frozenset[int] = frozenset()
+    windows: tuple[Window, ...] = ()
+    daily_fee: float = 0.0
+    surcharge: float = 0.0  # per kWh, used when no own surcharge is configured
+    levy: float = 0.0  # percent
+    levy_vat: bool = True  # is VAT charged on the levy?
+    rebate: float = 0.0  # percent
+    minimum: float = 0.0
+    cycle_months: int = 1
+    valid_from: str = ""
+    valid_until: str = ""
+    vat_change: tuple[str, float] | None = None  # (first day, new VAT)
+
+    def vat_on(self, day: date) -> float:
+        """VAT that applies to a cycle that ends on `day`."""
+        if self.vat_change and day.isoformat() >= self.vat_change[0]:
+            return self.vat_change[1]
+        return self.vat
+
+
+_DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_ALL_DAYS = frozenset(range(7))
+_ALL_MONTHS = frozenset(range(1, 13))
+_SPAN = re.compile(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})")
+
+
+def _names(token: str, names: tuple[str, ...], base: int) -> frozenset[int] | None:
+    """'mon-fri' or 'nov-apr' (may wrap around) as a set of numbers, None when it is another word."""
+    ends = token.split("-")
+    if not 1 <= len(ends) <= 2 or any(e not in names for e in ends):
+        return None
+    a, b = names.index(ends[0]), names.index(ends[-1])
+    count = (b - a) % len(names) + 1
+    return frozenset((a + k) % len(names) + base for k in range(count))
+
+
+def parse_months(text: str) -> frozenset[int]:
+    """'jun-sep' or 'jan, feb, 7' as month numbers."""
+    months: set[int] = set()
+    for token in re.split(r"[\s,;]+", text.strip().lower()):
+        if not token:
+            continue
+        found = _names(token, _MONTHS, 1)
+        if found is None:
+            if not token.isdigit() or not 1 <= int(token) <= 12:
+                raise ValueError("unknown month")
+            found = frozenset({int(token)})
+        months |= found
+    return frozenset(months)
+
+
+def parse_windows(text: str) -> tuple[Window, ...]:
+    """Parse time-of-use windows, one per line (or separated by semicolons).
+
+    `<name> [days] [months] <HH:MM-HH:MM>[, <HH:MM-HH:MM>] = <price>`, for example
+    `Peak mon-fri nov-apr 07:00-11:00, 17:00-19:00 = 0.189`. A price with a sign (`+0.05`,
+    `-0.05`) is added to the tier price, a plain price replaces it. The first match wins.
+    """
+    windows: list[Window] = []
+    for line in (p.strip() for p in text.replace(";", "\n").split("\n")):
+        if not line:
+            continue
+        head, sep, price = line.rpartition("=")
+        price = price.strip()
+        if not sep or not price:
+            raise ValueError("price missing")
+        value = float(price)
+        if not math.isfinite(value):
+            raise ValueError("price must be a number")
+        spans: list[tuple[int, int]] = []
+        for h1, m1, h2, m2 in _SPAN.findall(head):
+            start, end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
+            if start >= 1440 or end > 1440 or int(m1) > 59 or int(m2) > 59 or start == end:
+                raise ValueError("invalid time")
+            spans += [(start, end)] if start < end else [(start, 1440), (0, end)]
+        days: frozenset[int] | None = None
+        months: frozenset[int] | None = None
+        words = []
+        for token in re.split(r"[\s,]+", _SPAN.sub(" ", head)):
+            low = token.lower()
+            if not token:
+                continue
+            if low in ("weekday", "weekdays"):
+                found = frozenset(range(5))
+            elif low in ("weekend", "weekends"):
+                found = frozenset({5, 6})
+            else:
+                found = _names(low, _DAYS, 0)
+            if found is not None:
+                days = (days or frozenset()) | found
+                continue
+            found = _names(low, _MONTHS, 1)
+            if found is not None:
+                months = (months or frozenset()) | found
+                continue
+            if ":" in token or re.fullmatch(r"\d+-\d+", token):
+                raise ValueError("invalid time")
+            words.append(token)
+        windows.append(
+            Window(
+                " ".join(words)[:40] or f"Window {len(windows) + 1}",
+                value,
+                price[0] in "+-",
+                days or _ALL_DAYS,
+                months or _ALL_MONTHS,
+                tuple(s for s in spans if s[0] < s[1]) or ((0, 1440),),
+            )
+        )
+    if len(windows) > 12:
+        raise ValueError("too many windows")
+    return tuple(windows)
+
+
+def window_at(when: datetime, windows: tuple[Window, ...]) -> int | None:
+    """Index of the window that is active at the local time `when`."""
+    minute = when.hour * 60 + when.minute
+    for i, w in enumerate(windows):
+        if when.weekday() in w.days and when.month in w.months and any(a <= minute < b for a, b in w.spans):
+            return i
+    return None
+
+
+def split_windows(hours: list[tuple[datetime, float]], windows: tuple[Window, ...]) -> dict[int | None, float]:
+    """Distribute hourly energy (local start of the hour, kWh) over the windows, in quarter hours."""
+    out: dict[int | None, float] = {}
+    for start, kwh in hours:
+        for q in range(4):
+            idx = window_at(start + timedelta(minutes=15 * q), windows)
+            out[idx] = out.get(idx, 0.0) + kwh / 4
+    return out
 
 
 # Thailand uses one national residential tariff for PEA and MEA.
@@ -42,26 +198,100 @@ _TH_SMALL = (
 )
 _TH_LARGE = (Tier(200, 3.0000), Tier(400, 4.1584), Tier(INF, 4.3583))
 
-PRESETS: dict[str, Preset] = {
-    "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB"),
-    "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB"),
-    "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB"),
-    "mea_1_2": Preset("MEA 1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB"),
-    "custom": Preset("Custom tariff", (Tier(INF, 0.30),), 0.0, 0.0, ""),
-}
+
+def _t(text: str) -> tuple[Tier, ...]:
+    return parse_tiers(text)
+
+
+def _tepco(amps: int, fee: float) -> Preset:
+    # Tokyo, Meter-Lighting B from 1 November 2026; prices include consumption tax, fuel adjustment and levy extra
+    return Preset(
+        f"TEPCO Meter-Lighting B {amps} A", _t("120=29.85, 300=36.45, *=40.54"), fee, 0.0, "JPY", "JP",
+        minimum=368.64, valid_from="2026-11-01",
+    )
+
+
+def _presets() -> dict[str, Preset]:
+    th = {"country": "TH", "valid_from": "2026-09-01"}
+    on = {"country": "CA", "rebate": 15.7, "valid_from": "2026-11-01", "valid_until": "2027-10-31"}
+    return {
+        "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", **th),
+        "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
+        "mea_1_1": Preset("MEA 1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", **th),
+        "mea_1_2": Preset("MEA 1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **th),
+        "vn_evn": Preset(
+            "EVN Residential", _t("100=1901, 200=2289, 400=2894, 700=3456, *=3844"), 0.0, 8.0, "VND", "VN",
+            valid_from="2026-11-01", valid_until="2027-03-31", vat_change=("2027-01-01", 10.0),
+        ),
+        "tw_taipower": Preset(
+            "Taipower Residential", _t("120=1.78, 330=2.26, 500=3.13, 700=4.24, 1000=5.27, *=7.03"), 0.0, 0.0, "TWD", "TW",
+            basis=BASIS_MONTH, cycle_months=2, valid_from="2025-10-01",
+            season_tiers=_t("120=1.78, 330=2.55, 500=3.80, 700=5.14, 1000=6.44, *=8.86"), season_months=parse_months("jun-sep"),
+        ),
+        "kr_kepco": Preset(
+            "KEPCO Residential low voltage", _t("200=120.0|910, 400=214.6|1600, *=307.3|7300"), 0.0, 10.0, "KRW", "KR",
+            season_tiers=_t("300=120.0|910, 450=214.6|1600, *=307.3|7300"), season_months=parse_months("jul-aug"),
+            surcharge=14.0, levy=2.7, levy_vat=False, valid_from="2023-05-16",
+        ),
+        "jp_tepco_30": _tepco(30, 1176.18),
+        "jp_tepco_40": _tepco(40, 1568.24),
+        "jp_tepco_50": _tepco(50, 1960.30),
+        "jp_tepco_60": _tepco(60, 2352.36),
+        "id_r1": Preset("PLN R-1 1300-2200 VA", _t("1444.70"), 0.0, 0.0, "IDR", "ID", valid_from="2026-10-01"),
+        "id_r2": Preset("PLN R-2 / R-3 from 3500 VA", _t("1699.53"), 0.0, 0.0, "IDR", "ID", valid_from="2026-10-01"),
+        "ca_qc_d": Preset(
+            "Hydro-Quebec Rate D", _t("40=0.07065, *=0.11142"), 0.0, 14.975, "CAD", "CA",
+            basis=BASIS_DAY, daily_fee=0.46154, cycle_months=2, valid_from="2026-04-01", valid_until="2027-03-31",
+        ),
+        "ca_bc_tiered": Preset(
+            "BC Hydro Residential tiered", _t("22.1918=0.1187, *=0.1408"), 0.0, 5.0, "CAD", "CA",
+            basis=BASIS_DAY, daily_fee=0.2344, cycle_months=2, valid_from="2026-04-01", valid_until="2027-03-31",
+        ),
+        "ca_on_tiered": Preset(
+            "Ontario RPP tiered", _t("1000=0.112, *=0.132"), 0.0, 13.0, "CAD",
+            season_tiers=_t("600=0.112, *=0.132"), season_months=parse_months("may-oct"), basis=BASIS_MONTH, **on,
+        ),
+        "ca_on_tou": Preset(
+            "Ontario RPP time-of-use", _t("0.091"), 0.0, 13.0, "CAD",
+            windows=parse_windows(
+                "On-peak mon-fri nov-apr 07:00-11:00, 17:00-19:00 = 0.189\n"
+                "Mid-peak mon-fri nov-apr 11:00-17:00 = 0.146\n"
+                "On-peak mon-fri may-oct 11:00-17:00 = 0.189\n"
+                "Mid-peak mon-fri may-oct 07:00-11:00, 17:00-19:00 = 0.146"
+            ), **on,
+        ),
+        "za_capetown": Preset(
+            "City of Cape Town Domestic", _t("600=3.5982, *=4.2948"), 0.0, 15.0, "ZAR", "ZA",
+            basis=BASIS_MONTH, daily_fee=2.14, valid_from="2026-07-01", valid_until="2027-06-30",
+        ),
+        "custom": Preset("Custom tariff", (Tier(INF, 0.30),), 0.0, 0.0, ""),
+    }
+
 
 CURRENCY_SYMBOLS = {
     "THB": "฿", "EUR": "€", "USD": "$", "GBP": "£", "JPY": "¥", "CNY": "¥", "INR": "₹",
     "PHP": "₱", "VND": "₫", "KRW": "₩", "IDR": "Rp", "MYR": "RM", "SGD": "S$", "AUD": "A$",
     "CAD": "C$", "CHF": "CHF", "ZAR": "R", "BRL": "R$", "MXN": "$", "PKR": "₨", "LKR": "Rs",
+    "TWD": "NT$", "PLN": "zł", "SEK": "kr", "NOK": "kr", "DKK": "kr", "CZK": "Kč", "HUF": "Ft",
+    "TRY": "₺", "ILS": "₪", "UAH": "₴", "NZD": "NZ$", "HKD": "HK$", "BDT": "৳", "NGN": "₦",
+    "RON": "lei", "BGN": "лв", "ISK": "kr", "CLP": "$", "COP": "$", "ARS": "$", "PEN": "S/", "EGP": "E£",
 }
+
+# amounts on a bill have no minor unit in these currencies
+ZERO_DECIMALS = frozenset({"JPY", "KRW", "VND", "IDR", "TWD", "HUF", "CLP", "COP", "ISK"})
+
+
+def money_decimals(currency: str) -> int:
+    """Digits after the decimal point on a bill in this currency."""
+    return 0 if currency in ZERO_DECIMALS else 2
 
 
 def parse_tiers(text: str) -> tuple[Tier, ...]:
     """Parse '150=3.2484, 400=4.2218, *=4.4217' into tiers.
 
     Each entry is `<upper kWh>=<price>`; the last entry may use `*` (or be a bare price) for
-    "everything above". Separators: comma, semicolon or new line.
+    "everything above". `<price>|<fee>` adds a fixed charge once the step is reached.
+    Separators: comma, semicolon or new line.
     """
     tiers: list[Tier] = []
     raw = [p.strip() for p in text.replace(";", ",").replace("\n", ",").split(",")]
@@ -71,27 +301,45 @@ def parse_tiers(text: str) -> tuple[Tier, ...]:
         else:
             lim_s, rate_s = "*", part
         limit = INF if lim_s in ("*", "", "inf", "max") else float(lim_s)
-        tiers.append(Tier(limit, float(rate_s)))
+        rate_s, _, fee_s = rate_s.partition("|")
+        tier = Tier(limit, float(rate_s), float(fee_s) if fee_s.strip() else 0.0)
+        if math.isnan(limit) or not math.isfinite(tier.rate) or not math.isfinite(tier.fee):
+            raise ValueError("not a number")
+        tiers.append(tier)
     if not tiers:
         raise ValueError("no tiers")
+    if len(tiers) > 20:
+        raise ValueError("too many tiers")
     tiers.sort(key=lambda t: t.limit)
-    if any(a.limit >= b.limit for a, b in zip(tiers, tiers[1:])):
+    if any(a.limit >= b.limit for a, b in zip(tiers, tiers[1:], strict=False)):
         raise ValueError("tier limits must be unique")
     if tiers[0].limit <= 0:
         raise ValueError("tier limits must be positive")
     if tiers[-1].limit != INF:
-        tiers.append(Tier(INF, tiers[-1].rate))
+        tiers.append(Tier(INF, tiers[-1].rate, tiers[-1].fee))
     return tuple(tiers)
 
 
 def format_tiers(tiers: tuple[Tier, ...]) -> str:
     """Inverse of parse_tiers."""
-    return ", ".join(f"{'*' if t.limit == INF else f'{t.limit:g}'}={t.rate:g}" for t in tiers)
+    return ", ".join(
+        f"{'*' if t.limit == INF else f'{t.limit:.10g}'}={t.rate:.10g}" + (f"|{t.fee:.10g}" if t.fee else "") for t in tiers
+    )
 
 
-def _r2(value: float) -> float:
-    """Round to satang like a paper bill (half up, not banker's rounding)."""
-    return float(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+def scale_tiers(tiers: tuple[Tier, ...], factor: float) -> tuple[Tier, ...]:
+    """Tier limits for a whole cycle when the tariff counts them per day or per month."""
+    if factor == 1:
+        return tiers
+    return tuple(Tier(t.limit if t.limit == INF else round(t.limit * factor, 4), t.rate, t.fee) for t in tiers)
+
+
+PRESETS: dict[str, Preset] = _presets()
+
+
+def _round(value: float, decimals: int = 2) -> float:
+    """Round to the smallest coin like a paper bill (half up, not banker's rounding)."""
+    return float(Decimal(str(value)).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP))
 
 
 def compute_bill(
@@ -100,20 +348,69 @@ def compute_bill(
     ft: float = 0.0,
     service_fee: float = 0.0,
     vat: float = 0.0,
+    *,
+    mode: str = MODE_PROGRESSIVE,
+    windows: tuple[Window, ...] = (),
+    window_kwh: dict[int | None, float] | None = None,
+    window_now: int | None = None,
+    daily_fee: float = 0.0,
+    days: float = 0.0,
+    demand_rate: float = 0.0,
+    peak_kw: float = 0.0,
+    levy: float = 0.0,
+    levy_vat: bool = True,
+    rebate: float = 0.0,
+    credit: float = 0.0,
+    export_kwh: float = 0.0,
+    feed_in: float = 0.0,
+    net_metering: bool = False,
+    minimum: float = 0.0,
+    decimals: int = 2,
 ) -> dict:
-    """Bill for `kwh` in one billing cycle: per-tier energy, Ft surcharge, fee and VAT."""
+    """Bill for `kwh` in one billing cycle.
+
+    Tiers and time windows make the energy charge; per-kWh surcharge, fees, demand charge and levy
+    follow, then VAT, and finally rebate, credit and solar feed-in are deducted.
+    """
     kwh = max(0.0, float(kwh))
-    vat_f = 1 + vat / 100
+    export_kwh = max(0.0, float(export_kwh))
+    billed = max(0.0, kwh - export_kwh) if net_metering else kwh
+    surplus = max(0.0, export_kwh - kwh) if net_metering else export_kwh
+    shrink = billed / kwh if kwh > 0 else 0.0
+
+    win_rows = []
+    outside = 0.0  # kWh charged at an absolute window price never reach the tiers
+    win_cost = 0.0
+    if windows:
+        known = sum((window_kwh or {}).values())
+        scale = billed / known if known > 0 else 0.0
+        for i, w in enumerate(windows):
+            used = (window_kwh or {}).get(i, 0.0) * scale
+            cost = used * w.price
+            win_cost += cost
+            if not w.adjust:
+                outside += used
+            win_rows.append(
+                {"index": i, "name": w.name, "rate": w.price, "adjust": w.adjust, "kwh": round(used, 4), "cost": round(cost, 4)}
+            )
+    tier_kwh = max(0.0, billed - outside)
+
+    current = 1
+    lower = 0.0
+    for idx, tier in enumerate(tiers, start=1):
+        if tier_kwh > lower or idx == 1:
+            current = idx
+        lower = tier.limit
     rows = []
     lower = 0.0
-    energy = 0.0
-    current = 1
+    energy = win_cost
     for idx, tier in enumerate(tiers, start=1):
-        used = max(0.0, min(kwh, tier.limit) - lower)
+        if mode == MODE_SLAB:
+            used = tier_kwh if idx == current else 0.0
+        else:
+            used = max(0.0, min(tier_kwh, tier.limit) - lower)
         cost = used * tier.rate
         energy += cost
-        if kwh > lower or idx == 1:
-            current = idx
         rows.append(
             {
                 "index": idx,
@@ -127,28 +424,65 @@ def compute_bill(
         lower = tier.limit
     cur = tiers[current - 1]
     next_tier = tiers[current] if current < len(tiers) else None
-    # every line is rounded to satang first, then added up - exactly like the utility prints it
-    energy = _r2(energy)
-    ft_cost = _r2(kwh * ft)
-    fee = _r2(service_fee)
-    subtotal = _r2(energy + ft_cost + fee)
-    vat_cost = _r2(subtotal * vat / 100)
-    total = _r2(subtotal + vat_cost)
+
+    # every line is rounded to the smallest coin first, then added up - exactly like the utility prints it
+    def r(value: float) -> float:
+        return _round(value, decimals)
+
+    energy = r(energy)
+    ft_cost = r(billed * ft)
+    fee = r(service_fee + cur.fee)
+    day_fee = r(daily_fee * days)
+    demand = r(demand_rate * peak_kw)
+    base = r(energy + ft_cost + fee + day_fee + demand)
+    levy_cost = r(base * levy / 100)
+    subtotal = r(base + levy_cost) if levy_vat else base
+    vat_cost = r(subtotal * vat / 100)
+    rebate_cost = r(subtotal * rebate / 100)
+    solar = r(surplus * feed_in)
+    total = r(subtotal + (0.0 if levy_vat else levy_cost) + vat_cost - rebate_cost - credit - solar)
+    minimum_applied = bool(minimum) and total < minimum
+    if minimum_applied:
+        total = r(minimum)
+
+    levy_f = levy / 100
+    factor = ((1 + levy_f) * (1 + vat / 100 - rebate / 100)) if levy_vat else (1 + levy_f + vat / 100 - rebate / 100)
+
+    def unit(tier: Tier) -> float:
+        rate = tier.rate
+        if window_now is not None and window_now < len(windows):
+            w = windows[window_now]
+            rate = rate + w.price if w.adjust else w.price
+        return round((rate + ft) * factor, 4)
+
     return {
         "kwh": round(kwh, 4),
+        "billed_kwh": round(billed, 4),
+        "tier_kwh": round(tier_kwh, 4),
         "tiers": rows,
+        "windows": win_rows,
         "energy": energy,
         "ft": ft_cost,
         "service_fee": fee,
+        "daily_fee": day_fee,
+        "demand": demand,
+        "peak_kw": round(peak_kw, 3),
+        "levy": levy_cost,
         "subtotal": subtotal,
         "vat": vat_cost,
+        "rebate": rebate_cost,
+        "credit": r(credit),
+        "export_kwh": round(export_kwh, 4),
+        "solar": solar,
+        "solar_saving": round(kwh * (1 - shrink) * cur.rate, 2) if net_metering else 0.0,
+        "minimum_applied": minimum_applied,
         "total": total,
         "current_tier": current,
         "tier_count": len(tiers),
-        "kwh_to_next_tier": None if next_tier is None else round(cur.limit - kwh, 3),
+        "kwh_to_next_tier": None if next_tier is None else round(cur.limit - tier_kwh, 3),
         "next_rate": None if next_tier is None else next_tier.rate,
-        "marginal_price": round((cur.rate + ft) * vat_f, 4),
-        "next_marginal_price": None if next_tier is None else round((next_tier.rate + ft) * vat_f, 4),
+        "marginal_price": unit(cur),
+        "next_marginal_price": None if next_tier is None else unit(next_tier),
         "average_price": round(total / kwh, 4) if kwh > 0 else None,
     }
 
@@ -157,30 +491,39 @@ def _clamped(year: int, month: int, day: int) -> date:
     return date(year, month, min(day, calendar.monthrange(year, month)[1]))
 
 
-def cycle_bounds(now: datetime, reset_day: int) -> tuple[datetime, datetime]:
+def _shift(year: int, month: int, by: int) -> tuple[int, int]:
+    index = year * 12 + month - 1 + by
+    return index // 12, index % 12 + 1
+
+
+def cycle_bounds(now: datetime, reset_day: int, months: int = 1, anchor: int = 1) -> tuple[datetime, datetime]:
     """Start (inclusive) and end (exclusive) of the billing cycle that contains `now`.
 
-    The cycle starts at local midnight of `reset_day` (clamped to short months).
-    `now` must be timezone-aware; the result uses the same tzinfo.
+    The cycle starts at local midnight of `reset_day` (clamped to short months) and lasts `months`
+    months; `anchor` is a month in which a cycle starts. `now` must be timezone-aware; the result
+    uses the same tzinfo.
     """
     tz = now.tzinfo
-    this = _clamped(now.year, now.month, reset_day)
-    if now.date() >= this:
-        start_d = this
-        ny, nm = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
-        end_d = _clamped(ny, nm, reset_day)
-    else:
-        end_d = this
-        py, pm = (now.year - 1, 12) if now.month == 1 else (now.year, now.month - 1)
-        start_d = _clamped(py, pm, reset_day)
+    year, month = now.year, now.month
+    if now.date() < _clamped(year, month, reset_day):
+        year, month = _shift(year, month, -1)
+    year, month = _shift(year, month, -((month - anchor) % months))
+    start_d = _clamped(year, month, reset_day)
+    end_d = _clamped(*_shift(year, month, months), reset_day)
     start = datetime(start_d.year, start_d.month, start_d.day, tzinfo=tz)
     end = datetime(end_d.year, end_d.month, end_d.day, tzinfo=tz)
     return start, end
 
 
-def previous_cycle(start: datetime, reset_day: int) -> tuple[datetime, datetime]:
+def previous_cycle(start: datetime, reset_day: int, months: int = 1, anchor: int = 1) -> tuple[datetime, datetime]:
     """The cycle right before the one starting at `start`."""
-    return cycle_bounds(start - timedelta(hours=12), reset_day)
+    return cycle_bounds(start - timedelta(hours=12), reset_day, months, anchor)
+
+
+def year_before(start: datetime, reset_day: int, months: int = 1, anchor: int = 1) -> tuple[datetime, datetime]:
+    """The same cycle one year earlier."""
+    middle = start + timedelta(days=10)
+    return cycle_bounds(middle - timedelta(days=365), reset_day, months, anchor)
 
 
 def forecast_kwh(

@@ -109,6 +109,104 @@ def test_parse_pea_ft():
     assert tariff.parse_pea_ft("<h3>Current Ft (Sep - Dec 2026)<br><span>99</span> THB/Unit</h3>") is None
 
 
+def test_presets_are_complete():
+    for key, p in tariff.PRESETS.items():
+        assert p.tiers[-1].limit == tariff.INF, key
+        assert key == "custom" or (len(p.currency) == 3 and len(p.country) == 2 and p.valid_from), key
+        assert bool(p.season_tiers) == bool(p.season_months), key
+        assert tariff.compute_bill(300, p.tiers, 0, p.service_fee, p.vat)["total"] > 0
+
+
+def test_hydro_quebec_bill():
+    """60 days, 3,000 kWh: 2,400 kWh at 7.065 c, 600 kWh at 11.142 c, 46.154 c per day, 14.975 % tax."""
+    p = tariff.PRESETS["ca_qc_d"]
+    tiers = tariff.scale_tiers(p.tiers, 60)
+    bill = tariff.compute_bill(3000, tiers, vat=p.vat, daily_fee=p.daily_fee, days=60)
+    approx(bill["energy"], 169.56 + 66.85, 0.011)
+    approx(bill["daily_fee"], 27.69)
+    approx(bill["total"], (236.41 + 27.69) * 1.14975, 0.011)
+
+
+def test_kepco_bill():
+    """300 kWh in October: 1,600 + 45,460 + 300 x 14 = 51,260 KRW, VAT 5,126, fund 2.7 % -> about 57,770."""
+    p = tariff.PRESETS["kr_kepco"]
+    bill = tariff.compute_bill(300, p.tiers, p.surcharge, 0, p.vat, levy=p.levy, levy_vat=p.levy_vat, decimals=0)
+    assert (bill["energy"], bill["service_fee"], bill["ft"], bill["subtotal"], bill["vat"]) == (45460, 1600, 4200, 51260, 5126)
+    assert bill["total"] == 51260 + 5126 + 1384
+
+
+def test_taipower_bill():
+    """300 kWh in one month: 120 x 1.78 + 180 x 2.26 = 620 TWD, in summer 673 TWD."""
+    p = tariff.PRESETS["tw_taipower"]
+    assert tariff.compute_bill(300, p.tiers, decimals=0)["total"] == 620
+    assert tariff.compute_bill(300, p.season_tiers, decimals=0)["total"] == 673
+
+
+def test_ontario_tou():
+    p = tariff.PRESETS["ca_on_tou"]
+    winter, summer, saturday = datetime(2026, 12, 23, 8), datetime(2027, 7, 7, 8), datetime(2026, 12, 26, 8)
+    names = [p.windows[i].name if (i := tariff.window_at(t, p.windows)) is not None else None for t in (winter, summer, saturday)]
+    assert names == ["On-peak", "Mid-peak", None]
+    hours = [(datetime(2026, 12, 23, h), 1.0) for h in range(24)]
+    split = tariff.split_windows(hours, p.windows)
+    bill = tariff.compute_bill(24, p.tiers, windows=p.windows, window_kwh=split, vat=13, rebate=15.7)
+    approx(bill["energy"], 6 * 0.189 + 6 * 0.146 + 12 * 0.091, 0.006)
+    approx(bill["total"], bill["subtotal"] * (1 + 0.13 - 0.157), 0.011)
+
+
+def test_windows_parser():
+    w = tariff.parse_windows("Night 22:00-06:00 = -0.05; Peak weekdays nov-feb 17:00-20:00, 07:00-09:00 = 0.4")
+    assert w[0].adjust and w[0].spans == ((1320, 1440), (0, 360)) and w[0].price == -0.05
+    assert w[1].months == {11, 12, 1, 2} and w[1].days == {0, 1, 2, 3, 4} and len(w[1].spans) == 2
+    for bad in ("Peak 25:00-26:00 = 1", "Peak 10:00-12:00", "Peak = x", "Peak 7-9 = 0.4", "Peak 10:00-10:00 = 1", "A = nan"):
+        try:
+            tariff.parse_windows(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    for bad in ("nan=1", "100=inf", "100=1|x"):
+        try:
+            tariff.parse_tiers(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
+def test_adjusting_window_keeps_tiers():
+    tiers = tariff.parse_tiers("100=0.10, *=0.20")
+    windows = tariff.parse_windows("Peak 16:00-21:00 = +0.05")
+    bill = tariff.compute_bill(150, tiers, windows=windows, window_kwh={0: 50, None: 100}, window_now=0)
+    approx(bill["energy"], 10 + 10 + 2.5)
+    approx(bill["marginal_price"], 0.25)
+    fixed = tariff.parse_windows("Peak 16:00-21:00 = 0.5")
+    bill = tariff.compute_bill(150, tiers, windows=fixed, window_kwh={0: 50, None: 100})
+    approx(bill["energy"], 100 * 0.10 + 50 * 0.5)
+    assert bill["kwh_to_next_tier"] == 0
+
+
+def test_slab_solar_minimum_and_demand():
+    tiers = tariff.parse_tiers("100=0.10, *=0.20")
+    assert tariff.compute_bill(150, tiers, mode="slab")["energy"] == 30
+    export = tariff.compute_bill(150, tiers, vat=10, export_kwh=40, feed_in=0.08)
+    approx(export["total"], 20 * 1.1 - 3.2)
+    net = tariff.compute_bill(150, tiers, export_kwh=180, feed_in=0.08, net_metering=True)
+    assert net["energy"] == 0 and net["solar"] == 2.4 and net["total"] == -2.4
+    assert tariff.compute_bill(10, tiers, minimum=15)["total"] == 15
+    assert tariff.compute_bill(10, tiers, demand_rate=5, peak_kw=3)["demand"] == 15
+
+
+def test_long_cycles():
+    now = datetime(2026, 12, 25, 12, tzinfo=BKK)
+    s, e = tariff.cycle_bounds(now, 15, 2, 1)
+    assert (s.month, s.day, e.month, e.year) == (11, 15, 1, 2027)
+    s, e = tariff.cycle_bounds(now, 1, 12, 7)
+    assert (s.year, s.month, e.year, e.month) == (2026, 7, 2027, 7)
+    ps, pe = tariff.previous_cycle(s, 1, 12, 7)
+    assert (ps.year, pe) == (2025, s)
+    ys, ye = tariff.year_before(datetime(2026, 11, 24, tzinfo=BKK), 24)
+    assert (ys.year, ys.month, ys.day, ye.month) == (2025, 11, 24, 12)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

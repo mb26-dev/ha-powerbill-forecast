@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import csv
+import io
 from pathlib import Path
+from typing import Any
 
 import voluptuous as vol
 
@@ -12,7 +15,8 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
@@ -21,16 +25,22 @@ from .const import (
     CONF_FT_SOURCE,
     DOMAIN,
     FT_SOURCE_PEA,
+    SERVICE_APPLIANCE,
     SERVICE_BUILD_REPORT,
+    SERVICE_CALCULATE,
+    SERVICE_COMPARE,
+    SERVICE_EXPORT,
     SERVICE_METER_READING,
     URL_FRONTEND,
     VERSION,
 )
+from .contract import Contract
 from .coordinator import PowerbillCoordinator
 from .ft import PeaFtProvider
 from .report import build_report
+from .tariff import PRESETS
 
-PLATFORMS = [Platform.SENSOR, Platform.BUTTON]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -38,6 +48,7 @@ REPORT_SCHEMA = vol.Schema(
     {
         vol.Optional("config_entry_id"): cv.string,
         vol.Optional("cycle", default="previous"): vol.In(["previous", "current"]),
+        vol.Optional("language"): cv.string,
     }
 )
 
@@ -48,6 +59,34 @@ READING_SCHEMA = vol.Schema(
         vol.Optional("consumption"): vol.All(vol.Coerce(float), vol.Range(min=0)),
     }
 )
+
+CALCULATE_SCHEMA = vol.Schema(
+    {
+        vol.Optional("config_entry_id"): cv.string,
+        vol.Required("consumption"): vol.All(vol.Coerce(float), vol.Range(min=0, max=10000000)),
+        vol.Optional("export"): vol.All(vol.Coerce(float), vol.Range(min=0, max=10000000)),
+        vol.Optional("tariff"): vol.In(list(PRESETS)),
+    }
+)
+
+COMPARE_SCHEMA = vol.Schema(
+    {
+        vol.Optional("config_entry_id"): cv.string,
+        vol.Optional("cycle", default="previous"): vol.In(["previous", "current"]),
+        vol.Optional("tariffs"): vol.All(cv.ensure_list, [vol.In([k for k in PRESETS if k != "custom"])]),
+        vol.Optional("custom"): vol.All(cv.ensure_list, vol.Length(max=20), [dict]),
+    }
+)
+
+APPLIANCE_SCHEMA = vol.Schema(
+    {
+        vol.Optional("config_entry_id"): cv.string,
+        vol.Required("power"): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000000)),
+        vol.Required("duration"): vol.All(vol.Coerce(float), vol.Range(min=1, max=1440)),
+    }
+)
+
+EXPORT_SCHEMA = vol.Schema({vol.Optional("config_entry_id"): cv.string})
 
 FT_KEY = "pea_ft"
 
@@ -91,11 +130,111 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         coordinator = _coordinator(call)
         if not coordinator.data:
             raise ServiceValidationError("Powerbill Forecast has no data yet")
-        report = build_report(coordinator.data, call.data["cycle"], VERSION)
+        language = call.data.get("language") or hass.config.language
+        report = build_report(coordinator.data, call.data["cycle"], VERSION, language)
         if report is None:
             raise ServiceValidationError("There is no finished billing cycle yet - try cycle: current")
         return report
 
+    def _data(coordinator: PowerbillCoordinator) -> dict[str, Any]:
+        if not coordinator.data:
+            raise ServiceValidationError("Powerbill Forecast has no data yet")
+        return coordinator.data
+
+    async def _calculate(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(call)
+        _data(coordinator)
+        contract = coordinator.contract
+        if call.data.get("tariff") and call.data["tariff"] != contract.key:
+            contract = Contract.from_options({"tariff": call.data["tariff"]}, coordinator.currency)
+            await coordinator.load_recent_hours()
+        bill = coordinator.simulate(contract, "current", call.data["consumption"], call.data.get("export"))
+        return {"tariff": contract.name, "currency": contract.currency, **bill}
+
+    async def _compare(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(call)
+        _data(coordinator)
+        cycle = call.data["cycle"]
+        await coordinator.load_recent_hours()
+        contracts = [coordinator.contract]
+        keys = call.data.get("tariffs") or [
+            k for k, p in PRESETS.items() if k != "custom" and p.currency == coordinator.currency
+        ]
+        months = {"cycle_months": coordinator.months}
+        contracts += [
+            Contract.from_options({**months, "tariff": k}) for k in keys if k != coordinator.contract.key
+        ]
+        for number, options in enumerate(call.data.get("custom") or [], start=1):
+            name = str(options.get("name") or f"Custom {number}")[:80]
+            try:
+                contracts.append(
+                    Contract.from_options({**months, **options, "tariff": "custom", "tariff_name": name, "price_entity": None}, coordinator.currency)
+                )
+            except (ValueError, TypeError) as err:
+                raise ServiceValidationError(f"{name}: the tariff could not be read ({err})") from err
+        rows = []
+        try:
+            for contract in contracts:
+                bill = coordinator.simulate(contract, cycle)
+                rows.append(
+                    {
+                        "tariff": contract.name,
+                        "key": contract.key,
+                        "current": contract is coordinator.contract,
+                        "currency": contract.currency,
+                        "total": bill["total"],
+                        "average_price": bill["average_price"],
+                    }
+                )
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+        own = rows[0]
+        for row in rows:
+            same = row["currency"] == own["currency"]
+            row["difference"] = round(row["total"] - own["total"], 2) if same else None
+        rows.sort(key=lambda r: (r["currency"] != own["currency"], r["total"]))
+        return {"cycle": cycle, "tariffs": rows, "cheapest": rows[0]["tariff"]}
+
+    async def _appliance(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(call)
+        data = _data(coordinator)
+        minutes = call.data["duration"]
+        kwh = call.data["power"] / 1000 * minutes / 60
+        price = data["bill"]["marginal_price"]
+        result: dict[str, Any] = {
+            "kwh": round(kwh, 3),
+            "cost_now": round(kwh * price, 4),
+            "price_per_kwh": price,
+            "currency": coordinator.currency,
+        }
+        contract = coordinator.contract
+        if contract.windows:
+            now = dt_util.now()
+            rate = data["bill"]["tiers"][data["bill"]["current_tier"] - 1]["rate"]
+            taxes = contract.tax_factor(coordinator.expected.end)
+            start, best = contract.cheapest_start(now, minutes, rate)
+            result["cost_now"] = round(kwh * (contract.run_price(now, minutes, rate) + data["ft"]) * taxes, 4)
+            result["cheapest_start"] = start.isoformat()
+            result["cost_cheapest"] = round(kwh * (best + data["ft"]) * taxes, 4)
+        return result
+
+    async def _export(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(call)
+        rows = coordinator.archive
+        buffer = io.StringIO()
+        columns = ["cycle_start", "cycle_end", "kwh", "total", "currency", "tariff", "ft", "average_price", "export_kwh", "co2_kg", "reading"]
+        writer = csv.DictWriter(buffer, columns, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        return {"bills": rows, "csv": buffer.getvalue()}
+
+    for name, handler, schema in (
+        (SERVICE_CALCULATE, _calculate, CALCULATE_SCHEMA),
+        (SERVICE_COMPARE, _compare, COMPARE_SCHEMA),
+        (SERVICE_APPLIANCE, _appliance, APPLIANCE_SCHEMA),
+        (SERVICE_EXPORT, _export, EXPORT_SCHEMA),
+    ):
+        hass.services.async_register(DOMAIN, name, handler, schema=schema, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(
         DOMAIN, SERVICE_BUILD_REPORT, _build_report, schema=REPORT_SCHEMA, supports_response=SupportsResponse.ONLY
     )
@@ -143,3 +282,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 provider.async_stop()
                 hass.data[DOMAIN].pop(FT_KEY, None)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the stored bills and repair hints of a deleted forecast."""
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}").async_remove()
+    for kind in ("meter_missing", "tariff_expired"):
+        ir.async_delete_issue(hass, DOMAIN, f"{kind}_{entry.entry_id}")

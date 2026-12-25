@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Rachunek do tej pory
+forecast: Prognoza
+tier: Próg
+days_left: pozostało dni: {n}
+top_tier: Najwyższy próg osiągnięty
+to_tier: {kwh} kWh do progu {n}
+days: ~{n} d
+next_kwh: Następna kWh
+average: Średnio
+daily: Zużycie dzienne
+per_day: Ø {n} kWh/dzień
+last7: ostatnie 7 d {n}
+details: Szczegóły rachunku
+now: Teraz
+energy: Energia
+service: Opłata stała
+daily_fee: Opłata dzienna
+surcharge: Dopłata
+demand: Opłata za moc
+levy: Podatek
+vat: VAT
+rebate: Rabat
+credit: Uznanie
+solar: Energia oddana
+minimum: Obowiązuje rachunek minimalny
+total: Razem
+last_cycle: Poprzedni okres
+last_year: Rok temu
+budget: Budżet
+budget_ok: w budżecie
+budget_over: {x} ponad budżet
+advance: Zaliczki
+refund: Zwrot
+extra: Dopłata do rachunku
+standard: Standard
+price_today: Cena dzisiaj
+no_data: Brak danych
+no_data_hint: Dodaj integrację w Ustawienia → Urządzenia oraz usługi albo wybierz sensor prognozy na karcie.
+e_entity: Sensor prognozy rachunku
+e_title: Tytuł
+e_theme: Motyw kolorów
+e_language: Język
+e_compact: Karta kompaktowa
+e_chips: Pokaż ceny
+e_stairs: Pokaż schody progów
+e_daily: Pokaż słupki dzienne
+e_breakdown: Pokaż szczegóły rachunku
+e_extras: Pokaż budżet, słońce, CO₂ i zegar cen
+e_animate: Animacje
+t_auto: Jak Home Assistant
+r_subject: Rachunek za prąd {month}: {amount}
+r_so_far: do tej pory
+r_tariff: TARYFA
+r_period: MIESIĄC ROZLICZENIA
+r_reading: DATA ODCZYTU
+r_next: następny
+r_consumption: ZUŻYCIE
+r_cycle: OKRES
+r_tier: OSIĄGNIĘTY PRÓG
+r_of: {a} z {b}
+r_average: CENA ŚREDNIA
+r_read_at: Odczyt licznika {t}
+r_utility: licznik dostawcy
+r_energy: Koszt energii
+r_units: Jednostki
+r_service: Miesięczna opłata stała
+r_ft: Ft (dopłata paliwowa)
+r_subtotal: Energia elektryczna razem
+r_total: Kwota łączna
+r_vs: względem poprzedniego rachunku
+r_vs_year: względem poprzedniego roku
+r_forecast: PROGNOZA NA DZIEŃ ODCZYTU
+r_title: RACHUNEK ZA PRĄD
+r_running: BIEŻĄCY OKRES - SZACUNEK
+r_estimate: SZACUNEK Z TWOJEGO LICZNIKA
+r_item: Pozycja
+r_detail: Szczegół
+r_amount: Kwota
+r_bill_so_far: RACHUNEK DO TEJ PORY
+r_to_pay: KWOTA DO ZAPŁATY
+r_history: Historia zużycia
+r_date: Data odczytu
+r_kwh: Zużycie (kWh)
+r_daily: średnio {n} kWh/dzień, kolor według progu
+r_footer: Obliczone przez Powerbill Forecast na podstawie Twojego licznika w Home Assistant. To szacunek, a nie faktura - o kwocie decydują odczyt i zaokrąglenia dostawcy.
+[months]
+sty lut mar kwi maj cze lip sie wrz paź lis gru
+styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Zamienia licznik energii w bieżący rachunek z prognozą na koniec okresu rozliczeniowego.
+s.meter.title: Licznik i taryfa
+s.prices.title: Ceny Twojej taryfy
+s.prices.desc: Wpisz ceny z umowy lub rachunku. Puste pola nie są używane.
+s.charges.title: Opłaty i podatki
+s.charges.desc: Zostaw pole puste, aby użyć wartości z taryfy.
+s.extras.title: Budżet, słońce i CO₂
+s.extras.desc: Wszystkie pola są opcjonalne.
+s.init.title: Co chcesz zmienić?
+n.name: Nazwa
+n.source_entity: Licznik energii
+n.meter_type: Rodzaj licznika
+n.tariff: Taryfa
+n.reset_day: Dzień rozpoczęcia okresu
+n.cycle_months: Długość okresu rozliczeniowego
+n.anchor_month: Miesiąc, w którym zaczyna się okres (1-12)
+n.tiers: Cena lub progi za kWh
+n.tier_basis: Granice progów liczone na
+n.tier_mode: Sposób naliczania progów
+n.windows: Strefy czasowe
+n.price_entity: Cena dynamiczna z encji
+n.season_tiers: Progi sezonowe
+n.season_months: Miesiące progów sezonowych
+n.service_fee: Miesięczna opłata stała
+n.daily_fee: Opłata stała za dzień
+n.vat: VAT
+n.currency: Waluta (kod ISO)
+n.ft_source: Dopłata za kWh: źródło
+n.ft_entity: Dopłata z encji
+n.ft_value: Dopłata za kWh
+n.levy: Podatek w procentach
+n.rebate: Rabat w procentach
+n.credit: Stałe uznanie za okres
+n.minimum: Rachunek minimalny
+n.demand_rate: Opłata za moc za kW
+n.budget: Budżet na okres
+n.advance: Miesięczna zaliczka
+n.export_entity: Licznik oddanej energii słonecznej
+n.feed_in: Cena oddanej energii za kWh
+n.net_metering: Net metering (bilansowanie)
+n.co2: Intensywność CO₂
+n.co2_entity: Intensywność CO₂ z encji
+d.source_entity: Licznik zerowany co okres rozliczeniowy albo licznik całkowity, który tylko rośnie.
+d.tariff: Wybierz dostawcę albo „Custom tariff” dla dowolnej umowy.
+d.reset_day: Dzień odczytu licznika; jest podany na rachunku.
+d.cycle_months: Puste = zgodnie z taryfą.
+d.anchor_month: Tylko dla okresów dłuższych niż miesiąc.
+d.tiers: Jedna cena: 0.31. Progi: 150=3.24, 400=4.22, *=4.42 (górna granica kWh = cena, * = wszystko powyżej). Stała opłata osiągniętego progu: 200=120|910.
+d.windows: Jedna na wiersz: Szczyt mon-fri 16:00-21:00 = 0.45. Ze znakiem (+0.05 lub -0.05) wartość jest dodawana do ceny progu. Można podać miesiące: nov-apr. Liczy się pierwsze trafienie. Dni i miesiące po angielsku.
+d.price_entity: Dla taryf godzinowych, np. Nord Pool, Tibber lub EPEX. Każda godzina jest liczona po własnej cenie. Zastępuje progi.
+d.season_tiers: Ten sam format co wyżej, dla miesięcy poniżej.
+d.season_months: Na przykład jun-sep albo 7, 8.
+d.ft_source: Dla dopłaty paliwowej, opłat sieciowych lub podatków za kWh. Strona PEA jest czytana dwa razy dziennie; to samo Ft dotyczy PEA i MEA.
+d.ft_value: Może być ujemna. Używana też, dopóki encja lub strona nie poda wartości.
+d.rebate: Liczony od kwoty bez VAT, np. 15.7 w Ontario.
+d.demand_rate: Mnożona przez najwyższą średnią moc godzinową w okresie.
+d.net_metering: Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.
+d.co2: Gramy CO₂ na kWh Twojej energii.
+e.tiers_required: Wpisz cenę, progi albo encję ceny.
+e.invalid_tiers: Nie można odczytać progów. Przykład: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: Nie można odczytać stref. Przykład: Szczyt mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Wpisz miesiące, na przykład jun-sep.
+e.ft_entity_required: Wybierz encję, która podaje dopłatę.
+e.invalid_currency: Wpisz trzyliterowy kod ISO, np. PLN lub EUR.
+e.same_entity: Zużycie i oddawanie wymagają różnych liczników.
+a.already_configured: Ten licznik ma już prognozę.
+o.meter_type.cycle: Zerowany co okres rozliczeniowy
+o.meter_type.lifetime: Zawsze rośnie (licznik całkowity)
+o.ft_source.pea: Oficjalna strona PEA (Tajlandia, automatycznie)
+o.ft_source.entity: Encja
+o.ft_source.fixed: Stała wartość
+o.cycle_months.1: 1 miesiąc
+o.cycle_months.2: 2 miesiące
+o.cycle_months.3: 3 miesiące
+o.cycle_months.6: 6 miesięcy
+o.cycle_months.12: 12 miesięcy
+o.tier_basis.cycle: Okres rozliczeniowy
+o.tier_basis.month: Miesiąc
+o.tier_basis.day: Dzień
+o.tier_mode.progressive: Każda kWh po cenie własnego progu
+o.tier_mode.slab: Wszystkie kWh po cenie osiągniętego progu
+o.cycle.previous: Zakończony okres
+o.cycle.current: Bieżący okres
+sensor.forecast_bill: Prognoza rachunku
+sensor.current_bill: Bieżący rachunek
+sensor.previous_bill: Poprzedni rachunek
+sensor.ft: Dopłata za kWh
+sensor.cycle_energy: Zużycie w okresie
+sensor.forecast_energy: Prognoza zużycia
+sensor.current_tier: Bieżący próg
+sensor.kwh_to_next_tier: Energia do następnego progu
+sensor.marginal_price: Cena następnej kWh
+sensor.average_price: Cena średnia
+sensor.days_remaining: Pozostałe dni
+sensor.last_year_bill: Ten sam okres rok temu
+sensor.budget_used: Wykorzystany budżet
+sensor.advance_balance: Saldo zaliczek
+sensor.price_window: Strefa cenowa
+sensor.peak_demand: Moc szczytowa
+sensor.solar_credit: Uznanie za energię słoneczną
+sensor.co2: Emisja CO₂
+binary_sensor.over_budget: Budżet przekroczony
+binary_sensor.top_tier: Najwyższy próg
+binary_sensor.peak_window: Cena szczytowa
+button.meter_read: Licznik odczytany teraz
+v.build_report: Utwórz raport rachunku | Zwraca temat, HTML i tekst raportu do wysłania dowolną akcją powiadomień lub e-mail.
+v.meter_reading: Odczyt licznika | Zamyka okres w chwili odczytu dostawcy, z datą i godziną z rachunku.
+v.calculate_bill: Oblicz rachunek | Ile wyniósłby rachunek przy tym zużyciu?
+v.compare_tariffs: Porównaj taryfy | Liczy Twoje zużycie w innych taryfach i sortuje je według ceny.
+v.appliance_cost: Koszt urządzenia | Koszt jednego uruchomienia urządzenia, a przy strefach także najtańszy start w ciągu 24 godzin.
+v.export_history: Eksportuj historię | Zwraca wszystkie zakończone rachunki jako listę i CSV.
+f.config_entry_id: Powerbill Forecast | Która prognoza. Opcjonalne, jeśli masz tylko jedną.
+f.cycle: Okres | Zakończony okres albo bieżący z prognozą.
+f.language: Język | Język raportu. Puste = język Home Assistant.
+f.reading_time: Data i godzina odczytu | Jak na rachunku. Puste = teraz.
+f.consumption: Zużycie | Energia w kWh. Przy odczycie: wartość z rachunku (opcjonalnie).
+f.export: Energia oddana | Energia słoneczna oddana do sieci.
+f.tariff: Taryfa | Klucz wbudowanej taryfy, patrz dokumentacja. Puste = własna taryfa.
+f.tariffs: Taryfy | Klucze wbudowanych taryf. Puste = wszystkie w Twojej walucie.
+f.custom: Własne oferty | Lista taryf z polami name, tiers, windows, service_fee, vat itd.
+f.power: Moc | Średnia moc urządzenia.
+f.duration: Czas trwania | Czas pracy.
+i.meter_missing: Nie znaleziono licznika {name} | Encja `{entity}` już nie istnieje. Wybierz nowy licznik w Ustawienia → Urządzenia oraz usługi → Powerbill Forecast → Konfiguruj.
+i.tariff_expired: Ceny {name} mogą być nieaktualne | Wbudowane ceny „{tariff}” obowiązywały do {date}. Zaktualizuj Powerbill Forecast albo wpisz nowe ceny jako własną taryfę.

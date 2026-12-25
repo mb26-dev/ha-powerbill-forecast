@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Bolletta finora
+forecast: Previsione
+tier: Scaglione
+days_left: mancano {n} giorni
+top_tier: Scaglione massimo raggiunto
+to_tier: {kwh} kWh allo scaglione {n}
+days: ~{n} g
+next_kwh: Prossimo kWh
+average: Media
+daily: Energia giornaliera
+per_day: Ø {n} kWh/giorno
+last7: ultimi 7 g {n}
+details: Dettagli bolletta
+now: Ora
+energy: Energia
+service: Quota fissa
+daily_fee: Quota giornaliera
+surcharge: Supplemento
+demand: Quota potenza
+levy: Imposta
+vat: IVA
+rebate: Sconto
+credit: Credito
+solar: Immissione solare
+minimum: Si applica la bolletta minima
+total: Totale
+last_cycle: Periodo precedente
+last_year: Anno precedente
+budget: Budget
+budget_ok: entro il budget
+budget_over: {x} oltre il budget
+advance: Acconti
+refund: Rimborso
+extra: Conguaglio
+standard: Standard
+price_today: Prezzo di oggi
+no_data: Ancora nessun dato
+no_data_hint: Aggiungi l'integrazione in Impostazioni → Dispositivi e servizi, oppure scegli il sensore di previsione nella scheda.
+e_entity: Sensore di previsione
+e_title: Titolo
+e_theme: Tema colori
+e_language: Lingua
+e_compact: Scheda compatta
+e_chips: Mostra i prezzi
+e_stairs: Mostra la scala degli scaglioni
+e_daily: Mostra le barre giornaliere
+e_breakdown: Mostra i dettagli della bolletta
+e_extras: Mostra budget, solare, CO₂ e orologio prezzi
+e_animate: Animazioni
+t_auto: Come Home Assistant
+r_subject: Bolletta elettrica {month}: {amount}
+r_so_far: finora
+r_tariff: TARIFFA
+r_period: MESE DI FATTURAZIONE
+r_reading: DATA LETTURA
+r_next: prossima
+r_consumption: CONSUMO
+r_cycle: PERIODO
+r_tier: SCAGLIONE RAGGIUNTO
+r_of: {a} di {b}
+r_average: PREZZO MEDIO
+r_read_at: Contatore letto {t}
+r_utility: contatore del fornitore
+r_energy: Costo dell'energia
+r_units: Unità
+r_service: Quota fissa mensile
+r_ft: Ft (adeguamento combustibile)
+r_subtotal: Totale elettricità
+r_total: Importo totale
+r_vs: rispetto alla bolletta precedente
+r_vs_year: rispetto all'anno precedente
+r_forecast: PREVISIONE ALLA LETTURA
+r_title: BOLLETTA ELETTRICA
+r_running: PERIODO IN CORSO - STIMA
+r_estimate: STIMA DAL TUO CONTATORE
+r_item: Voce
+r_detail: Dettaglio
+r_amount: Importo
+r_bill_so_far: BOLLETTA FINORA
+r_to_pay: IMPORTO DA PAGARE
+r_history: Storico consumi
+r_date: Data lettura
+r_kwh: Consumo (kWh)
+r_daily: media {n} kWh/giorno, colore per scaglione
+r_footer: Calcolato da Powerbill Forecast con il tuo contatore in Home Assistant. È una stima, non una fattura: lettura e arrotondamenti del fornitore determinano l'importo.
+[months]
+gen feb mar apr mag giu lug ago set ott nov dic
+gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Trasforma il tuo contatore in una bolletta in tempo reale con previsione per la fine del periodo.
+s.meter.title: Contatore e tariffa
+s.prices.title: Prezzi della tua tariffa
+s.prices.desc: Inserisci i prezzi del contratto o della bolletta. I campi vuoti non vengono usati.
+s.charges.title: Quote e imposte
+s.charges.desc: Lascia vuoto un campo per usare il valore della tariffa.
+s.extras.title: Budget, solare e CO₂
+s.extras.desc: Tutti i campi sono facoltativi.
+s.init.title: Cosa vuoi modificare?
+n.name: Nome
+n.source_entity: Contatore di energia
+n.meter_type: Tipo di contatore
+n.tariff: Tariffa
+n.reset_day: Giorno di inizio del periodo
+n.cycle_months: Durata del periodo di fatturazione
+n.anchor_month: Mese in cui inizia un periodo (1-12)
+n.tiers: Prezzo o scaglioni per kWh
+n.tier_basis: I limiti degli scaglioni valgono per
+n.tier_mode: Calcolo degli scaglioni
+n.windows: Fasce orarie
+n.price_entity: Prezzo dinamico da entità
+n.season_tiers: Scaglioni stagionali
+n.season_months: Mesi degli scaglioni stagionali
+n.service_fee: Quota fissa mensile
+n.daily_fee: Quota fissa al giorno
+n.vat: IVA
+n.currency: Valuta (codice ISO)
+n.ft_source: Supplemento per kWh: origine
+n.ft_entity: Supplemento da entità
+n.ft_value: Supplemento per kWh
+n.levy: Imposta in percentuale
+n.rebate: Sconto in percentuale
+n.credit: Credito fisso per periodo
+n.minimum: Bolletta minima
+n.demand_rate: Quota potenza per kW
+n.budget: Budget per periodo
+n.advance: Acconto mensile
+n.export_entity: Contatore dell'energia solare immessa
+n.feed_in: Prezzo di immissione per kWh
+n.net_metering: Scambio sul posto
+n.co2: Intensità di CO₂
+n.co2_entity: Intensità di CO₂ da entità
+d.source_entity: Un contatore che si azzera a ogni periodo, oppure un contatore totale che aumenta soltanto.
+d.tariff: Scegli il tuo fornitore, oppure «Custom tariff» per qualsiasi contratto.
+d.reset_day: Il giorno della lettura; è indicato sulla bolletta.
+d.cycle_months: Vuoto = come previsto dalla tariffa.
+d.anchor_month: Solo per periodi più lunghi di un mese.
+d.tiers: Un prezzo: 0.31. Scaglioni: 150=3.24, 400=4.22, *=4.42 (kWh massimi = prezzo, * = tutto oltre). Quota fissa dello scaglione raggiunto: 200=120|910.
+d.windows: Una per riga: Punta mon-fri 16:00-21:00 = 0.45. Con il segno (+0.05 o -0.05) il valore si somma al prezzo dello scaglione. Anche mesi: nov-apr. Vale la prima corrispondenza. Giorni e mesi in inglese.
+d.price_entity: Per tariffe orarie, ad es. Nord Pool, Tibber o PUN. Ogni ora è calcolata al proprio prezzo. Sostituisce gli scaglioni.
+d.season_tiers: Stesso formato di sopra, valido nei mesi sotto.
+d.season_months: Per esempio jun-sep o 7, 8.
+d.ft_source: Per adeguamento combustibile, oneri di rete o imposte per kWh. Il sito PEA viene letto due volte al giorno; lo stesso Ft vale per PEA e MEA.
+d.ft_value: Può essere negativo. Vale anche finché l'entità o il sito non forniscono un valore.
+d.rebate: Calcolato sull'importo senza IVA, ad es. 15.7 in Ontario.
+d.demand_rate: Moltiplicata per la massima potenza media oraria del periodo.
+d.net_metering: L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.
+d.co2: Grammi di CO₂ per kWh della tua elettricità.
+e.tiers_required: Inserisci un prezzo, gli scaglioni o un'entità di prezzo.
+e.invalid_tiers: Scaglioni non leggibili. Esempio: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: Fasce non leggibili. Esempio: Punta mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Inserisci i mesi, per esempio jun-sep.
+e.ft_entity_required: Scegli l'entità che fornisce il supplemento.
+e.invalid_currency: Inserisci un codice ISO di tre lettere, ad es. EUR o USD.
+e.same_entity: Consumo e immissione richiedono contatori diversi.
+a.already_configured: Questo contatore ha già una previsione.
+o.meter_type.cycle: Si azzera a ogni periodo
+o.meter_type.lifetime: Aumenta sempre (contatore totale)
+o.ft_source.pea: Sito ufficiale PEA (Thailandia, automatico)
+o.ft_source.entity: Entità
+o.ft_source.fixed: Valore fisso
+o.cycle_months.1: 1 mese
+o.cycle_months.2: 2 mesi
+o.cycle_months.3: 3 mesi
+o.cycle_months.6: 6 mesi
+o.cycle_months.12: 12 mesi
+o.tier_basis.cycle: Periodo di fatturazione
+o.tier_basis.month: Mese
+o.tier_basis.day: Giorno
+o.tier_mode.progressive: Ogni kWh al prezzo del proprio scaglione
+o.tier_mode.slab: Tutti i kWh al prezzo dello scaglione raggiunto
+o.cycle.previous: Periodo concluso
+o.cycle.current: Periodo in corso
+sensor.forecast_bill: Bolletta prevista
+sensor.current_bill: Bolletta attuale
+sensor.previous_bill: Bolletta precedente
+sensor.ft: Supplemento per kWh
+sensor.cycle_energy: Energia del periodo
+sensor.forecast_energy: Energia prevista
+sensor.current_tier: Scaglione attuale
+sensor.kwh_to_next_tier: Energia allo scaglione successivo
+sensor.marginal_price: Prezzo del prossimo kWh
+sensor.average_price: Prezzo medio
+sensor.days_remaining: Giorni rimanenti
+sensor.last_year_bill: Stesso periodo dell'anno precedente
+sensor.budget_used: Budget utilizzato
+sensor.advance_balance: Saldo acconti
+sensor.price_window: Fascia di prezzo
+sensor.peak_demand: Picco di potenza
+sensor.solar_credit: Credito solare
+sensor.co2: Emissioni di CO₂
+binary_sensor.over_budget: Budget superato
+binary_sensor.top_tier: Scaglione massimo
+binary_sensor.peak_window: Prezzo di punta
+button.meter_read: Contatore letto ora
+v.build_report: Crea rapporto bolletta | Restituisce oggetto, HTML e testo del rapporto, da inviare con qualsiasi azione di notifica o e-mail.
+v.meter_reading: Lettura contatore | Chiude il periodo alla lettura del fornitore, con data e ora della bolletta.
+v.calculate_bill: Calcola bolletta | Quanto costerebbe questo consumo?
+v.compare_tariffs: Confronta tariffe | Calcola il tuo consumo con altre tariffe e le ordina per prezzo.
+v.appliance_cost: Costo elettrodomestico | Costo di un ciclo di un apparecchio e, con le fasce orarie, l'avvio più economico entro 24 ore.
+v.export_history: Esporta storico | Restituisce tutte le bollette concluse come elenco e come CSV.
+f.config_entry_id: Powerbill Forecast | Quale previsione. Facoltativo se ne hai una sola.
+f.cycle: Periodo | Il periodo concluso o quello in corso con la previsione.
+f.language: Lingua | Lingua del rapporto. Vuoto = lingua di Home Assistant.
+f.reading_time: Data e ora della lettura | Come sulla bolletta. Vuoto = adesso.
+f.consumption: Consumo | Energia in kWh. Per una lettura: il valore della bolletta (facoltativo).
+f.export: Energia immessa | Energia solare immessa in rete.
+f.tariff: Tariffa | Chiave di una tariffa inclusa, vedi documentazione. Vuoto = la tua tariffa.
+f.tariffs: Tariffe | Chiavi di tariffe incluse. Vuoto = tutte nella tua valuta.
+f.custom: Offerte personali | Elenco di tariffe con name, tiers, windows, service_fee, vat e così via.
+f.power: Potenza | Potenza media dell'apparecchio.
+f.duration: Durata | Tempo di funzionamento.
+i.meter_missing: Contatore di {name} non trovato | L'entità `{entity}` non esiste più. Scegli il nuovo contatore in Impostazioni → Dispositivi e servizi → Powerbill Forecast → Configura.
+i.tariff_expired: I prezzi di {name} potrebbero essere superati | I prezzi inclusi di «{tariff}» erano validi fino al {date}. Aggiorna Powerbill Forecast o inserisci i nuovi prezzi come tariffa personale.

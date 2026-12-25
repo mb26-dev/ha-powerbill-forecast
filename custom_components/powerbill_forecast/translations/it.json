@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "Trasforma il tuo contatore in una bolletta in tempo reale con previsione per la fine del periodo.",
+        "data": {
+          "name": "Nome",
+          "source_entity": "Contatore di energia",
+          "meter_type": "Tipo di contatore",
+          "tariff": "Tariffa",
+          "reset_day": "Giorno di inizio del periodo",
+          "cycle_months": "Durata del periodo di fatturazione",
+          "anchor_month": "Mese in cui inizia un periodo (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Un contatore che si azzera a ogni periodo, oppure un contatore totale che aumenta soltanto.",
+          "tariff": "Scegli il tuo fornitore, oppure «Custom tariff» per qualsiasi contratto.",
+          "reset_day": "Il giorno della lettura; è indicato sulla bolletta.",
+          "cycle_months": "Vuoto = come previsto dalla tariffa.",
+          "anchor_month": "Solo per periodi più lunghi di un mese."
+        }
+      },
+      "prices": {
+        "title": "Prezzi della tua tariffa",
+        "description": "Inserisci i prezzi del contratto o della bolletta. I campi vuoti non vengono usati.",
+        "data": {
+          "tiers": "Prezzo o scaglioni per kWh",
+          "tier_basis": "I limiti degli scaglioni valgono per",
+          "tier_mode": "Calcolo degli scaglioni",
+          "windows": "Fasce orarie",
+          "price_entity": "Prezzo dinamico da entità",
+          "season_tiers": "Scaglioni stagionali",
+          "season_months": "Mesi degli scaglioni stagionali"
+        },
+        "data_description": {
+          "tiers": "Un prezzo: 0.31. Scaglioni: 150=3.24, 400=4.22, *=4.42 (kWh massimi = prezzo, * = tutto oltre). Quota fissa dello scaglione raggiunto: 200=120|910.",
+          "windows": "Una per riga: Punta mon-fri 16:00-21:00 = 0.45. Con il segno (+0.05 o -0.05) il valore si somma al prezzo dello scaglione. Anche mesi: nov-apr. Vale la prima corrispondenza. Giorni e mesi in inglese.",
+          "price_entity": "Per tariffe orarie, ad es. Nord Pool, Tibber o PUN. Ogni ora è calcolata al proprio prezzo. Sostituisce gli scaglioni.",
+          "season_tiers": "Stesso formato di sopra, valido nei mesi sotto.",
+          "season_months": "Per esempio jun-sep o 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Quote e imposte",
+        "description": "Lascia vuoto un campo per usare il valore della tariffa.",
+        "data": {
+          "service_fee": "Quota fissa mensile",
+          "daily_fee": "Quota fissa al giorno",
+          "vat": "IVA",
+          "currency": "Valuta (codice ISO)",
+          "ft_source": "Supplemento per kWh: origine",
+          "ft_entity": "Supplemento da entità",
+          "ft_value": "Supplemento per kWh",
+          "levy": "Imposta in percentuale",
+          "rebate": "Sconto in percentuale",
+          "credit": "Credito fisso per periodo",
+          "minimum": "Bolletta minima",
+          "demand_rate": "Quota potenza per kW"
+        },
+        "data_description": {
+          "ft_source": "Per adeguamento combustibile, oneri di rete o imposte per kWh. Il sito PEA viene letto due volte al giorno; lo stesso Ft vale per PEA e MEA.",
+          "ft_value": "Può essere negativo. Vale anche finché l'entità o il sito non forniscono un valore.",
+          "rebate": "Calcolato sull'importo senza IVA, ad es. 15.7 in Ontario.",
+          "demand_rate": "Moltiplicata per la massima potenza media oraria del periodo."
+        }
+      },
+      "extras": {
+        "title": "Budget, solare e CO₂",
+        "description": "Tutti i campi sono facoltativi.",
+        "data": {
+          "budget": "Budget per periodo",
+          "advance": "Acconto mensile",
+          "export_entity": "Contatore dell'energia solare immessa",
+          "feed_in": "Prezzo di immissione per kWh",
+          "net_metering": "Scambio sul posto",
+          "co2": "Intensità di CO₂",
+          "co2_entity": "Intensità di CO₂ da entità"
+        },
+        "data_description": {
+          "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
+          "co2": "Grammi di CO₂ per kWh della tua elettricità."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Inserisci un prezzo, gli scaglioni o un'entità di prezzo.",
+      "invalid_tiers": "Scaglioni non leggibili. Esempio: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Fasce non leggibili. Esempio: Punta mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Inserisci i mesi, per esempio jun-sep.",
+      "ft_entity_required": "Scegli l'entità che fornisce il supplemento.",
+      "invalid_currency": "Inserisci un codice ISO di tre lettere, ad es. EUR o USD.",
+      "same_entity": "Consumo e immissione richiedono contatori diversi."
+    },
+    "abort": {
+      "already_configured": "Questo contatore ha già una previsione."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cosa vuoi modificare?",
+        "menu_options": {
+          "meter": "Contatore e tariffa",
+          "prices": "Prezzi della tua tariffa",
+          "charges": "Quote e imposte",
+          "extras": "Budget, solare e CO₂"
+        }
+      },
+      "meter": {
+        "title": "Contatore e tariffa",
+        "data": {
+          "source_entity": "Contatore di energia",
+          "meter_type": "Tipo di contatore",
+          "tariff": "Tariffa",
+          "reset_day": "Giorno di inizio del periodo",
+          "cycle_months": "Durata del periodo di fatturazione",
+          "anchor_month": "Mese in cui inizia un periodo (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Un contatore che si azzera a ogni periodo, oppure un contatore totale che aumenta soltanto.",
+          "tariff": "Scegli il tuo fornitore, oppure «Custom tariff» per qualsiasi contratto.",
+          "reset_day": "Il giorno della lettura; è indicato sulla bolletta.",
+          "cycle_months": "Vuoto = come previsto dalla tariffa.",
+          "anchor_month": "Solo per periodi più lunghi di un mese."
+        }
+      },
+      "prices": {
+        "title": "Prezzi della tua tariffa",
+        "description": "Inserisci i prezzi del contratto o della bolletta. I campi vuoti non vengono usati.",
+        "data": {
+          "tiers": "Prezzo o scaglioni per kWh",
+          "tier_basis": "I limiti degli scaglioni valgono per",
+          "tier_mode": "Calcolo degli scaglioni",
+          "windows": "Fasce orarie",
+          "price_entity": "Prezzo dinamico da entità",
+          "season_tiers": "Scaglioni stagionali",
+          "season_months": "Mesi degli scaglioni stagionali"
+        },
+        "data_description": {
+          "tiers": "Un prezzo: 0.31. Scaglioni: 150=3.24, 400=4.22, *=4.42 (kWh massimi = prezzo, * = tutto oltre). Quota fissa dello scaglione raggiunto: 200=120|910.",
+          "windows": "Una per riga: Punta mon-fri 16:00-21:00 = 0.45. Con il segno (+0.05 o -0.05) il valore si somma al prezzo dello scaglione. Anche mesi: nov-apr. Vale la prima corrispondenza. Giorni e mesi in inglese.",
+          "price_entity": "Per tariffe orarie, ad es. Nord Pool, Tibber o PUN. Ogni ora è calcolata al proprio prezzo. Sostituisce gli scaglioni.",
+          "season_tiers": "Stesso formato di sopra, valido nei mesi sotto.",
+          "season_months": "Per esempio jun-sep o 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Quote e imposte",
+        "description": "Lascia vuoto un campo per usare il valore della tariffa.",
+        "data": {
+          "service_fee": "Quota fissa mensile",
+          "daily_fee": "Quota fissa al giorno",
+          "vat": "IVA",
+          "currency": "Valuta (codice ISO)",
+          "ft_source": "Supplemento per kWh: origine",
+          "ft_entity": "Supplemento da entità",
+          "ft_value": "Supplemento per kWh",
+          "levy": "Imposta in percentuale",
+          "rebate": "Sconto in percentuale",
+          "credit": "Credito fisso per periodo",
+          "minimum": "Bolletta minima",
+          "demand_rate": "Quota potenza per kW"
+        },
+        "data_description": {
+          "ft_source": "Per adeguamento combustibile, oneri di rete o imposte per kWh. Il sito PEA viene letto due volte al giorno; lo stesso Ft vale per PEA e MEA.",
+          "ft_value": "Può essere negativo. Vale anche finché l'entità o il sito non forniscono un valore.",
+          "rebate": "Calcolato sull'importo senza IVA, ad es. 15.7 in Ontario.",
+          "demand_rate": "Moltiplicata per la massima potenza media oraria del periodo."
+        }
+      },
+      "extras": {
+        "title": "Budget, solare e CO₂",
+        "description": "Tutti i campi sono facoltativi.",
+        "data": {
+          "budget": "Budget per periodo",
+          "advance": "Acconto mensile",
+          "export_entity": "Contatore dell'energia solare immessa",
+          "feed_in": "Prezzo di immissione per kWh",
+          "net_metering": "Scambio sul posto",
+          "co2": "Intensità di CO₂",
+          "co2_entity": "Intensità di CO₂ da entità"
+        },
+        "data_description": {
+          "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
+          "co2": "Grammi di CO₂ per kWh della tua elettricità."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Inserisci un prezzo, gli scaglioni o un'entità di prezzo.",
+      "invalid_tiers": "Scaglioni non leggibili. Esempio: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Fasce non leggibili. Esempio: Punta mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Inserisci i mesi, per esempio jun-sep.",
+      "ft_entity_required": "Scegli l'entità che fornisce il supplemento.",
+      "invalid_currency": "Inserisci un codice ISO di tre lettere, ad es. EUR o USD.",
+      "same_entity": "Consumo e immissione richiedono contatori diversi."
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "Si azzera a ogni periodo",
+        "lifetime": "Aumenta sempre (contatore totale)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "Sito ufficiale PEA (Thailandia, automatico)",
+        "entity": "Entità",
+        "fixed": "Valore fisso"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 mese",
+        "2": "2 mesi",
+        "3": "3 mesi",
+        "6": "6 mesi",
+        "12": "12 mesi"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Periodo di fatturazione",
+        "month": "Mese",
+        "day": "Giorno"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Ogni kWh al prezzo del proprio scaglione",
+        "slab": "Tutti i kWh al prezzo dello scaglione raggiunto"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Periodo concluso",
+        "current": "Periodo in corso"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Bolletta prevista"
+      },
+      "current_bill": {
+        "name": "Bolletta attuale"
+      },
+      "previous_bill": {
+        "name": "Bolletta precedente"
+      },
+      "ft": {
+        "name": "Supplemento per kWh"
+      },
+      "cycle_energy": {
+        "name": "Energia del periodo"
+      },
+      "forecast_energy": {
+        "name": "Energia prevista"
+      },
+      "current_tier": {
+        "name": "Scaglione attuale"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energia allo scaglione successivo"
+      },
+      "marginal_price": {
+        "name": "Prezzo del prossimo kWh"
+      },
+      "average_price": {
+        "name": "Prezzo medio"
+      },
+      "days_remaining": {
+        "name": "Giorni rimanenti"
+      },
+      "last_year_bill": {
+        "name": "Stesso periodo dell'anno precedente"
+      },
+      "budget_used": {
+        "name": "Budget utilizzato"
+      },
+      "advance_balance": {
+        "name": "Saldo acconti"
+      },
+      "price_window": {
+        "name": "Fascia di prezzo"
+      },
+      "peak_demand": {
+        "name": "Picco di potenza"
+      },
+      "solar_credit": {
+        "name": "Credito solare"
+      },
+      "co2": {
+        "name": "Emissioni di CO₂"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Budget superato"
+      },
+      "top_tier": {
+        "name": "Scaglione massimo"
+      },
+      "peak_window": {
+        "name": "Prezzo di punta"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Contatore letto ora"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "Contatore di {name} non trovato",
+      "description": "L'entità `{entity}` non esiste più. Scegli il nuovo contatore in Impostazioni → Dispositivi e servizi → Powerbill Forecast → Configura."
+    },
+    "tariff_expired": {
+      "title": "I prezzi di {name} potrebbero essere superati",
+      "description": "I prezzi inclusi di «{tariff}» erano validi fino al {date}. Aggiorna Powerbill Forecast o inserisci i nuovi prezzi come tariffa personale."
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "Crea rapporto bolletta",
+      "description": "Restituisce oggetto, HTML e testo del rapporto, da inviare con qualsiasi azione di notifica o e-mail.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "cycle": {
+          "name": "Periodo",
+          "description": "Il periodo concluso o quello in corso con la previsione."
+        },
+        "language": {
+          "name": "Lingua",
+          "description": "Lingua del rapporto. Vuoto = lingua di Home Assistant."
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "Lettura contatore",
+      "description": "Chiude il periodo alla lettura del fornitore, con data e ora della bolletta.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "reading_time": {
+          "name": "Data e ora della lettura",
+          "description": "Come sulla bolletta. Vuoto = adesso."
+        },
+        "consumption": {
+          "name": "Consumo",
+          "description": "Energia in kWh. Per una lettura: il valore della bolletta (facoltativo)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Calcola bolletta",
+      "description": "Quanto costerebbe questo consumo?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "consumption": {
+          "name": "Consumo",
+          "description": "Energia in kWh. Per una lettura: il valore della bolletta (facoltativo)."
+        },
+        "export": {
+          "name": "Energia immessa",
+          "description": "Energia solare immessa in rete."
+        },
+        "tariff": {
+          "name": "Tariffa",
+          "description": "Chiave di una tariffa inclusa, vedi documentazione. Vuoto = la tua tariffa."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Confronta tariffe",
+      "description": "Calcola il tuo consumo con altre tariffe e le ordina per prezzo.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "cycle": {
+          "name": "Periodo",
+          "description": "Il periodo concluso o quello in corso con la previsione."
+        },
+        "tariffs": {
+          "name": "Tariffe",
+          "description": "Chiavi di tariffe incluse. Vuoto = tutte nella tua valuta."
+        },
+        "custom": {
+          "name": "Offerte personali",
+          "description": "Elenco di tariffe con name, tiers, windows, service_fee, vat e così via."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Costo elettrodomestico",
+      "description": "Costo di un ciclo di un apparecchio e, con le fasce orarie, l'avvio più economico entro 24 ore.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "power": {
+          "name": "Potenza",
+          "description": "Potenza media dell'apparecchio."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Tempo di funzionamento."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Esporta storico",
+      "description": "Restituisce tutte le bollette concluse come elenco e come CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        }
+      }
+    }
+  }
+}

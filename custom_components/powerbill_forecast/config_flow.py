@@ -8,24 +8,44 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_ADVANCE,
+    CONF_ANCHOR_MONTH,
+    CONF_BUDGET,
+    CONF_CO2,
+    CONF_CO2_ENTITY,
+    CONF_CREDIT,
     CONF_CURRENCY,
+    CONF_CYCLE_MONTHS,
+    CONF_DAILY_FEE,
+    CONF_DEMAND_RATE,
+    CONF_EXPORT_ENTITY,
+    CONF_FEED_IN,
     CONF_FT_ENTITY,
     CONF_FT_SOURCE,
     CONF_FT_VALUE,
+    CONF_LEVY,
     CONF_METER_TYPE,
+    CONF_MINIMUM,
+    CONF_NET_METERING,
+    CONF_PRICE_ENTITY,
+    CONF_REBATE,
     CONF_RESET_DAY,
+    CONF_SEASON_MONTHS,
+    CONF_SEASON_TIERS,
     CONF_SERVICE_FEE,
     CONF_SOURCE,
     CONF_TARIFF,
+    CONF_TIER_BASIS,
+    CONF_TIER_MODE,
     CONF_TIERS,
     CONF_VAT,
+    CONF_WINDOWS,
     DEFAULT_NAME,
     DEFAULT_RESET_DAY,
-    DEFAULT_TARIFF,
     DOMAIN,
     FT_SOURCE_ENTITY,
     FT_SOURCE_FIXED,
@@ -33,122 +53,261 @@ from .const import (
     METER_CYCLE,
     METER_LIFETIME,
 )
-from .tariff import PRESETS, format_tiers, parse_tiers
+from .tariff import (
+    BASIS_CYCLE,
+    BASIS_DAY,
+    BASIS_MONTH,
+    MODE_PROGRESSIVE,
+    MODE_SLAB,
+    PRESETS,
+    format_tiers,
+    parse_months,
+    parse_tiers,
+    parse_windows,
+)
 
 CONF_NAME = "name"
+CUSTOM = "custom"
 
+STEP_METER = "meter"
+STEP_PRICES = "prices"
+STEP_CHARGES = "charges"
+STEP_EXTRAS = "extras"
 
-def _default_ft_source(hass, values: dict[str, Any]) -> str:
-    """Thailand: the official PEA value. Elsewhere a fixed value (usually 0). Old setups keep their entity."""
-    if values.get(CONF_FT_ENTITY):
-        return FT_SOURCE_ENTITY
-    if values.get(CONF_SOURCE) and CONF_FT_SOURCE not in values:  # configured with 0.1.0b1
-        return FT_SOURCE_FIXED if values.get(CONF_FT_VALUE) else FT_SOURCE_PEA
-    return FT_SOURCE_PEA if (hass.config.country or "TH") == "TH" else FT_SOURCE_FIXED
-
-
-def _schema(hass, values: dict[str, Any], with_name: bool) -> vol.Schema:
-    def sv(key: str) -> dict[str, Any]:
-        val = values.get(key)
-        return {"suggested_value": val} if val not in (None, "") else {}
-
-    fields: dict[Any, Any] = {}
-    if with_name:
-        fields[vol.Required(CONF_NAME, default=values.get(CONF_NAME, DEFAULT_NAME))] = selector.TextSelector()
-    fields.update(
-        {
-            vol.Required(CONF_SOURCE, default=values.get(CONF_SOURCE, vol.UNDEFINED)): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor", device_class="energy")
-            ),
-            vol.Required(CONF_METER_TYPE, default=values.get(CONF_METER_TYPE, METER_CYCLE)): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[METER_CYCLE, METER_LIFETIME],
-                    translation_key="meter_type",
-                    mode=selector.SelectSelectorMode.LIST,
-                )
-            ),
-            vol.Required(CONF_RESET_DAY, default=values.get(CONF_RESET_DAY, DEFAULT_RESET_DAY)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=1, max=31, step=1, mode=selector.NumberSelectorMode.BOX)
-            ),
-            vol.Required(CONF_TARIFF, default=values.get(CONF_TARIFF, DEFAULT_TARIFF)): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[selector.SelectOptionDict(value=k, label=p.name) for k, p in PRESETS.items()],
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                )
-            ),
-            vol.Optional(CONF_TIERS, description=sv(CONF_TIERS)): selector.TextSelector(
-                selector.TextSelectorConfig(multiline=True)
-            ),
-            vol.Optional(CONF_SERVICE_FEE, description=sv(CONF_SERVICE_FEE)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=0, max=100000, step="any", mode=selector.NumberSelectorMode.BOX)
-            ),
-            vol.Optional(CONF_VAT, description=sv(CONF_VAT)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=0, max=100, step="any", unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)
-            ),
-            vol.Optional(CONF_CURRENCY, description=sv(CONF_CURRENCY)): selector.TextSelector(),
-            vol.Required(CONF_FT_SOURCE, default=values.get(CONF_FT_SOURCE, _default_ft_source(hass, values))): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[FT_SOURCE_PEA, FT_SOURCE_ENTITY, FT_SOURCE_FIXED],
-                    translation_key="ft_source",
-                    mode=selector.SelectSelectorMode.LIST,
-                )
-            ),
-            vol.Optional(CONF_FT_ENTITY, description=sv(CONF_FT_ENTITY)): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain=["sensor", "input_number", "number"])
-            ),
-            vol.Optional(CONF_FT_VALUE, description=sv(CONF_FT_VALUE)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=-100, max=100, step="any", mode=selector.NumberSelectorMode.BOX)
-            ),
-        }
-    )
-    return vol.Schema(fields)
-
+FIELDS: dict[str, tuple[str, ...]] = {
+    STEP_METER: (CONF_SOURCE, CONF_METER_TYPE, CONF_TARIFF, CONF_RESET_DAY, CONF_CYCLE_MONTHS, CONF_ANCHOR_MONTH),
+    STEP_PRICES: (
+        CONF_TIERS, CONF_TIER_BASIS, CONF_TIER_MODE, CONF_SEASON_TIERS, CONF_SEASON_MONTHS, CONF_WINDOWS, CONF_PRICE_ENTITY,
+    ),
+    STEP_CHARGES: (
+        CONF_SERVICE_FEE, CONF_DAILY_FEE, CONF_VAT, CONF_CURRENCY, CONF_FT_SOURCE, CONF_FT_ENTITY, CONF_FT_VALUE,
+        CONF_LEVY, CONF_REBATE, CONF_CREDIT, CONF_MINIMUM, CONF_DEMAND_RATE,
+    ),
+    STEP_EXTRAS: (
+        CONF_BUDGET, CONF_ADVANCE, CONF_EXPORT_ENTITY, CONF_FEED_IN, CONF_NET_METERING, CONF_CO2, CONF_CO2_ENTITY,
+    ),
+}
 
 _CURRENCY = re.compile(r"[A-Z]{3}")  # ISO 4217 code
 
 
-def _validate(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    errors: dict[str, str] = {}
-    data = {k: v for k, v in user_input.items() if v not in (None, "")}
-    data[CONF_RESET_DAY] = int(data.get(CONF_RESET_DAY, DEFAULT_RESET_DAY))
-    tiers = (data.get(CONF_TIERS) or "").strip()
-    if data.get(CONF_TARIFF) == "custom":
-        if not tiers:
-            errors[CONF_TIERS] = "tiers_required"
-        else:
-            try:
-                data[CONF_TIERS] = format_tiers(parse_tiers(tiers))
-            except ValueError:
-                errors[CONF_TIERS] = "invalid_tiers"
+def _flag(country: str) -> str:
+    return "".join(chr(0x1F1E6 + ord(c) - 65) for c in country) + " " if country else ""
+
+
+def _tariff_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
+    """All tariffs: the ones of the user's country first, then the custom tariff, then the rest."""
+    home = hass.config.country
+    keys = sorted(PRESETS, key=lambda k: 1 if k == CUSTOM else 0 if PRESETS[k].country == home else 2)
+    return [selector.SelectOptionDict(value=k, label=_flag(PRESETS[k].country) + PRESETS[k].name) for k in keys]
+
+
+def _default_tariff(hass: HomeAssistant) -> str:
+    home = hass.config.country
+    if home == "TH":
+        return "pea_1_2"
+    return next((k for k, p in PRESETS.items() if home and p.country == home), CUSTOM)
+
+
+def _is_thai(hass: HomeAssistant, values: dict[str, Any]) -> bool:
+    tariff = values.get(CONF_TARIFF)
+    return PRESETS[tariff].country == "TH" if tariff in PRESETS and tariff != CUSTOM else hass.config.country == "TH"
+
+
+def _ft_source(hass: HomeAssistant, values: dict[str, Any]) -> str:
+    """Thailand: the official PEA value. Elsewhere a fixed value (usually 0)."""
+    thai = _is_thai(hass, values)
+    source = values.get(CONF_FT_SOURCE)
+    if source and (thai or source != FT_SOURCE_PEA):
+        return source
+    if values.get(CONF_FT_ENTITY):
+        return FT_SOURCE_ENTITY
+    return FT_SOURCE_PEA if thai and not values.get(CONF_FT_VALUE) else FT_SOURCE_FIXED
+
+
+def _number(low: float, high: float, unit: str | None = None, step: float | str = "any") -> selector.NumberSelector:
+    config = selector.NumberSelectorConfig(min=low, max=high, step=step, mode=selector.NumberSelectorMode.BOX)
+    if unit:
+        config["unit_of_measurement"] = unit
+    return selector.NumberSelector(config)
+
+
+def _select(options: list[str], key: str, listed: bool = True) -> selector.SelectSelector:
+    mode = selector.SelectSelectorMode.LIST if listed else selector.SelectSelectorMode.DROPDOWN
+    return selector.SelectSelector(selector.SelectSelectorConfig(options=options, translation_key=key, mode=mode))
+
+
+def _entity(*domains: str, device_class: str | None = None) -> selector.EntitySelector:
+    config = selector.EntitySelectorConfig(domain=list(domains))
+    if device_class:
+        config["device_class"] = device_class
+    return selector.EntitySelector(config)
+
+
+_TEXT = selector.TextSelector()
+_LINES = selector.TextSelector(selector.TextSelectorConfig(multiline=True))
+
+
+def _schema(hass: HomeAssistant, step: str, values: dict[str, Any], with_name: bool = False) -> vol.Schema:
+    def opt(key: str) -> vol.Optional:
+        val = values.get(key)
+        return vol.Optional(key, description={"suggested_value": val} if val not in (None, "") else {})
+
+    fields: dict[Any, Any] = {}
+    if step == STEP_METER:
+        if with_name:
+            fields[vol.Required(CONF_NAME, default=values.get(CONF_NAME, DEFAULT_NAME))] = _TEXT
+        fields[vol.Required(CONF_SOURCE, default=values.get(CONF_SOURCE, vol.UNDEFINED))] = _entity("sensor", device_class="energy")
+        fields[vol.Required(CONF_METER_TYPE, default=values.get(CONF_METER_TYPE, METER_CYCLE))] = _select(
+            [METER_CYCLE, METER_LIFETIME], "meter_type"
+        )
+        fields[vol.Required(CONF_TARIFF, default=values.get(CONF_TARIFF, _default_tariff(hass)))] = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=_tariff_options(hass), mode=selector.SelectSelectorMode.DROPDOWN)
+        )
+        fields[vol.Required(CONF_RESET_DAY, default=values.get(CONF_RESET_DAY, DEFAULT_RESET_DAY))] = _number(1, 31, step=1)
+        fields[opt(CONF_CYCLE_MONTHS)] = _select(["1", "2", "3", "6", "12"], "cycle_months", False)
+        fields[opt(CONF_ANCHOR_MONTH)] = _number(1, 12, step=1)
+    elif step == STEP_PRICES:
+        fields[opt(CONF_TIERS)] = _LINES
+        fields[vol.Required(CONF_TIER_BASIS, default=values.get(CONF_TIER_BASIS, BASIS_CYCLE))] = _select(
+            [BASIS_CYCLE, BASIS_MONTH, BASIS_DAY], "tier_basis"
+        )
+        fields[vol.Required(CONF_TIER_MODE, default=values.get(CONF_TIER_MODE, MODE_PROGRESSIVE))] = _select(
+            [MODE_PROGRESSIVE, MODE_SLAB], "tier_mode"
+        )
+        fields[opt(CONF_WINDOWS)] = _LINES
+        fields[opt(CONF_PRICE_ENTITY)] = _entity("sensor", "input_number", "number")
+        fields[opt(CONF_SEASON_TIERS)] = _LINES
+        fields[opt(CONF_SEASON_MONTHS)] = _TEXT
+    elif step == STEP_CHARGES:
+        sources = [FT_SOURCE_PEA] if _is_thai(hass, values) else []
+        fields[opt(CONF_SERVICE_FEE)] = _number(0, 10000000)
+        fields[opt(CONF_DAILY_FEE)] = _number(0, 1000000)
+        fields[opt(CONF_VAT)] = _number(0, 100, "%")
+        fields[opt(CONF_CURRENCY)] = _TEXT
+        fields[vol.Required(CONF_FT_SOURCE, default=_ft_source(hass, values))] = _select(
+            [*sources, FT_SOURCE_ENTITY, FT_SOURCE_FIXED], "ft_source"
+        )
+        fields[opt(CONF_FT_ENTITY)] = _entity("sensor", "input_number", "number")
+        fields[opt(CONF_FT_VALUE)] = _number(-100000, 100000)
+        fields[opt(CONF_LEVY)] = _number(0, 200, "%")
+        fields[opt(CONF_REBATE)] = _number(0, 100, "%")
+        fields[opt(CONF_CREDIT)] = _number(0, 10000000)
+        fields[opt(CONF_MINIMUM)] = _number(0, 10000000)
+        fields[opt(CONF_DEMAND_RATE)] = _number(0, 1000000)
     else:
-        data.pop(CONF_TIERS, None)
-    if data.get(CONF_FT_SOURCE) == FT_SOURCE_ENTITY and not data.get(CONF_FT_ENTITY):
-        errors[CONF_FT_ENTITY] = "ft_entity_required"
-    if data.get(CONF_FT_SOURCE) != FT_SOURCE_ENTITY:
-        data.pop(CONF_FT_ENTITY, None)
-    if CONF_CURRENCY in data:
-        data[CONF_CURRENCY] = str(data[CONF_CURRENCY]).strip().upper()
-        if not _CURRENCY.fullmatch(data[CONF_CURRENCY]):
-            errors[CONF_CURRENCY] = "invalid_currency"
-    return data, errors
+        fields[opt(CONF_BUDGET)] = _number(0, 1000000000)
+        fields[opt(CONF_ADVANCE)] = _number(0, 1000000000)
+        fields[opt(CONF_EXPORT_ENTITY)] = _entity("sensor", device_class="energy")
+        fields[opt(CONF_FEED_IN)] = _number(-100000, 100000)
+        fields[vol.Required(CONF_NET_METERING, default=bool(values.get(CONF_NET_METERING)))] = selector.BooleanSelector()
+        fields[opt(CONF_CO2)] = _number(0, 5000, "g/kWh")
+        fields[opt(CONF_CO2_ENTITY)] = _entity("sensor")
+    return vol.Schema(fields)
+
+
+def _clean_prices(data: dict[str, Any], errors: dict[str, str]) -> None:
+    """Check the texts of a custom tariff and store them in their normal form."""
+    for key in (CONF_TIERS, CONF_SEASON_TIERS):
+        if data.get(key):
+            try:
+                data[key] = format_tiers(parse_tiers(data[key]))
+            except ValueError:
+                errors[key] = "invalid_tiers"
+    if not data.get(CONF_TIERS) and not data.get(CONF_PRICE_ENTITY):
+        errors[CONF_TIERS] = "tiers_required"
+    if data.get(CONF_WINDOWS):
+        try:
+            parse_windows(data[CONF_WINDOWS])
+        except ValueError:
+            errors[CONF_WINDOWS] = "invalid_windows"
+    if data.get(CONF_SEASON_MONTHS):
+        try:
+            parse_months(data[CONF_SEASON_MONTHS])
+        except ValueError:
+            errors[CONF_SEASON_MONTHS] = "invalid_months"
+    elif data.get(CONF_SEASON_TIERS):
+        errors[CONF_SEASON_MONTHS] = "invalid_months"
+
+
+def _merge(step: str, saved: dict[str, Any], user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """New complete configuration: the fields of this step are replaced, so cleared fields really disappear."""
+    errors: dict[str, str] = {}
+    data = {k: v.strip() if isinstance(v, str) else v for k, v in user_input.items()}
+    data = {k: v for k, v in data.items() if v not in (None, "")}
+    if step == STEP_METER:
+        data[CONF_RESET_DAY] = int(data.get(CONF_RESET_DAY, DEFAULT_RESET_DAY))
+        if CONF_ANCHOR_MONTH in data:
+            data[CONF_ANCHOR_MONTH] = int(data[CONF_ANCHOR_MONTH])
+    elif step == STEP_PRICES:
+        _clean_prices(data, errors)
+    elif step == STEP_CHARGES:
+        if data.get(CONF_FT_SOURCE) == FT_SOURCE_ENTITY and not data.get(CONF_FT_ENTITY):
+            errors[CONF_FT_ENTITY] = "ft_entity_required"
+        if data.get(CONF_FT_SOURCE) != FT_SOURCE_ENTITY:
+            data.pop(CONF_FT_ENTITY, None)
+        if CONF_CURRENCY in data:
+            data[CONF_CURRENCY] = data[CONF_CURRENCY].upper()
+            if not _CURRENCY.fullmatch(data[CONF_CURRENCY]):
+                errors[CONF_CURRENCY] = "invalid_currency"
+    merged = {k: v for k, v in saved.items() if k not in FIELDS[step]} | data
+    if step == STEP_METER:
+        if data.get(CONF_SOURCE) and data.get(CONF_SOURCE) == saved.get(CONF_EXPORT_ENTITY):
+            errors[CONF_SOURCE] = "same_entity"
+        if merged.get(CONF_TARIFF) != CUSTOM:
+            merged = {k: v for k, v in merged.items() if k not in FIELDS[STEP_PRICES]}
+        if saved.get(CONF_TARIFF) and saved[CONF_TARIFF] != merged.get(CONF_TARIFF):
+            # another tariff brings its own fees, tax and currency; the surcharge source must fit the country
+            keep = (CONF_FT_SOURCE, CONF_FT_ENTITY, CONF_FT_VALUE)
+            country = {k: PRESETS[k].country if k in PRESETS else "" for k in (saved[CONF_TARIFF], merged[CONF_TARIFF])}
+            same = country[saved[CONF_TARIFF]] == country[merged[CONF_TARIFF]]
+            merged = {k: v for k, v in merged.items() if k not in FIELDS[STEP_CHARGES] or (same and k in keep)}
+    elif step == STEP_EXTRAS and data.get(CONF_EXPORT_ENTITY) and data.get(CONF_EXPORT_ENTITY) == saved.get(CONF_SOURCE):
+        errors[CONF_EXPORT_ENTITY] = "same_entity"
+    return merged, errors
 
 
 class PowerbillConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Set up a bill forecast for one energy meter."""
+    """Set up a bill forecast for one energy meter: meter, prices (custom tariff only), charges, extras."""
 
     VERSION = 1
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    def __init__(self) -> None:
+        self._config: dict[str, Any] = {}
+
+    async def _step(self, step: str, form: str, user_input: dict[str, Any] | None) -> tuple[bool, ConfigFlowResult | None]:
         errors: dict[str, str] = {}
-        values: dict[str, Any] = user_input or {}
+        values = {**self._config, **(user_input or {})}
         if user_input is not None:
-            data, errors = _validate(user_input)
+            merged, errors = _merge(step, self._config, user_input)
             if not errors:
-                await self.async_set_unique_id(data[CONF_SOURCE])
-                self._abort_if_unique_id_configured()
-                title = data.pop(CONF_NAME, DEFAULT_NAME)
-                return self.async_create_entry(title=title, data=data)
-        return self.async_show_form(step_id="user", data_schema=_schema(self.hass, values, True), errors=errors)
+                self._config = merged
+                return True, None
+        schema = _schema(self.hass, step, values, with_name=form == "user")
+        return False, self.async_show_form(step_id=form, data_schema=schema, errors=errors, last_step=step == STEP_EXTRAS)
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        done, form = await self._step(STEP_METER, "user", user_input)
+        if not done:
+            return form
+        await self.async_set_unique_id(self._config[CONF_SOURCE])
+        self._abort_if_unique_id_configured()
+        return await (self.async_step_prices() if self._config[CONF_TARIFF] == CUSTOM else self.async_step_charges())
+
+    async def async_step_prices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        done, form = await self._step(STEP_PRICES, STEP_PRICES, user_input)
+        return await self.async_step_charges() if done else form
+
+    async def async_step_charges(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        done, form = await self._step(STEP_CHARGES, STEP_CHARGES, user_input)
+        return await self.async_step_extras() if done else form
+
+    async def async_step_extras(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        done, form = await self._step(STEP_EXTRAS, STEP_EXTRAS, user_input)
+        if not done:
+            return form
+        title = self._config.pop(CONF_NAME, DEFAULT_NAME)
+        return self.async_create_entry(title=title, data=self._config)
 
     @staticmethod
     @callback
@@ -157,14 +316,45 @@ class PowerbillConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PowerbillOptionsFlow(OptionsFlow):
-    """Change tariff, cycle day, Ft and the meter later."""
+    """Change every part of the setup later, one topic at a time."""
+
+    def __init__(self) -> None:
+        self._changed: dict[str, Any] | None = None
+
+    @property
+    def _current(self) -> dict[str, Any]:
+        entry = self.config_entry
+        return self._changed or dict(entry.options or entry.data)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        steps = [STEP_METER, STEP_CHARGES, STEP_EXTRAS]
+        if self._current.get(CONF_TARIFF) == CUSTOM:
+            steps.insert(1, STEP_PRICES)
+        return self.async_show_menu(step_id="init", menu_options=steps)
+
+    async def _step(self, step: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        current = dict(self.config_entry.options) if self.config_entry.options else dict(self.config_entry.data)
+        values = self._current
         if user_input is not None:
-            data, errors = _validate(user_input)
+            merged, errors = _merge(step, values, user_input)
             if not errors:
-                return self.async_create_entry(title="", data=data)
-            current = user_input
-        return self.async_show_form(step_id="init", data_schema=_schema(self.hass, current, False), errors=errors)
+                if step == STEP_METER and merged[CONF_TARIFF] == CUSTOM and not (
+                    merged.get(CONF_TIERS) or merged.get(CONF_PRICE_ENTITY)
+                ):
+                    self._changed = merged
+                    return await self.async_step_prices()
+                return self.async_create_entry(title="", data=merged)
+            values = {**{k: v for k, v in values.items() if k not in FIELDS[step]}, **user_input}
+        return self.async_show_form(step_id=step, data_schema=_schema(self.hass, step, values), errors=errors)
+
+    async def async_step_meter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._step(STEP_METER, user_input)
+
+    async def async_step_prices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._step(STEP_PRICES, user_input)
+
+    async def async_step_charges(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._step(STEP_CHARGES, user_input)
+
+    async def async_step_extras(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._step(STEP_EXTRAS, user_input)

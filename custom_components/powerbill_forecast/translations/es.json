@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "Convierte tu contador de energía en una factura en vivo con previsión para el final del periodo.",
+        "data": {
+          "name": "Nombre",
+          "source_entity": "Contador de energía",
+          "meter_type": "Tipo de contador",
+          "tariff": "Tarifa",
+          "reset_day": "Día en que empieza el periodo",
+          "cycle_months": "Duración del periodo de facturación",
+          "anchor_month": "Mes en que empieza un periodo (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Un contador que se reinicia en cada periodo, o un contador total que solo aumenta.",
+          "tariff": "Elige tu compañía, o «Custom tariff» para cualquier contrato del mundo.",
+          "reset_day": "El día en que la compañía lee el contador; aparece en la factura.",
+          "cycle_months": "Vacío = lo habitual de la tarifa.",
+          "anchor_month": "Solo para periodos de más de un mes."
+        }
+      },
+      "prices": {
+        "title": "Precios de tu tarifa",
+        "description": "Introduce los precios de tu contrato o factura. Los campos vacíos no se usan.",
+        "data": {
+          "tiers": "Precio o tramos por kWh",
+          "tier_basis": "Los límites de los tramos cuentan por",
+          "tier_mode": "Cálculo de los tramos",
+          "windows": "Franjas horarias",
+          "price_entity": "Precio dinámico desde una entidad",
+          "season_tiers": "Tramos de temporada",
+          "season_months": "Meses de los tramos de temporada"
+        },
+        "data_description": {
+          "tiers": "Un precio: 0.31. Tramos: 150=3.24, 400=4.22, *=4.42 (kWh máximo = precio, * = todo lo que supere). Cuota fija del tramo alcanzado: 200=120|910.",
+          "windows": "Una por línea: Punta mon-fri 16:00-21:00 = 0.45. Con signo (+0.05 o -0.05), el valor se suma al precio del tramo. También meses: nov-apr. Cuenta la primera coincidencia. Días y meses en inglés.",
+          "price_entity": "Para tarifas por horas, p. ej. Nord Pool, Tibber o PVPC. Cada hora se cobra a su propio precio. Sustituye a los tramos.",
+          "season_tiers": "Mismo formato que arriba, para los meses de abajo.",
+          "season_months": "Por ejemplo jun-sep o 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Cuotas e impuestos",
+        "description": "Deja un campo vacío para usar el valor de la tarifa.",
+        "data": {
+          "service_fee": "Cuota fija mensual",
+          "daily_fee": "Cuota fija por día",
+          "vat": "IVA",
+          "currency": "Moneda (código ISO)",
+          "ft_source": "Recargo por kWh: origen",
+          "ft_entity": "Recargo desde una entidad",
+          "ft_value": "Recargo por kWh",
+          "levy": "Impuesto en porcentaje",
+          "rebate": "Descuento en porcentaje",
+          "credit": "Abono fijo por periodo",
+          "minimum": "Factura mínima",
+          "demand_rate": "Término de potencia por kW"
+        },
+        "data_description": {
+          "ft_source": "Para ajuste de combustible, peajes o impuestos por kWh. La web de PEA se lee dos veces al día; el mismo Ft vale para PEA y MEA.",
+          "ft_value": "Puede ser negativo. También se usa hasta que la entidad o la web den un valor.",
+          "rebate": "Se calcula sobre el importe sin IVA, p. ej. 15.7 en Ontario.",
+          "demand_rate": "Se multiplica por la mayor potencia media horaria del periodo."
+        }
+      },
+      "extras": {
+        "title": "Presupuesto, solar y CO₂",
+        "description": "Todos los campos son opcionales.",
+        "data": {
+          "budget": "Presupuesto por periodo",
+          "advance": "Pago a cuenta mensual",
+          "export_entity": "Contador de energía solar vertida",
+          "feed_in": "Precio de los excedentes por kWh",
+          "net_metering": "Balance neto",
+          "co2": "Intensidad de CO₂",
+          "co2_entity": "Intensidad de CO₂ desde una entidad"
+        },
+        "data_description": {
+          "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
+          "co2": "Gramos de CO₂ por kWh de tu electricidad."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Introduce un precio, tramos o una entidad de precio.",
+      "invalid_tiers": "No se pueden leer los tramos. Ejemplo: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "No se pueden leer las franjas. Ejemplo: Punta mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Introduce los meses, por ejemplo jun-sep.",
+      "ft_entity_required": "Elige la entidad que da el recargo.",
+      "invalid_currency": "Introduce un código ISO de tres letras, p. ej. EUR o USD.",
+      "same_entity": "El consumo y los excedentes necesitan contadores distintos."
+    },
+    "abort": {
+      "already_configured": "Este contador ya tiene una previsión."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "¿Qué quieres cambiar?",
+        "menu_options": {
+          "meter": "Contador y tarifa",
+          "prices": "Precios de tu tarifa",
+          "charges": "Cuotas e impuestos",
+          "extras": "Presupuesto, solar y CO₂"
+        }
+      },
+      "meter": {
+        "title": "Contador y tarifa",
+        "data": {
+          "source_entity": "Contador de energía",
+          "meter_type": "Tipo de contador",
+          "tariff": "Tarifa",
+          "reset_day": "Día en que empieza el periodo",
+          "cycle_months": "Duración del periodo de facturación",
+          "anchor_month": "Mes en que empieza un periodo (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Un contador que se reinicia en cada periodo, o un contador total que solo aumenta.",
+          "tariff": "Elige tu compañía, o «Custom tariff» para cualquier contrato del mundo.",
+          "reset_day": "El día en que la compañía lee el contador; aparece en la factura.",
+          "cycle_months": "Vacío = lo habitual de la tarifa.",
+          "anchor_month": "Solo para periodos de más de un mes."
+        }
+      },
+      "prices": {
+        "title": "Precios de tu tarifa",
+        "description": "Introduce los precios de tu contrato o factura. Los campos vacíos no se usan.",
+        "data": {
+          "tiers": "Precio o tramos por kWh",
+          "tier_basis": "Los límites de los tramos cuentan por",
+          "tier_mode": "Cálculo de los tramos",
+          "windows": "Franjas horarias",
+          "price_entity": "Precio dinámico desde una entidad",
+          "season_tiers": "Tramos de temporada",
+          "season_months": "Meses de los tramos de temporada"
+        },
+        "data_description": {
+          "tiers": "Un precio: 0.31. Tramos: 150=3.24, 400=4.22, *=4.42 (kWh máximo = precio, * = todo lo que supere). Cuota fija del tramo alcanzado: 200=120|910.",
+          "windows": "Una por línea: Punta mon-fri 16:00-21:00 = 0.45. Con signo (+0.05 o -0.05), el valor se suma al precio del tramo. También meses: nov-apr. Cuenta la primera coincidencia. Días y meses en inglés.",
+          "price_entity": "Para tarifas por horas, p. ej. Nord Pool, Tibber o PVPC. Cada hora se cobra a su propio precio. Sustituye a los tramos.",
+          "season_tiers": "Mismo formato que arriba, para los meses de abajo.",
+          "season_months": "Por ejemplo jun-sep o 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Cuotas e impuestos",
+        "description": "Deja un campo vacío para usar el valor de la tarifa.",
+        "data": {
+          "service_fee": "Cuota fija mensual",
+          "daily_fee": "Cuota fija por día",
+          "vat": "IVA",
+          "currency": "Moneda (código ISO)",
+          "ft_source": "Recargo por kWh: origen",
+          "ft_entity": "Recargo desde una entidad",
+          "ft_value": "Recargo por kWh",
+          "levy": "Impuesto en porcentaje",
+          "rebate": "Descuento en porcentaje",
+          "credit": "Abono fijo por periodo",
+          "minimum": "Factura mínima",
+          "demand_rate": "Término de potencia por kW"
+        },
+        "data_description": {
+          "ft_source": "Para ajuste de combustible, peajes o impuestos por kWh. La web de PEA se lee dos veces al día; el mismo Ft vale para PEA y MEA.",
+          "ft_value": "Puede ser negativo. También se usa hasta que la entidad o la web den un valor.",
+          "rebate": "Se calcula sobre el importe sin IVA, p. ej. 15.7 en Ontario.",
+          "demand_rate": "Se multiplica por la mayor potencia media horaria del periodo."
+        }
+      },
+      "extras": {
+        "title": "Presupuesto, solar y CO₂",
+        "description": "Todos los campos son opcionales.",
+        "data": {
+          "budget": "Presupuesto por periodo",
+          "advance": "Pago a cuenta mensual",
+          "export_entity": "Contador de energía solar vertida",
+          "feed_in": "Precio de los excedentes por kWh",
+          "net_metering": "Balance neto",
+          "co2": "Intensidad de CO₂",
+          "co2_entity": "Intensidad de CO₂ desde una entidad"
+        },
+        "data_description": {
+          "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
+          "co2": "Gramos de CO₂ por kWh de tu electricidad."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Introduce un precio, tramos o una entidad de precio.",
+      "invalid_tiers": "No se pueden leer los tramos. Ejemplo: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "No se pueden leer las franjas. Ejemplo: Punta mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Introduce los meses, por ejemplo jun-sep.",
+      "ft_entity_required": "Elige la entidad que da el recargo.",
+      "invalid_currency": "Introduce un código ISO de tres letras, p. ej. EUR o USD.",
+      "same_entity": "El consumo y los excedentes necesitan contadores distintos."
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "Se reinicia en cada periodo",
+        "lifetime": "Aumenta siempre (contador total)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "Web oficial de PEA (Tailandia, automático)",
+        "entity": "Entidad",
+        "fixed": "Valor fijo"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 mes",
+        "2": "2 meses",
+        "3": "3 meses",
+        "6": "6 meses",
+        "12": "12 meses"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Periodo de facturación",
+        "month": "Mes",
+        "day": "Día"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Cada kWh al precio de su propio tramo",
+        "slab": "Todos los kWh al precio del tramo alcanzado"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Periodo terminado",
+        "current": "Periodo en curso"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Factura prevista"
+      },
+      "current_bill": {
+        "name": "Factura actual"
+      },
+      "previous_bill": {
+        "name": "Factura anterior"
+      },
+      "ft": {
+        "name": "Recargo por kWh"
+      },
+      "cycle_energy": {
+        "name": "Energía del periodo"
+      },
+      "forecast_energy": {
+        "name": "Energía prevista"
+      },
+      "current_tier": {
+        "name": "Tramo actual"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energía hasta el siguiente tramo"
+      },
+      "marginal_price": {
+        "name": "Precio del próximo kWh"
+      },
+      "average_price": {
+        "name": "Precio medio"
+      },
+      "days_remaining": {
+        "name": "Días restantes"
+      },
+      "last_year_bill": {
+        "name": "Mismo periodo del año anterior"
+      },
+      "budget_used": {
+        "name": "Presupuesto usado"
+      },
+      "advance_balance": {
+        "name": "Saldo de pagos a cuenta"
+      },
+      "price_window": {
+        "name": "Franja de precio"
+      },
+      "peak_demand": {
+        "name": "Potencia máxima"
+      },
+      "solar_credit": {
+        "name": "Abono solar"
+      },
+      "co2": {
+        "name": "Emisiones de CO₂"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Presupuesto superado"
+      },
+      "top_tier": {
+        "name": "Tramo máximo"
+      },
+      "peak_window": {
+        "name": "Precio punta"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Contador leído ahora"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "No se encuentra el contador de {name}",
+      "description": "La entidad `{entity}` ya no existe. Elige el nuevo contador en Ajustes → Dispositivos y servicios → Powerbill Forecast → Configurar."
+    },
+    "tariff_expired": {
+      "title": "Los precios de {name} pueden estar desactualizados",
+      "description": "Los precios incluidos de «{tariff}» eran válidos hasta {date}. Actualiza Powerbill Forecast o introduce los nuevos precios como tarifa propia."
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "Crear informe de factura",
+      "description": "Devuelve asunto, HTML y texto del informe para enviarlo con cualquier acción de aviso o correo.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "cycle": {
+          "name": "Periodo",
+          "description": "El periodo terminado o el actual con su previsión."
+        },
+        "language": {
+          "name": "Idioma",
+          "description": "Idioma del informe. Vacío = idioma de Home Assistant."
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "Lectura del contador",
+      "description": "Cierra el periodo en la lectura de la compañía, con la fecha y hora de la factura.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "reading_time": {
+          "name": "Fecha y hora de lectura",
+          "description": "Como en la factura. Vacío = ahora."
+        },
+        "consumption": {
+          "name": "Consumo",
+          "description": "Energía en kWh. Para una lectura: el valor de la factura (opcional)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Calcular factura",
+      "description": "¿Cuánto costaría este consumo?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "consumption": {
+          "name": "Consumo",
+          "description": "Energía en kWh. Para una lectura: el valor de la factura (opcional)."
+        },
+        "export": {
+          "name": "Energía vertida",
+          "description": "Energía solar enviada a la red."
+        },
+        "tariff": {
+          "name": "Tarifa",
+          "description": "Clave de una tarifa incluida, ver documentación. Vacío = tu tarifa."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Comparar tarifas",
+      "description": "Calcula tu propio consumo con otras tarifas y las ordena por precio.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "cycle": {
+          "name": "Periodo",
+          "description": "El periodo terminado o el actual con su previsión."
+        },
+        "tariffs": {
+          "name": "Tarifas",
+          "description": "Claves de tarifas incluidas. Vacío = todas en tu moneda."
+        },
+        "custom": {
+          "name": "Ofertas propias",
+          "description": "Lista de tarifas con name, tiers, windows, service_fee, vat, etc."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Coste de un aparato",
+      "description": "Coste de un uso de un aparato y, con franjas horarias, el inicio más barato en 24 horas.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "power": {
+          "name": "Potencia",
+          "description": "Potencia media del aparato."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Tiempo de uso."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Exportar historial",
+      "description": "Devuelve todas las facturas terminadas como lista y como CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        }
+      }
+    }
+  }
+}

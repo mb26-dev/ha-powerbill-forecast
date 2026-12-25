@@ -1,0 +1,215 @@
+[text]
+bill_so_far: 現在の料金
+forecast: 予測
+tier: 段階
+days_left: 残り{n}日
+top_tier: 最高段階に到達
+to_tier: 段階{n}まで {kwh} kWh
+days: 約{n}日
+next_kwh: 次の1 kWh
+average: 平均
+daily: 日別使用量
+per_day: 平均 {n} kWh/日
+last7: 直近7日 {n}
+details: 料金の内訳
+now: 現在
+energy: 電力量料金
+service: 基本料金
+daily_fee: 日額料金
+surcharge: 調整額
+demand: デマンド料金
+levy: 賦課金
+vat: 消費税
+rebate: 割引
+credit: クレジット
+solar: 売電
+minimum: 最低料金を適用
+total: 合計
+last_cycle: 前回
+last_year: 前年
+budget: 予算
+budget_ok: 予算内
+budget_over: 予算超過 {x}
+advance: 前払い
+refund: 返金
+extra: 追加支払い
+standard: 標準
+price_today: 今日の単価
+no_data: データがまだありません
+no_data_hint: 設定 → デバイスとサービス で統合を追加するか、カードで予測センサーを選択してください。
+e_entity: 料金予測センサー
+e_title: タイトル
+e_theme: カラーテーマ
+e_language: 言語
+e_compact: コンパクト表示
+e_chips: 単価を表示
+e_stairs: 段階の階段を表示
+e_daily: 日別グラフを表示
+e_breakdown: 料金の内訳を表示
+e_extras: 予算・太陽光・CO₂・時間帯を表示
+e_animate: アニメーション
+t_auto: Home Assistant に合わせる
+r_subject: 電気料金 {month}: {amount}
+r_so_far: 現在まで
+r_tariff: 料金プラン
+r_period: 請求月
+r_reading: 検針日
+r_next: 次回
+r_consumption: 使用量
+r_cycle: 期間
+r_tier: 到達段階
+r_of: {a} / {b}
+r_average: 平均単価
+r_read_at: 検針 {t}
+r_utility: 電力会社のメーター
+r_energy: 電力量料金
+r_units: kWh
+r_service: 月額基本料金
+r_ft: Ft(燃料調整)
+r_subtotal: 電気料金計
+r_total: 合計金額
+r_vs: 前回の請求との比較
+r_vs_year: 前年との比較
+r_forecast: 検針日の予測
+r_title: 電気料金のお知らせ
+r_running: 今期 - 概算
+r_estimate: ご自宅のメーターによる概算
+r_item: 項目
+r_detail: 詳細
+r_amount: 金額
+r_bill_so_far: 現在までの料金
+r_to_pay: お支払い金額
+r_history: 使用量の履歴
+r_date: 検針日
+r_kwh: 使用量 (kWh)
+r_daily: 平均 {n} kWh/日、色は段階を示します
+r_footer: Home Assistant のご自宅のメーターから Powerbill Forecast が計算しました。これは概算であり請求書ではありません。実際の金額は電力会社の検針と端数処理によって決まります。
+[months]
+1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
+1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: 電力メーターからリアルタイムの電気料金と、請求期間末の予測を表示します。
+s.meter.title: メーターと料金プラン
+s.prices.title: 料金プランの単価
+s.prices.desc: 契約書または請求書の単価を入力してください。空欄は使用されません。
+s.charges.title: 料金と税
+s.charges.desc: 空欄にすると料金プランの値を使用します。
+s.extras.title: 予算・太陽光・CO₂
+s.extras.desc: すべて任意です。
+s.init.title: 何を変更しますか?
+n.name: 名前
+n.source_entity: 電力メーター
+n.meter_type: メーターの種類
+n.tariff: 料金プラン
+n.reset_day: 請求期間の開始日
+n.cycle_months: 請求期間の長さ
+n.anchor_month: 期間が始まる月 (1-12)
+n.tiers: 1 kWh の単価または段階
+n.tier_basis: 段階の上限の単位
+n.tier_mode: 段階の計算方法
+n.windows: 時間帯別料金
+n.price_entity: エンティティからの変動単価
+n.season_tiers: 季節別の段階
+n.season_months: 季節別段階の月
+n.service_fee: 月額基本料金
+n.daily_fee: 1日あたりの固定料金
+n.vat: 消費税
+n.currency: 通貨 (ISO コード)
+n.ft_source: 1 kWh あたりの調整額: 取得元
+n.ft_entity: 調整額のエンティティ
+n.ft_value: 1 kWh あたりの調整額
+n.levy: 賦課金 (%)
+n.rebate: 割引 (%)
+n.credit: 期間ごとの固定クレジット
+n.minimum: 最低料金
+n.demand_rate: 1 kW あたりのデマンド料金
+n.budget: 請求期間の予算
+n.advance: 毎月の前払い額
+n.export_entity: 売電メーター
+n.feed_in: 1 kWh あたりの売電単価
+n.net_metering: ネットメータリング
+n.co2: CO₂ 排出係数
+n.co2_entity: CO₂ 排出係数のエンティティ
+d.source_entity: 請求期間ごとにリセットされるメーター、または増え続ける積算メーター。
+d.tariff: 電力会社を選択するか、その他の契約には「Custom tariff」を選択してください。
+d.reset_day: 電力会社の検針日。請求書に記載されています。
+d.cycle_months: 空欄 = 料金プランの標準。
+d.anchor_month: 1か月を超える期間のみ。
+d.tiers: 単一単価: 31。段階: 120=29.85, 300=36.45, *=40.54 (上限 kWh = 単価、* = それ以上)。到達段階の固定料金: 200=120|910。
+d.windows: 1行に1つ: ピーク mon-fri 16:00-21:00 = 45。符号付き (+5 または -5) の値は段階の単価に加算されます。月も指定できます: nov-apr。最初に一致したものが有効です。曜日と月は英語で入力してください。
+d.price_entity: Nord Pool、Tibber、EPEX などの時間別料金用。各時間をその時間の単価で計算します。段階の代わりに使用されます。
+d.season_tiers: 上と同じ形式で、下の月に適用されます。
+d.season_months: 例: jun-sep または 7, 8
+d.ft_source: 燃料費調整額、再エネ賦課金、託送料金など 1 kWh あたりの金額。PEA のサイトは1日2回読み取ります。Ft は PEA と MEA で共通です。
+d.ft_value: 負の値も可能です。エンティティやサイトの値が届くまでも使用されます。
+d.rebate: 税抜き金額から計算します。例: オンタリオ州は 15.7。
+d.demand_rate: 期間中の1時間平均電力の最大値に掛けます。
+d.net_metering: 売電量を使用量から差し引き、余剰分だけが支払われます。
+d.co2: 電力 1 kWh あたりの CO₂ (グラム)。
+e.tiers_required: 単価、段階、または単価のエンティティを入力してください。
+e.invalid_tiers: 段階を読み取れません。例: 120=29.85, 300=36.45, *=40.54
+e.invalid_windows: 時間帯を読み取れません。例: ピーク mon-fri 16:00-21:00 = 45
+e.invalid_months: 月を入力してください。例: jun-sep
+e.ft_entity_required: 調整額のエンティティを選択してください。
+e.invalid_currency: 3文字の ISO コードを入力してください。例: JPY、USD
+e.same_entity: 使用量と売電には別々のメーターが必要です。
+a.already_configured: このメーターの予測はすでにあります。
+o.meter_type.cycle: 請求期間ごとにリセット
+o.meter_type.lifetime: 増え続ける (積算メーター)
+o.ft_source.pea: PEA 公式サイト (タイ、自動)
+o.ft_source.entity: エンティティ
+o.ft_source.fixed: 固定値
+o.cycle_months.1: 1か月
+o.cycle_months.2: 2か月
+o.cycle_months.3: 3か月
+o.cycle_months.6: 6か月
+o.cycle_months.12: 12か月
+o.tier_basis.cycle: 請求期間
+o.tier_basis.month: 月
+o.tier_basis.day: 日
+o.tier_mode.progressive: 各 kWh をその段階の単価で計算
+o.tier_mode.slab: すべての kWh を到達段階の単価で計算
+o.cycle.previous: 終了した期間
+o.cycle.current: 現在の期間
+sensor.forecast_bill: 料金予測
+sensor.current_bill: 現在の料金
+sensor.previous_bill: 前回の料金
+sensor.ft: 調整額
+sensor.cycle_energy: 期間の使用量
+sensor.forecast_energy: 使用量の予測
+sensor.current_tier: 現在の段階
+sensor.kwh_to_next_tier: 次の段階までの使用量
+sensor.marginal_price: 次の 1 kWh の単価
+sensor.average_price: 平均単価
+sensor.days_remaining: 残り日数
+sensor.last_year_bill: 前年同期の料金
+sensor.budget_used: 予算の使用率
+sensor.advance_balance: 前払いの残高
+sensor.price_window: 時間帯
+sensor.peak_demand: 最大デマンド
+sensor.solar_credit: 売電クレジット
+sensor.co2: CO₂ 排出量
+binary_sensor.over_budget: 予算超過
+binary_sensor.top_tier: 最高段階
+binary_sensor.peak_window: ピーク単価
+button.meter_read: 今検針された
+v.build_report: 料金レポートを作成 | レポートの件名、HTML、テキストを返します。通知やメールのアクションで送信できます。
+v.meter_reading: 検針 | 請求書の検針日時で請求期間を締めます。
+v.calculate_bill: 料金を計算 | この使用量ではいくらになりますか?
+v.compare_tariffs: 料金プランを比較 | ご自身の使用量を他のプランで計算し、安い順に並べます。
+v.appliance_cost: 家電の電気代 | 家電1回の電気代と、時間帯別料金の場合は24時間以内で最も安い開始時刻。
+v.export_history: 履歴を出力 | 終了したすべての請求をリストと CSV で返します。
+f.config_entry_id: Powerbill Forecast | 対象の予測。1つだけの場合は省略できます。
+f.cycle: 期間 | 終了した期間、または予測付きの現在の期間。
+f.language: 言語 | レポートの言語。空欄 = Home Assistant の言語。
+f.reading_time: 検針日時 | 請求書の記載どおり。空欄 = 現在。
+f.consumption: 使用量 | kWh 単位。検針の場合は請求書の値 (任意)。
+f.export: 売電量 | 系統に送った太陽光の電力量。
+f.tariff: 料金プラン | 内蔵プランのキー。ドキュメントを参照。空欄 = ご自身のプラン。
+f.tariffs: 料金プラン | 内蔵プランのキー。空欄 = 同じ通貨のすべて。
+f.custom: 独自のプラン | name、tiers、windows、service_fee、vat などを持つプランのリスト。
+f.power: 電力 | 家電の平均電力。
+f.duration: 時間 | 運転時間。
+i.meter_missing: {name} の電力メーターが見つかりません | エンティティ `{entity}` は存在しません。設定 → デバイスとサービス → Powerbill Forecast → 設定 で新しいメーターを選択してください。
+i.tariff_expired: {name} の単価が古い可能性があります | 「{tariff}」の内蔵単価は {date} まで有効でした。Powerbill Forecast を更新するか、新しい単価を独自プランとして入力してください。

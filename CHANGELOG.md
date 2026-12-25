@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.2.0 - 2026-12-25
+
+Powerbill Forecast goes international: 18 built-in tariffs in 8 countries, 10 languages, and a tariff engine for contracts anywhere in the world. Existing setups keep working without any change.
+
+### Tariffs
+- **Built-in tariffs** for Vietnam (EVN), Taiwan (Taipower), South Korea (KEPCO), Japan (TEPCO 30-60 A), Indonesia (PLN), Canada (Hydro-Quebec, BC Hydro, Ontario tiered and time-of-use) and South Africa (Cape Town), next to PEA and MEA in Thailand. Tariffs of your country are listed first
+- **Time-of-use windows** by hour, weekday and month - as an own price or as an adjustment on top of the tiers
+- **Dynamic prices** from an entity (Nord Pool, Tibber, EPEX and similar): every hour is charged at its own price; cents and prices per MWh are converted
+- **Seasonal tiers**, e.g. summer prices
+- **Tier limits per billing cycle, per month or per day**
+- **Slab tariffs**: all kWh at the price of the tier reached
+- **Fixed fee per tier reached**
+- **Billing cycles of 1, 2, 3, 6 or 12 months**
+- **Daily standing charge**
+- **Demand charge** for the highest hourly power
+- **Levy, rebate, fixed credit and minimum bill**
+- **Amounts without decimals** for currencies such as JPY, KRW, VND, IDR and TWD
+
+### Forecast and sensors
+- **Solar export** with feed-in price or net metering
+- **Budget** per billing cycle with sensor, warning and event `powerbill_forecast_budget_exceeded`
+- **Advance payments**: expected refund or extra payment
+- **Comparison with the same cycle last year**
+- **CO2 emissions** from a fixed value or an entity
+- **Binary sensors**: over budget, top tier, peak price
+- **Event `powerbill_forecast_tier_reached`** when the next tier starts
+- *Current bill* and *Cycle energy* now have a state class, so they get long-term statistics
+
+### Actions
+- `calculate_bill`: what would the bill be for another consumption or tariff?
+- `compare_tariffs`: your real consumption in other tariffs and your own offers, sorted by price
+- `appliance_cost`: cost of one run and the cheapest start within 24 hours
+- `export_history`: all finished bills as a list and CSV (the last 60 bills are kept)
+
+### Card and report
+- **New card design** with an isometric glass staircase, budget bar, 24-hour price clock, solar, CO2 and advance payments
+- **Four colour themes** (neon, gold, light, ocean) or automatic light/dark, a **compact mode**, and a tap on the amounts opens the details
+- **10 languages**: English, German, Spanish, French, Italian, Japanese, Dutch, Polish, Brazilian Portuguese and Thai - for setup, entities, actions, card and bill report, with local number and date formats
+
+### Setup and maintenance
+- **Setup in clear steps**; under *Configure* every topic can be changed on its own
+- **Repair hints** when the energy meter is missing or built-in prices have expired
+- **Diagnostics download** for bug reports
+- The stored bills are deleted together with the integration entry
+
+### Good to know when updating
+- The bill report now uses the language of Home Assistant. Set `language: en` in `powerbill_forecast.build_report` to keep it in English
+- The new card design is used automatically. Reload the browser once after the update
+
 ## 0.1.5 - 2026-11-27
 
 - **Safe rendering:** Card: apart from the known text fields every value of the bill data is forced to a number before it goes into the markup; an invalid date shows "–" instead of stopping the card.

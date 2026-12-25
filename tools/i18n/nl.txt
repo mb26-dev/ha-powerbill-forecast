@@ -1,0 +1,215 @@
+[text]
+bill_so_far: Rekening tot nu toe
+forecast: Prognose
+tier: Schijf
+days_left: nog {n} dagen
+top_tier: Hoogste schijf bereikt
+to_tier: {kwh} kWh tot schijf {n}
+days: ~{n} d
+next_kwh: Volgende kWh
+average: Gemiddeld
+daily: Dagverbruik
+per_day: Ø {n} kWh/dag
+last7: laatste 7 d {n}
+details: Details van de rekening
+now: Nu
+energy: Energie
+service: Vaste kosten
+daily_fee: Dagkosten
+surcharge: Toeslag
+demand: Vermogenstarief
+levy: Heffing
+vat: Btw
+rebate: Korting
+credit: Tegoed
+solar: Teruglevering
+minimum: Minimumrekening geldt
+total: Totaal
+last_cycle: Vorige periode
+last_year: Vorig jaar
+budget: Budget
+budget_ok: binnen budget
+budget_over: {x} boven budget
+advance: Termijnbedragen
+refund: Teruggave
+extra: Bijbetaling
+standard: Standaard
+price_today: Prijs vandaag
+no_data: Nog geen gegevens
+no_data_hint: Voeg de integratie toe via Instellingen → Apparaten en diensten, of kies de prognosesensor in de kaart.
+e_entity: Prognosesensor
+e_title: Titel
+e_theme: Kleurthema
+e_language: Taal
+e_compact: Compacte kaart
+e_chips: Prijzen tonen
+e_stairs: Schijventrap tonen
+e_daily: Dagbalken tonen
+e_breakdown: Details van de rekening tonen
+e_extras: Budget, zon, CO₂ en prijsklok tonen
+e_animate: Animaties
+t_auto: Zoals Home Assistant
+r_subject: Stroomrekening {month}: {amount}
+r_so_far: tot nu toe
+r_tariff: TARIEF
+r_period: REKENINGMAAND
+r_reading: OPNAMEDATUM
+r_next: volgende
+r_consumption: VERBRUIK
+r_cycle: PERIODE
+r_tier: BEREIKTE SCHIJF
+r_of: {a} van {b}
+r_average: GEMIDDELDE PRIJS
+r_read_at: Meter opgenomen {t}
+r_utility: meter van de leverancier
+r_energy: Energiekosten
+r_units: Eenheden
+r_service: Vaste kosten per maand
+r_ft: Ft (brandstoftoeslag)
+r_subtotal: Totaal elektriciteit
+r_total: Totaalbedrag
+r_vs: t.o.v. de vorige rekening
+r_vs_year: t.o.v. vorig jaar
+r_forecast: PROGNOSE BIJ DE METEROPNAME
+r_title: STROOMREKENING
+r_running: LOPENDE PERIODE - SCHATTING
+r_estimate: SCHATTING VAN JE METER
+r_item: Post
+r_detail: Detail
+r_amount: Bedrag
+r_bill_so_far: REKENING TOT NU TOE
+r_to_pay: TE BETALEN BEDRAG
+r_history: Verbruiksverloop
+r_date: Opnamedatum
+r_kwh: Verbruik (kWh)
+r_daily: gemiddeld {n} kWh/dag, kleur per schijf
+r_footer: Berekend door Powerbill Forecast met je eigen energiemeter in Home Assistant. Dit is een schatting, geen factuur - de meteropname en afronding van de leverancier bepalen het bedrag.
+[months]
+jan feb mrt apr mei jun jul aug sep okt nov dec
+januari februari maart april mei juni juli augustus september oktober november december
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: Maakt van je energiemeter een actuele rekening met een prognose voor het einde van de periode.
+s.meter.title: Meter en tarief
+s.prices.title: Prijzen van je tarief
+s.prices.desc: Vul de prijzen van je contract of rekening in. Lege velden worden niet gebruikt.
+s.charges.title: Kosten en belastingen
+s.charges.desc: Laat een veld leeg om de waarde van het tarief te gebruiken.
+s.extras.title: Budget, zon en CO₂
+s.extras.desc: Alle velden zijn optioneel.
+s.init.title: Wat wil je wijzigen?
+n.name: Naam
+n.source_entity: Energiemeter
+n.meter_type: Soort meter
+n.tariff: Tarief
+n.reset_day: Periode begint op dag
+n.cycle_months: Lengte van de rekeningperiode
+n.anchor_month: Maand waarin een periode begint (1-12)
+n.tiers: Prijs of schijven per kWh
+n.tier_basis: Schijfgrenzen gelden per
+n.tier_mode: Berekening van de schijven
+n.windows: Tijdvensters
+n.price_entity: Dynamische prijs uit entiteit
+n.season_tiers: Schijven voor een seizoen
+n.season_months: Maanden van het seizoen
+n.service_fee: Vaste kosten per maand
+n.daily_fee: Vaste kosten per dag
+n.vat: Btw
+n.currency: Valuta (ISO-code)
+n.ft_source: Toeslag per kWh: bron
+n.ft_entity: Toeslag uit entiteit
+n.ft_value: Toeslag per kWh
+n.levy: Heffing in procenten
+n.rebate: Korting in procenten
+n.credit: Vast tegoed per periode
+n.minimum: Minimumrekening
+n.demand_rate: Vermogenstarief per kW
+n.budget: Budget per periode
+n.advance: Maandelijks termijnbedrag
+n.export_entity: Meter voor teruggeleverde zonnestroom
+n.feed_in: Terugleververgoeding per kWh
+n.net_metering: Salderen
+n.co2: CO₂-intensiteit
+n.co2_entity: CO₂-intensiteit uit entiteit
+d.source_entity: Een verbruiksmeter die elke periode op nul begint, of een totaalmeter die alleen optelt.
+d.tariff: Kies je leverancier, of "Custom tariff" voor elk ander contract.
+d.reset_day: De dag van de meteropname; die staat op de rekening.
+d.cycle_months: Leeg = zoals gebruikelijk bij het tarief.
+d.anchor_month: Alleen voor periodes langer dan een maand.
+d.tiers: Eén prijs: 0.31. Schijven: 150=3.24, 400=4.22, *=4.42 (bovengrens kWh = prijs, * = alles daarboven). Vast bedrag voor de bereikte schijf: 200=120|910.
+d.windows: Eén per regel: Piek mon-fri 16:00-21:00 = 0.45. Met een teken (+0.05 of -0.05) wordt de waarde bij de schijfprijs opgeteld. Maanden kunnen ook: nov-apr. De eerste overeenkomst telt. Dagen en maanden in het Engels.
+d.price_entity: Voor uurtarieven, bijv. Nord Pool, Tibber of EPEX. Elk uur wordt tegen zijn eigen prijs berekend. Vervangt de schijven.
+d.season_tiers: Zelfde notatie als hierboven, geldt in de maanden hieronder.
+d.season_months: Bijvoorbeeld jun-sep of 7, 8.
+d.ft_source: Voor brandstoftoeslag, netkosten of belasting per kWh. De PEA-website wordt twee keer per dag gelezen; dezelfde Ft geldt voor PEA en MEA.
+d.ft_value: Mag negatief zijn. Geldt ook tot een entiteit of de website een waarde levert.
+d.rebate: Berekend over het bedrag zonder btw, bijv. 15.7 in Ontario.
+d.demand_rate: Wordt vermenigvuldigd met het hoogste gemiddelde uurvermogen van de periode.
+d.net_metering: Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.
+d.co2: Gram CO₂ per kWh van je stroommix.
+e.tiers_required: Vul een prijs, schijven of een prijsentiteit in.
+e.invalid_tiers: De schijven zijn niet leesbaar. Voorbeeld: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: De tijdvensters zijn niet leesbaar. Voorbeeld: Piek mon-fri 16:00-21:00 = 0.45
+e.invalid_months: Vul de maanden in, bijvoorbeeld jun-sep.
+e.ft_entity_required: Kies de entiteit die de toeslag levert.
+e.invalid_currency: Vul een ISO-code van drie letters in, bijv. EUR of USD.
+e.same_entity: Verbruik en teruglevering hebben verschillende meters nodig.
+a.already_configured: Deze energiemeter heeft al een prognose.
+o.meter_type.cycle: Begint elke periode op nul (verbruiksmeter)
+o.meter_type.lifetime: Telt altijd door (totaalmeter)
+o.ft_source.pea: Officiële PEA-website (Thailand, automatisch)
+o.ft_source.entity: Entiteit
+o.ft_source.fixed: Vaste waarde
+o.cycle_months.1: 1 maand
+o.cycle_months.2: 2 maanden
+o.cycle_months.3: 3 maanden
+o.cycle_months.6: 6 maanden
+o.cycle_months.12: 12 maanden
+o.tier_basis.cycle: Rekeningperiode
+o.tier_basis.month: Maand
+o.tier_basis.day: Dag
+o.tier_mode.progressive: Elke kWh tegen de prijs van zijn eigen schijf
+o.tier_mode.slab: Alle kWh tegen de prijs van de bereikte schijf
+o.cycle.previous: Afgesloten periode
+o.cycle.current: Lopende periode
+sensor.forecast_bill: Verwachte rekening
+sensor.current_bill: Huidige rekening
+sensor.previous_bill: Vorige rekening
+sensor.ft: Toeslag per kWh
+sensor.cycle_energy: Verbruik in de periode
+sensor.forecast_energy: Verwacht verbruik
+sensor.current_tier: Huidige schijf
+sensor.kwh_to_next_tier: Energie tot de volgende schijf
+sensor.marginal_price: Prijs van de volgende kWh
+sensor.average_price: Gemiddelde prijs
+sensor.days_remaining: Resterende dagen
+sensor.last_year_bill: Zelfde periode vorig jaar
+sensor.budget_used: Budget gebruikt
+sensor.advance_balance: Saldo termijnbedragen
+sensor.price_window: Prijsvenster
+sensor.peak_demand: Piekvermogen
+sensor.solar_credit: Zonnetegoed
+sensor.co2: CO₂-uitstoot
+binary_sensor.over_budget: Boven budget
+binary_sensor.top_tier: Hoogste schijf
+binary_sensor.peak_window: Piekprijs
+button.meter_read: Meter nu opgenomen
+v.build_report: Rekeningrapport maken | Geeft onderwerp, HTML en tekst van het rapport, om te versturen met elke meldings- of e-mailactie.
+v.meter_reading: Meteropname | Sluit de periode af bij de meteropname van de leverancier, met datum en tijd van de rekening.
+v.calculate_bill: Rekening berekenen | Wat zou de rekening zijn bij dit verbruik?
+v.compare_tariffs: Tarieven vergelijken | Berekent je eigen verbruik met andere tarieven en sorteert ze op prijs.
+v.appliance_cost: Apparaatkosten | Kosten van één beurt van een apparaat en bij tijdvensters de goedkoopste start binnen 24 uur.
+v.export_history: Geschiedenis exporteren | Geeft alle afgesloten rekeningen als lijst en als CSV.
+f.config_entry_id: Powerbill Forecast | Welke prognose. Optioneel als je er maar één hebt.
+f.cycle: Periode | De afgesloten periode of de lopende met prognose.
+f.language: Taal | Taal van het rapport. Leeg = taal van Home Assistant.
+f.reading_time: Datum en tijd van de opname | Zoals op de rekening. Leeg = nu.
+f.consumption: Verbruik | Energie in kWh. Bij een meteropname: de waarde van de rekening (optioneel).
+f.export: Teruggeleverde energie | Zonnestroom die naar het net ging.
+f.tariff: Tarief | Sleutel van een ingebouwd tarief, zie de documentatie. Leeg = je eigen tarief.
+f.tariffs: Tarieven | Sleutels van ingebouwde tarieven. Leeg = alle in jouw valuta.
+f.custom: Eigen aanbiedingen | Lijst van tarieven met name, tiers, windows, service_fee, vat enzovoort.
+f.power: Vermogen | Gemiddeld vermogen van het apparaat.
+f.duration: Duur | Looptijd.
+i.meter_missing: Energiemeter van {name} niet gevonden | De entiteit `{entity}` bestaat niet meer. Kies de nieuwe meter via Instellingen → Apparaten en diensten → Powerbill Forecast → Configureren.
+i.tariff_expired: Prijzen van {name} zijn mogelijk verouderd | De ingebouwde prijzen van "{tariff}" golden tot {date}. Werk Powerbill Forecast bij of vul de nieuwe prijzen in als eigen tarief.

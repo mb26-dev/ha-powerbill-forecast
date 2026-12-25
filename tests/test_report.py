@@ -1,6 +1,7 @@
 """Tests for the bill report e-mail. Run: python tests/test_report.py"""
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -86,6 +87,37 @@ def test_currency_symbol_is_escaped():
     rep = report.build_report(data, "previous")
     assert "<b>X" not in rep["html"] and "&lt;b&gt;X" in rep["html"]
     assert "<b>X" in rep["subject"]  # plain text keeps the symbol as typed
+
+
+def test_report_in_every_language():
+    data = _data()
+    data["budget"] = {"amount": 1500.0}
+    data["advance"] = {"balance": -120.0}
+    subjects = set()
+    for code in report.TEXTS:
+        for which in ("previous", "current"):
+            rep = report.build_report(data, which, "0.2.0", code)
+            assert rep["language"] == code and "{" not in rep["text"] and f'lang="{code}"' in rep["html"]
+        subjects.add(rep["subject"])
+    assert len(subjects) == len(report.TEXTS)
+    german = report.build_report(data, "previous", "", "de-AT")
+    assert "Stromrechnung Oktober 2026" in german["subject"] and re.search(r"1\.\d{3},\d{2} ฿", german["html"])
+    assert report.pick_language("pt") == "pt-BR" and report.pick_language("xx") == "en" and report.pick_language(None) == "en"
+
+
+def test_new_charges_are_listed():
+    data = _data()
+    windows = tariff.parse_windows("Peak <b> 16:00-21:00 = 0.5")
+    bill = tariff.compute_bill(
+        300, tariff.parse_tiers("0.3"), 0.02, 5, 19, windows=windows, window_kwh={0: 50, None: 250}, daily_fee=0.4, days=30,
+        levy=5, rebate=10, credit=3, export_kwh=20, feed_in=0.08, demand_rate=2, peak_kw=4,
+    )
+    data["previous"] = {**data["previous"], "bill": bill, "tier_steps": [{"index": 1, "to": None, "rate": 0.3}], "vat": 19}
+    data.update({"currency": "EUR", "symbol": "€", "levy": 5, "rebate": 10})
+    html = report.build_report(data, "previous", "", "en")["html"]
+    for text in ("Daily fee", "Demand charge", "Levy 5%", "VAT 19%", "Rebate 10%", "Solar feed-in", "Peak &lt;b&gt;", "Standard"):
+        assert text in html, text
+    assert "Peak <b>" not in html
 
 
 def test_tier_colors_match_card():

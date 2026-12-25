@@ -1,0 +1,215 @@
+[text]
+bill_so_far: ค่าไฟถึงตอนนี้
+forecast: คาดการณ์
+tier: ขั้น
+days_left: เหลือ {n} วัน
+top_tier: ถึงขั้นสูงสุดแล้ว
+to_tier: อีก {kwh} หน่วยถึงขั้น {n}
+days: ~{n} วัน
+next_kwh: หน่วยถัดไป
+average: เฉลี่ย
+daily: การใช้ไฟรายวัน
+per_day: เฉลี่ย {n} หน่วย/วัน
+last7: 7 วันล่าสุด {n}
+details: รายละเอียดค่าไฟ
+now: ตอนนี้
+energy: ค่าพลังงาน
+service: ค่าบริการ
+daily_fee: ค่าบริการรายวัน
+surcharge: ค่าเพิ่ม
+demand: ค่าความต้องการไฟฟ้า
+levy: ค่าธรรมเนียม
+vat: ภาษีมูลค่าเพิ่ม
+rebate: ส่วนลด
+credit: เครดิต
+solar: ขายไฟโซลาร์
+minimum: คิดค่าไฟขั้นต่ำ
+total: รวม
+last_cycle: รอบก่อน
+last_year: ปีก่อน
+budget: งบประมาณ
+budget_ok: อยู่ในงบ
+budget_over: เกินงบ {x}
+advance: ยอดจ่ายล่วงหน้า
+refund: ได้คืน
+extra: จ่ายเพิ่ม
+standard: ปกติ
+price_today: ราคาวันนี้
+no_data: ยังไม่มีข้อมูล
+no_data_hint: เพิ่มอินทิเกรชันที่ การตั้งค่า → อุปกรณ์และบริการ หรือเลือกเซ็นเซอร์คาดการณ์ในการ์ด
+e_entity: เซ็นเซอร์คาดการณ์ค่าไฟ
+e_title: ชื่อ
+e_theme: ธีมสี
+e_language: ภาษา
+e_compact: การ์ดขนาดเล็ก
+e_chips: แสดงราคา
+e_stairs: แสดงบันไดขั้นราคา
+e_daily: แสดงแท่งรายวัน
+e_breakdown: แสดงรายละเอียดค่าไฟ
+e_extras: แสดงงบ โซลาร์ CO₂ และนาฬิการาคา
+e_animate: ภาพเคลื่อนไหว
+t_auto: ตาม Home Assistant
+r_subject: ค่าไฟฟ้า {month}: {amount}
+r_so_far: ถึงตอนนี้
+r_tariff: อัตราค่าไฟ
+r_period: รอบบิล
+r_reading: วันที่อ่านหน่วย
+r_next: ครั้งถัดไป
+r_consumption: จำนวนหน่วย
+r_cycle: ช่วงเวลา
+r_tier: ขั้นที่ถึง
+r_of: {a} จาก {b}
+r_average: ราคาเฉลี่ย
+r_read_at: อ่านมิเตอร์ {t}
+r_utility: มิเตอร์การไฟฟ้า
+r_energy: ค่าพลังงานไฟฟ้า
+r_units: หน่วยที่
+r_service: ค่าบริการรายเดือน
+r_ft: ค่า Ft
+r_subtotal: รวมค่าไฟฟ้า
+r_total: รวมเงิน
+r_vs: เทียบกับบิลก่อน
+r_vs_year: เทียบกับปีก่อน
+r_forecast: คาดการณ์ ณ วันอ่านหน่วย
+r_title: ใบแจ้งค่าไฟฟ้า
+r_running: รอบปัจจุบัน - ประมาณการ
+r_estimate: ประมาณการจากมิเตอร์ของคุณ
+r_item: รายการ
+r_detail: รายละเอียด
+r_amount: จำนวนเงิน
+r_bill_so_far: ค่าไฟถึงตอนนี้
+r_to_pay: ยอดที่ต้องชำระ
+r_history: ประวัติการใช้ไฟฟ้า
+r_date: วันที่อ่าน
+r_kwh: หน่วย (kWh)
+r_daily: เฉลี่ย {n} หน่วย/วัน สีตามขั้น
+r_footer: คำนวณโดย Powerbill Forecast จากมิเตอร์ของคุณใน Home Assistant เป็นการประมาณการ ไม่ใช่ใบแจ้งหนี้ ยอดจริงขึ้นอยู่กับการอ่านมิเตอร์และการปัดเศษของการไฟฟ้า
+[months]
+ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.
+มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม
+[ha]
+s.user.title: Powerbill Forecast
+s.user.desc: เปลี่ยนมิเตอร์ไฟฟ้าเป็นบิลค่าไฟแบบสด พร้อมคาดการณ์ยอดสิ้นรอบบิล
+s.meter.title: มิเตอร์และอัตราค่าไฟ
+s.prices.title: ราคาของอัตราค่าไฟ
+s.prices.desc: กรอกราคาจากสัญญาหรือบิลของคุณ ช่องที่เว้นว่างจะไม่ถูกใช้
+s.charges.title: ค่าธรรมเนียมและภาษี
+s.charges.desc: เว้นว่างเพื่อใช้ค่าของอัตราค่าไฟ
+s.extras.title: งบประมาณ โซลาร์ และ CO₂
+s.extras.desc: ทุกช่องไม่บังคับ
+s.init.title: ต้องการเปลี่ยนอะไร
+n.name: ชื่อ
+n.source_entity: มิเตอร์ไฟฟ้า
+n.meter_type: ประเภทมิเตอร์
+n.tariff: อัตราค่าไฟ
+n.reset_day: วันที่เริ่มรอบบิล
+n.cycle_months: ความยาวรอบบิล
+n.anchor_month: เดือนที่เริ่มรอบ (1-12)
+n.tiers: ราคาหรือขั้นราคาต่อหน่วย
+n.tier_basis: ขีดจำกัดของขั้นนับต่อ
+n.tier_mode: วิธีคิดขั้นราคา
+n.windows: ช่วงเวลาราคา (TOU)
+n.price_entity: ราคาแบบไดนามิกจากเอนทิตี
+n.season_tiers: ขั้นราคาตามฤดูกาล
+n.season_months: เดือนของฤดูกาล
+n.service_fee: ค่าบริการรายเดือน
+n.daily_fee: ค่าบริการต่อวัน
+n.vat: ภาษีมูลค่าเพิ่ม
+n.currency: สกุลเงิน (รหัส ISO)
+n.ft_source: ค่า Ft / ค่าเพิ่มต่อหน่วย: แหล่งที่มา
+n.ft_entity: ค่าเพิ่มจากเอนทิตี
+n.ft_value: ค่าเพิ่มต่อหน่วย
+n.levy: ค่าธรรมเนียมเป็นเปอร์เซ็นต์
+n.rebate: ส่วนลดเป็นเปอร์เซ็นต์
+n.credit: เครดิตคงที่ต่อรอบ
+n.minimum: ค่าไฟขั้นต่ำ
+n.demand_rate: ค่าความต้องการไฟฟ้าต่อ kW
+n.budget: งบต่อรอบบิล
+n.advance: ยอดจ่ายล่วงหน้ารายเดือน
+n.export_entity: มิเตอร์ไฟโซลาร์ที่ส่งออก
+n.feed_in: ราคารับซื้อต่อหน่วย
+n.net_metering: หักลบหน่วย (Net metering)
+n.co2: ความเข้ม CO₂
+n.co2_entity: ความเข้ม CO₂ จากเอนทิตี
+d.source_entity: มิเตอร์ที่รีเซ็ตทุกรอบบิล หรือมิเตอร์รวมที่นับขึ้นอย่างเดียว
+d.tariff: เลือกการไฟฟ้าของคุณ หรือ "Custom tariff" สำหรับสัญญาอื่น
+d.reset_day: วันที่การไฟฟ้าอ่านมิเตอร์ ดูได้จากบิล
+d.cycle_months: เว้นว่าง = ตามปกติของอัตราค่าไฟ
+d.anchor_month: เฉพาะรอบที่ยาวกว่าหนึ่งเดือน
+d.tiers: ราคาเดียว: 0.31 ขั้นราคา: 150=3.24, 400=4.22, *=4.42 (หน่วยสูงสุด = ราคา, * = ส่วนที่เกิน) ค่าคงที่ของขั้นที่ถึง: 200=120|910
+d.windows: หนึ่งช่วงต่อบรรทัด: Peak mon-fri 09:00-22:00 = 5.79 หากมีเครื่องหมาย (+0.05 หรือ -0.05) จะบวกกับราคาขั้น ใส่เดือนได้: nov-apr ใช้รายการแรกที่ตรง วันและเดือนเป็นภาษาอังกฤษ
+d.price_entity: สำหรับราคารายชั่วโมง เช่น Nord Pool, Tibber หรือ EPEX แต่ละชั่วโมงคิดตามราคาของชั่วโมงนั้น ใช้แทนขั้นราคา
+d.season_tiers: รูปแบบเดียวกับด้านบน ใช้ในเดือนด้านล่าง
+d.season_months: เช่น jun-sep หรือ 7, 8
+d.ft_source: สำหรับค่า Ft ค่าสายส่ง หรือภาษีต่อหน่วย เว็บไซต์ PEA ถูกอ่านวันละสองครั้ง ค่า Ft ใช้เหมือนกันทั้ง PEA และ MEA
+d.ft_value: ติดลบได้ และใช้จนกว่าเอนทิตีหรือเว็บไซต์จะให้ค่า
+d.rebate: คิดจากยอดก่อนภาษี เช่น 15.7 สำหรับออนแทรีโอ
+d.demand_rate: คูณกับกำลังไฟเฉลี่ยรายชั่วโมงสูงสุดของรอบ
+d.net_metering: ไฟที่ส่งออกจะหักจากการใช้ จ่ายเฉพาะส่วนเกิน
+d.co2: กรัม CO₂ ต่อหน่วยไฟฟ้าของคุณ
+e.tiers_required: กรุณากรอกราคา ขั้นราคา หรือเอนทิตีราคา
+e.invalid_tiers: อ่านขั้นราคาไม่ได้ ตัวอย่าง: 150=3.24, 400=4.22, *=4.42
+e.invalid_windows: อ่านช่วงเวลาไม่ได้ ตัวอย่าง: Peak mon-fri 09:00-22:00 = 5.79
+e.invalid_months: กรุณากรอกเดือน เช่น jun-sep
+e.ft_entity_required: กรุณาเลือกเอนทิตีที่ให้ค่าเพิ่ม
+e.invalid_currency: กรุณากรอกรหัส ISO สามตัวอักษร เช่น THB หรือ EUR
+e.same_entity: การใช้และการส่งออกต้องใช้มิเตอร์คนละตัว
+a.already_configured: มิเตอร์นี้มีการคาดการณ์อยู่แล้ว
+o.meter_type.cycle: รีเซ็ตทุกรอบบิล
+o.meter_type.lifetime: นับขึ้นตลอด (มิเตอร์รวม)
+o.ft_source.pea: เว็บไซต์ทางการของ PEA (อัตโนมัติ)
+o.ft_source.entity: เอนทิตี
+o.ft_source.fixed: ค่าคงที่
+o.cycle_months.1: 1 เดือน
+o.cycle_months.2: 2 เดือน
+o.cycle_months.3: 3 เดือน
+o.cycle_months.6: 6 เดือน
+o.cycle_months.12: 12 เดือน
+o.tier_basis.cycle: รอบบิล
+o.tier_basis.month: เดือน
+o.tier_basis.day: วัน
+o.tier_mode.progressive: แต่ละหน่วยคิดตามราคาของขั้นนั้น
+o.tier_mode.slab: ทุกหน่วยคิดตามราคาของขั้นที่ถึง
+o.cycle.previous: รอบที่จบแล้ว
+o.cycle.current: รอบปัจจุบัน
+sensor.forecast_bill: คาดการณ์ค่าไฟ
+sensor.current_bill: ค่าไฟปัจจุบัน
+sensor.previous_bill: ค่าไฟรอบก่อน
+sensor.ft: ค่า Ft
+sensor.cycle_energy: หน่วยไฟในรอบนี้
+sensor.forecast_energy: คาดการณ์หน่วยไฟ
+sensor.current_tier: ขั้นปัจจุบัน
+sensor.kwh_to_next_tier: หน่วยที่เหลือถึงขั้นถัดไป
+sensor.marginal_price: ราคาหน่วยถัดไป
+sensor.average_price: ราคาเฉลี่ย
+sensor.days_remaining: วันที่เหลือในรอบ
+sensor.last_year_bill: รอบเดียวกันปีก่อน
+sensor.budget_used: งบที่ใช้ไป
+sensor.advance_balance: ยอดคงเหลือเงินล่วงหน้า
+sensor.price_window: ช่วงราคา
+sensor.peak_demand: ความต้องการไฟฟ้าสูงสุด
+sensor.solar_credit: เครดิตโซลาร์
+sensor.co2: การปล่อย CO₂
+binary_sensor.over_budget: เกินงบ
+binary_sensor.top_tier: ขั้นสูงสุด
+binary_sensor.peak_window: ราคาช่วงพีค
+button.meter_read: อ่านมิเตอร์แล้วตอนนี้
+v.build_report: สร้างรายงานค่าไฟ | คืนค่าหัวเรื่อง HTML และข้อความของรายงาน เพื่อส่งด้วยการแจ้งเตือนหรืออีเมล
+v.meter_reading: อ่านมิเตอร์ | ปิดรอบบิลตามวันและเวลาที่การไฟฟ้าอ่านมิเตอร์
+v.calculate_bill: คำนวณค่าไฟ | หากใช้เท่านี้ ค่าไฟจะเป็นเท่าไร
+v.compare_tariffs: เปรียบเทียบอัตราค่าไฟ | คำนวณการใช้ไฟของคุณด้วยอัตราอื่นและเรียงตามราคา
+v.appliance_cost: ค่าไฟเครื่องใช้ | ค่าไฟต่อการใช้หนึ่งครั้ง และเวลาเริ่มที่ถูกที่สุดใน 24 ชั่วโมงสำหรับอัตรา TOU
+v.export_history: ส่งออกประวัติ | คืนค่าบิลที่จบแล้วทั้งหมดเป็นรายการและ CSV
+f.config_entry_id: Powerbill Forecast | เลือกการคาดการณ์ ไม่จำเป็นหากมีเพียงรายการเดียว
+f.cycle: รอบบิล | รอบที่จบแล้ว หรือรอบปัจจุบันพร้อมคาดการณ์
+f.language: ภาษา | ภาษาของรายงาน เว้นว่าง = ภาษาของ Home Assistant
+f.reading_time: วันและเวลาที่อ่าน | ตามที่พิมพ์ในบิล เว้นว่าง = ตอนนี้
+f.consumption: จำนวนหน่วย | พลังงานเป็น kWh สำหรับการอ่านมิเตอร์: ค่าที่พิมพ์ในบิล (ไม่บังคับ)
+f.export: ไฟที่ส่งออก | ไฟโซลาร์ที่ส่งเข้าระบบ
+f.tariff: อัตราค่าไฟ | คีย์ของอัตราที่มีให้ ดูในเอกสาร เว้นว่าง = อัตราของคุณ
+f.tariffs: อัตราค่าไฟ | คีย์ของอัตราที่มีให้ เว้นว่าง = ทั้งหมดในสกุลเงินของคุณ
+f.custom: ข้อเสนอของคุณ | รายการอัตราค่าไฟพร้อม name, tiers, windows, service_fee, vat และอื่น ๆ
+f.power: กำลังไฟ | กำลังไฟเฉลี่ยของเครื่องใช้
+f.duration: ระยะเวลา | เวลาที่ใช้งาน
+i.meter_missing: ไม่พบมิเตอร์ไฟฟ้าของ {name} | เอนทิตี `{entity}` ไม่มีอยู่แล้ว เลือกมิเตอร์ใหม่ที่ การตั้งค่า → อุปกรณ์และบริการ → Powerbill Forecast → กำหนดค่า
+i.tariff_expired: ราคาของ {name} อาจล้าสมัย | ราคาที่มีมาของ "{tariff}" ใช้ได้ถึง {date} อัปเดต Powerbill Forecast หรือกรอกราคาใหม่เป็นอัตราของคุณเอง

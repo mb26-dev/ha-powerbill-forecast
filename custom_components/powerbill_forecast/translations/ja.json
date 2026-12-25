@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "電力メーターからリアルタイムの電気料金と、請求期間末の予測を表示します。",
+        "data": {
+          "name": "名前",
+          "source_entity": "電力メーター",
+          "meter_type": "メーターの種類",
+          "tariff": "料金プラン",
+          "reset_day": "請求期間の開始日",
+          "cycle_months": "請求期間の長さ",
+          "anchor_month": "期間が始まる月 (1-12)"
+        },
+        "data_description": {
+          "source_entity": "請求期間ごとにリセットされるメーター、または増え続ける積算メーター。",
+          "tariff": "電力会社を選択するか、その他の契約には「Custom tariff」を選択してください。",
+          "reset_day": "電力会社の検針日。請求書に記載されています。",
+          "cycle_months": "空欄 = 料金プランの標準。",
+          "anchor_month": "1か月を超える期間のみ。"
+        }
+      },
+      "prices": {
+        "title": "料金プランの単価",
+        "description": "契約書または請求書の単価を入力してください。空欄は使用されません。",
+        "data": {
+          "tiers": "1 kWh の単価または段階",
+          "tier_basis": "段階の上限の単位",
+          "tier_mode": "段階の計算方法",
+          "windows": "時間帯別料金",
+          "price_entity": "エンティティからの変動単価",
+          "season_tiers": "季節別の段階",
+          "season_months": "季節別段階の月"
+        },
+        "data_description": {
+          "tiers": "単一単価: 31。段階: 120=29.85, 300=36.45, *=40.54 (上限 kWh = 単価、* = それ以上)。到達段階の固定料金: 200=120|910。",
+          "windows": "1行に1つ: ピーク mon-fri 16:00-21:00 = 45。符号付き (+5 または -5) の値は段階の単価に加算されます。月も指定できます: nov-apr。最初に一致したものが有効です。曜日と月は英語で入力してください。",
+          "price_entity": "Nord Pool、Tibber、EPEX などの時間別料金用。各時間をその時間の単価で計算します。段階の代わりに使用されます。",
+          "season_tiers": "上と同じ形式で、下の月に適用されます。",
+          "season_months": "例: jun-sep または 7, 8"
+        }
+      },
+      "charges": {
+        "title": "料金と税",
+        "description": "空欄にすると料金プランの値を使用します。",
+        "data": {
+          "service_fee": "月額基本料金",
+          "daily_fee": "1日あたりの固定料金",
+          "vat": "消費税",
+          "currency": "通貨 (ISO コード)",
+          "ft_source": "1 kWh あたりの調整額: 取得元",
+          "ft_entity": "調整額のエンティティ",
+          "ft_value": "1 kWh あたりの調整額",
+          "levy": "賦課金 (%)",
+          "rebate": "割引 (%)",
+          "credit": "期間ごとの固定クレジット",
+          "minimum": "最低料金",
+          "demand_rate": "1 kW あたりのデマンド料金"
+        },
+        "data_description": {
+          "ft_source": "燃料費調整額、再エネ賦課金、託送料金など 1 kWh あたりの金額。PEA のサイトは1日2回読み取ります。Ft は PEA と MEA で共通です。",
+          "ft_value": "負の値も可能です。エンティティやサイトの値が届くまでも使用されます。",
+          "rebate": "税抜き金額から計算します。例: オンタリオ州は 15.7。",
+          "demand_rate": "期間中の1時間平均電力の最大値に掛けます。"
+        }
+      },
+      "extras": {
+        "title": "予算・太陽光・CO₂",
+        "description": "すべて任意です。",
+        "data": {
+          "budget": "請求期間の予算",
+          "advance": "毎月の前払い額",
+          "export_entity": "売電メーター",
+          "feed_in": "1 kWh あたりの売電単価",
+          "net_metering": "ネットメータリング",
+          "co2": "CO₂ 排出係数",
+          "co2_entity": "CO₂ 排出係数のエンティティ"
+        },
+        "data_description": {
+          "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
+          "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "単価、段階、または単価のエンティティを入力してください。",
+      "invalid_tiers": "段階を読み取れません。例: 120=29.85, 300=36.45, *=40.54",
+      "invalid_windows": "時間帯を読み取れません。例: ピーク mon-fri 16:00-21:00 = 45",
+      "invalid_months": "月を入力してください。例: jun-sep",
+      "ft_entity_required": "調整額のエンティティを選択してください。",
+      "invalid_currency": "3文字の ISO コードを入力してください。例: JPY、USD",
+      "same_entity": "使用量と売電には別々のメーターが必要です。"
+    },
+    "abort": {
+      "already_configured": "このメーターの予測はすでにあります。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "何を変更しますか?",
+        "menu_options": {
+          "meter": "メーターと料金プラン",
+          "prices": "料金プランの単価",
+          "charges": "料金と税",
+          "extras": "予算・太陽光・CO₂"
+        }
+      },
+      "meter": {
+        "title": "メーターと料金プラン",
+        "data": {
+          "source_entity": "電力メーター",
+          "meter_type": "メーターの種類",
+          "tariff": "料金プラン",
+          "reset_day": "請求期間の開始日",
+          "cycle_months": "請求期間の長さ",
+          "anchor_month": "期間が始まる月 (1-12)"
+        },
+        "data_description": {
+          "source_entity": "請求期間ごとにリセットされるメーター、または増え続ける積算メーター。",
+          "tariff": "電力会社を選択するか、その他の契約には「Custom tariff」を選択してください。",
+          "reset_day": "電力会社の検針日。請求書に記載されています。",
+          "cycle_months": "空欄 = 料金プランの標準。",
+          "anchor_month": "1か月を超える期間のみ。"
+        }
+      },
+      "prices": {
+        "title": "料金プランの単価",
+        "description": "契約書または請求書の単価を入力してください。空欄は使用されません。",
+        "data": {
+          "tiers": "1 kWh の単価または段階",
+          "tier_basis": "段階の上限の単位",
+          "tier_mode": "段階の計算方法",
+          "windows": "時間帯別料金",
+          "price_entity": "エンティティからの変動単価",
+          "season_tiers": "季節別の段階",
+          "season_months": "季節別段階の月"
+        },
+        "data_description": {
+          "tiers": "単一単価: 31。段階: 120=29.85, 300=36.45, *=40.54 (上限 kWh = 単価、* = それ以上)。到達段階の固定料金: 200=120|910。",
+          "windows": "1行に1つ: ピーク mon-fri 16:00-21:00 = 45。符号付き (+5 または -5) の値は段階の単価に加算されます。月も指定できます: nov-apr。最初に一致したものが有効です。曜日と月は英語で入力してください。",
+          "price_entity": "Nord Pool、Tibber、EPEX などの時間別料金用。各時間をその時間の単価で計算します。段階の代わりに使用されます。",
+          "season_tiers": "上と同じ形式で、下の月に適用されます。",
+          "season_months": "例: jun-sep または 7, 8"
+        }
+      },
+      "charges": {
+        "title": "料金と税",
+        "description": "空欄にすると料金プランの値を使用します。",
+        "data": {
+          "service_fee": "月額基本料金",
+          "daily_fee": "1日あたりの固定料金",
+          "vat": "消費税",
+          "currency": "通貨 (ISO コード)",
+          "ft_source": "1 kWh あたりの調整額: 取得元",
+          "ft_entity": "調整額のエンティティ",
+          "ft_value": "1 kWh あたりの調整額",
+          "levy": "賦課金 (%)",
+          "rebate": "割引 (%)",
+          "credit": "期間ごとの固定クレジット",
+          "minimum": "最低料金",
+          "demand_rate": "1 kW あたりのデマンド料金"
+        },
+        "data_description": {
+          "ft_source": "燃料費調整額、再エネ賦課金、託送料金など 1 kWh あたりの金額。PEA のサイトは1日2回読み取ります。Ft は PEA と MEA で共通です。",
+          "ft_value": "負の値も可能です。エンティティやサイトの値が届くまでも使用されます。",
+          "rebate": "税抜き金額から計算します。例: オンタリオ州は 15.7。",
+          "demand_rate": "期間中の1時間平均電力の最大値に掛けます。"
+        }
+      },
+      "extras": {
+        "title": "予算・太陽光・CO₂",
+        "description": "すべて任意です。",
+        "data": {
+          "budget": "請求期間の予算",
+          "advance": "毎月の前払い額",
+          "export_entity": "売電メーター",
+          "feed_in": "1 kWh あたりの売電単価",
+          "net_metering": "ネットメータリング",
+          "co2": "CO₂ 排出係数",
+          "co2_entity": "CO₂ 排出係数のエンティティ"
+        },
+        "data_description": {
+          "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
+          "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "単価、段階、または単価のエンティティを入力してください。",
+      "invalid_tiers": "段階を読み取れません。例: 120=29.85, 300=36.45, *=40.54",
+      "invalid_windows": "時間帯を読み取れません。例: ピーク mon-fri 16:00-21:00 = 45",
+      "invalid_months": "月を入力してください。例: jun-sep",
+      "ft_entity_required": "調整額のエンティティを選択してください。",
+      "invalid_currency": "3文字の ISO コードを入力してください。例: JPY、USD",
+      "same_entity": "使用量と売電には別々のメーターが必要です。"
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "請求期間ごとにリセット",
+        "lifetime": "増え続ける (積算メーター)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "PEA 公式サイト (タイ、自動)",
+        "entity": "エンティティ",
+        "fixed": "固定値"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1か月",
+        "2": "2か月",
+        "3": "3か月",
+        "6": "6か月",
+        "12": "12か月"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "請求期間",
+        "month": "月",
+        "day": "日"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "各 kWh をその段階の単価で計算",
+        "slab": "すべての kWh を到達段階の単価で計算"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "終了した期間",
+        "current": "現在の期間"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "料金予測"
+      },
+      "current_bill": {
+        "name": "現在の料金"
+      },
+      "previous_bill": {
+        "name": "前回の料金"
+      },
+      "ft": {
+        "name": "調整額"
+      },
+      "cycle_energy": {
+        "name": "期間の使用量"
+      },
+      "forecast_energy": {
+        "name": "使用量の予測"
+      },
+      "current_tier": {
+        "name": "現在の段階"
+      },
+      "kwh_to_next_tier": {
+        "name": "次の段階までの使用量"
+      },
+      "marginal_price": {
+        "name": "次の 1 kWh の単価"
+      },
+      "average_price": {
+        "name": "平均単価"
+      },
+      "days_remaining": {
+        "name": "残り日数"
+      },
+      "last_year_bill": {
+        "name": "前年同期の料金"
+      },
+      "budget_used": {
+        "name": "予算の使用率"
+      },
+      "advance_balance": {
+        "name": "前払いの残高"
+      },
+      "price_window": {
+        "name": "時間帯"
+      },
+      "peak_demand": {
+        "name": "最大デマンド"
+      },
+      "solar_credit": {
+        "name": "売電クレジット"
+      },
+      "co2": {
+        "name": "CO₂ 排出量"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "予算超過"
+      },
+      "top_tier": {
+        "name": "最高段階"
+      },
+      "peak_window": {
+        "name": "ピーク単価"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "今検針された"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "{name} の電力メーターが見つかりません",
+      "description": "エンティティ `{entity}` は存在しません。設定 → デバイスとサービス → Powerbill Forecast → 設定 で新しいメーターを選択してください。"
+    },
+    "tariff_expired": {
+      "title": "{name} の単価が古い可能性があります",
+      "description": "「{tariff}」の内蔵単価は {date} まで有効でした。Powerbill Forecast を更新するか、新しい単価を独自プランとして入力してください。"
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "料金レポートを作成",
+      "description": "レポートの件名、HTML、テキストを返します。通知やメールのアクションで送信できます。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "cycle": {
+          "name": "期間",
+          "description": "終了した期間、または予測付きの現在の期間。"
+        },
+        "language": {
+          "name": "言語",
+          "description": "レポートの言語。空欄 = Home Assistant の言語。"
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "検針",
+      "description": "請求書の検針日時で請求期間を締めます。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "reading_time": {
+          "name": "検針日時",
+          "description": "請求書の記載どおり。空欄 = 現在。"
+        },
+        "consumption": {
+          "name": "使用量",
+          "description": "kWh 単位。検針の場合は請求書の値 (任意)。"
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "料金を計算",
+      "description": "この使用量ではいくらになりますか?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "consumption": {
+          "name": "使用量",
+          "description": "kWh 単位。検針の場合は請求書の値 (任意)。"
+        },
+        "export": {
+          "name": "売電量",
+          "description": "系統に送った太陽光の電力量。"
+        },
+        "tariff": {
+          "name": "料金プラン",
+          "description": "内蔵プランのキー。ドキュメントを参照。空欄 = ご自身のプラン。"
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "料金プランを比較",
+      "description": "ご自身の使用量を他のプランで計算し、安い順に並べます。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "cycle": {
+          "name": "期間",
+          "description": "終了した期間、または予測付きの現在の期間。"
+        },
+        "tariffs": {
+          "name": "料金プラン",
+          "description": "内蔵プランのキー。空欄 = 同じ通貨のすべて。"
+        },
+        "custom": {
+          "name": "独自のプラン",
+          "description": "name、tiers、windows、service_fee、vat などを持つプランのリスト。"
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "家電の電気代",
+      "description": "家電1回の電気代と、時間帯別料金の場合は24時間以内で最も安い開始時刻。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "power": {
+          "name": "電力",
+          "description": "家電の平均電力。"
+        },
+        "duration": {
+          "name": "時間",
+          "description": "運転時間。"
+        }
+      }
+    },
+    "export_history": {
+      "name": "履歴を出力",
+      "description": "終了したすべての請求をリストと CSV で返します。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        }
+      }
+    }
+  }
+}

@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="docs/images/logo.png" alt="Powerbill Forecast" width="220">
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/logo.png" alt="Powerbill Forecast" width="220">
 </p>
 
 <h1 align="center">⚡ Powerbill Forecast</h1>
 
 <p align="center">
-  <b>Tiered tariff energy costs and a month-end bill forecast for Home Assistant.</b><br>
-  Watch your consumption climb the price staircase - and know your bill before it arrives.
+  <b>Your electricity bill, live - with a forecast for the end of the billing cycle.</b><br>
+  Tiers, time-of-use, dynamic prices, solar, taxes and fees. For Home Assistant, anywhere in the world.
 </p>
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-powerbill-forecast&category=integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=white" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src=".github/badge-release.svg" alt="Release v0.1.5"></a>
+  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.2.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=white" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -22,125 +22,126 @@
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="docs/images/card.png" alt="Powerbill Forecast card - top tier reached, bill details open" width="620">
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/themes.png" alt="The card in four themes and four languages: Thailand, Japan, Quebec and Germany" width="100%">
 </p>
-<p align="center">
-  <img src="docs/images/card_mobile.png" alt="Powerbill Forecast card on a phone - second tier" width="380">
-  <img src="docs/images/card_small_tariff.png" alt="Powerbill Forecast card with a seven-step tariff" width="380">
-</p>
+
+| Tiers and budget | Time-of-use | Six tiers, two-month bill | Compact |
+|:---:|:---:|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_mobile.png" alt="Card on a phone" width="210"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_tou.png" alt="Ontario time-of-use tariff with price clock and bill details" width="210"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_steps.png" alt="Taiwan tariff with six tiers in the gold theme" width="210"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_compact.png" alt="Compact card in the light theme" width="210"> |
 
 ---
 
 ## 🤔 Why
 
-Many utilities do not charge one price per kWh. They charge **progressive tiers**: the first 150 kWh are cheap, the next 250 kWh cost more, and everything above 400 kWh costs the most. On top come surcharges like Thailand's **Ft**, a monthly service fee and VAT.
+The energy dashboard multiplies your kWh with a price. A real electricity bill is more complicated: price steps, day and night prices, surcharges, standing charges, taxes, rebates. So the cost you see is wrong, and nobody tells you where the month will end.
 
-The Home Assistant energy dashboard only knows a single price, so the cost it shows is wrong for these tariffs, and it never tells you where the month will end. Powerbill Forecast does the real tier maths and adds the forecast:
+Powerbill Forecast calculates your bill the way your utility does, and looks ahead:
 
-- 💰 **Live bill** for the running billing cycle, exactly as the utility calculates it
-- 🔮 **Month-end forecast** of energy, tier and bill
-- 🪜 **Tier tracking**: current tier, kWh left before the next, more expensive tier and the days until you get there
-- 🏷️ **Price of the next kWh** including surcharge and VAT - the number that matters when you switch on the air conditioning
-- ⛽ **Ft surcharge fetched automatically** from the official PEA website - the bill stays right when the Ft changes
-- 📧 **Monthly bill report** in the same design, ready to compare with the paper bill
-- 📉 **Comparison with the last cycle**
+- 💰 **Live bill** for the running billing cycle, line by line
+- 🔮 **Forecast** of energy, tier and bill at the end of the cycle
+- 🪜 **Tier tracking**: kWh and days left before the next, more expensive tier
+- 🏷️ **Price of the next kWh** with everything included
+- 🎯 **Budget** with warning before it is too late
+- 🕐 **Time-of-use and dynamic prices**, with the cheapest start for your appliances
+- ☀️ **Solar feed-in or net metering**
+- 🧾 **Tariff comparison** with your own consumption
+- 📧 **Bill report** by e-mail in 10 languages, ready to compare with the paper bill
+- 📉 **Comparison** with the last cycle and with last year
 
-## ✨ Highlights
+## 🌍 Built-in tariffs
 
-### 🪜 Animated tier staircase
-Every tier is a glowing step. The height follows the price, the steps fill up with energy as you use it, particles climb to your current position and the dashed ghost shows where the forecast will take you.
+| Country | Tariffs | Prices valid from | Not included |
+|---|---|---|---|
+| 🇹🇭 Thailand | PEA 1.1.1, PEA 1.1.2, MEA 1.1, MEA 1.2 (Ft read from the PEA website) | September 2026 | - |
+| 🇻🇳 Vietnam | EVN residential, 5 tiers | November 2026 | - |
+| 🇹🇼 Taiwan | Taipower residential, 6 tiers, summer prices | October 2025 | - |
+| 🇰🇷 South Korea | KEPCO residential low voltage, summer tiers | May 2023, surcharges Q4 2026 | extra tier above 1,000 kWh in summer and winter |
+| 🇯🇵 Japan | TEPCO Meter-Lighting B, 30 / 40 / 50 / 60 A | November 2026 | fuel adjustment and renewable levy: enter them as surcharge |
+| 🇮🇩 Indonesia | PLN R-1 (1300-2200 VA), R-2 / R-3 | October 2026 | regional street lighting tax: enter it as levy |
+| 🇨🇦 Canada | Hydro-Québec Rate D, BC Hydro tiered, Ontario RPP tiered and time-of-use | April / November 2026 | BC rate riders; Ontario delivery and regulatory charges, holidays count as normal days |
+| 🇿🇦 South Africa | City of Cape Town Domestic | July 2026 | - |
 
-### 🔮 Forecast that reacts to your behaviour
-The daily rate blends the average of the running cycle with the **last 7 days** (air conditioning season shows up immediately). Right after the cycle starts, the previous cycle fills the gap until there is enough data.
+Prices change. When built-in prices expire, Home Assistant shows a repair hint. **Is your utility missing?** Choose **Custom tariff** and enter the prices from your bill - or [open an issue](https://github.com/mb26-dev/ha-powerbill-forecast/issues) with a link to the official price list.
 
-### 📊 Daily energy bars
-One bar per day of the cycle, coloured by the tier the cumulative consumption reached that day. Dashed bars show the forecast for the remaining days.
+## 🧮 Any other tariff
 
-### 🧾 Bill details
-Tier by tier, surcharge, service fee and VAT - now and at the end of the cycle, side by side.
+| Your contract | What to enter |
+|---|---|
+| One price | `0.31` |
+| Tiers | `150=3.24, 400=4.22, *=4.42` - upper kWh = price, `*` = everything above |
+| Tiers with a fixed fee per step | `200=120\|910, 400=214.6\|1600, *=307.3\|7300` |
+| Day and night | Price `0.31` and window `Night 22:00-06:00 = 0.24` |
+| Peak and off-peak | `Peak mon-fri 07:00-11:00, 17:00-19:00 = 0.189` - one window per line |
+| Different in summer | `Peak jun-sep mon-fri 16:00-21:00 = 0.52` |
+| Grid fee by time of day | `High 17:00-20:00 = +0.05` - with a sign the value is added to the price |
+| Hourly market price | **Dynamic price from entity**, e.g. a Nord Pool, Tibber or EPEX sensor |
 
-### ⛽ Ft straight from PEA
-Thailand's fuel adjustment charge (Ft) changes every four months (January, May, September). Powerbill Forecast reads the current value from the [official PEA Ft page](https://www.pea.co.th/en/our-services/tariff/ft) twice a day - the same Ft applies to PEA and MEA. When it changes, the bill and the forecast follow immediately and the event `powerbill_forecast_ft_changed` fires. If the page cannot be reached, the last known value stays in use.
-
-### 📧 Monthly bill report
-When the meter is read, the finished cycle is frozen as **your bill**: tiers, Ft, service fee and VAT - exactly the lines of the paper bill. The included blueprint sends it as an e-mail laid out like a paper electricity bill (bill period, meter reading date, charges in the usual order, total amount and a six-month usage history), so you can check it line by line:
-
-<p align="center">
-  <img src="docs/images/report.png" alt="Monthly bill report e-mail" width="560">
-</p>
-
-### 🌏 Any tiered tariff
-Presets for **PEA** and **MEA** (Thailand) are built in. For any other utility, enter your own tiers in one line.
+Tier limits can count per billing cycle, per month or per day. Standing charges, VAT, levies, rebates, credits, demand charges, a minimum bill and billing cycles of up to 12 months are set in the next step.
 
 ---
 
 ## 📦 Installation
 
 ### HACS / Home Assistant Marketplace (recommended)
-Powerbill Forecast is part of the default HACS repository list - just search for it.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-powerbill-forecast&category=integration)
 
-1. Click the button above, or open HACS (**Settings → Marketplace** on Home Assistant 2026.11+) and search for **Powerbill Forecast**
-2. Install it and restart Home Assistant
-3. **Settings → Devices & services → Add integration → Powerbill Forecast**
+1. Click the button above, or open HACS (**Settings → Marketplace** on Home Assistant 2026.11+), search for **Powerbill Forecast** and install it.
+2. Restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Powerbill Forecast**.
 
-If you added this repository as a custom repository before, you can remove that entry; the installed integration and its settings stay as they are.
+<details>
+<summary>Not showing up in HACS? Add it as a custom repository</summary>
 
-### HACS custom repository (fallback)
-If your HACS does not list it yet: HACS → ⋮ → **Custom repositories** → add `https://github.com/mb26-dev/ha-powerbill-forecast` as **Integration**, then install as above.
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/mb26-dev/ha-powerbill-forecast`, type **Integration**.
+2. Install **Powerbill Forecast** and restart Home Assistant.
+
+</details>
 
 ### Manual
-Copy `custom_components/powerbill_forecast` into your `config/custom_components` folder and restart.
+
+Copy `custom_components/powerbill_forecast` into your `config/custom_components` folder and restart Home Assistant.
 
 The dashboard card is registered automatically - no resource to add.
 
 ---
 
-## ⚙️ Configuration
+## ⚙️ Setup
 
-| Field | Description |
+| Step | What you enter |
 |---|---|
-| **Energy meter** | A kWh sensor. Either a **utility meter that resets every billing cycle**, or a **total meter** that only counts up. |
-| **Meter type** | `Resets every billing cycle` or `Counts up forever`. For total meters the start of the cycle is taken from the long-term statistics. |
-| **Billing cycle starts on day** | The day the utility reads your meter (printed on the bill). |
-| **Tariff** | A preset or `Custom tariff`. |
-| **Custom tiers** | `150=3.2484, 400=4.2218, *=4.4217` - upper kWh of the tier = price, `*` = everything above. A flat price is just `0.31`. |
-| **Monthly service fee / VAT / Currency** | Leave empty to use the values of the preset. |
-| **Fuel adjustment (Ft) source** | `Official PEA website` (Thailand, automatic), `Entity` (any sensor) or `Fixed value` (0 if your utility has no surcharge). |
-| **Ft entity / fixed value** | Only for the matching source. The fixed value is also the fallback until the first download. |
+| **Meter and tariff** | Your kWh sensor (a utility meter that resets every cycle, or a total meter that only counts up), the tariff, the day of the meter reading and the length of the cycle |
+| **Prices** | Only for *Custom tariff*: price or tiers, time windows, dynamic price, seasonal tiers |
+| **Fees and taxes** | Service fee, daily charge, VAT, currency, surcharge per kWh, levy, rebate, credit, minimum bill, demand charge. Empty fields use the values of the tariff |
+| **Budget, solar and CO₂** | Budget per cycle, monthly advance payment, export meter with feed-in price or net metering, CO₂ intensity |
 
-Everything can be changed later under **Configure**.
-
-### 🇹🇭 Thailand presets
-
-| Preset | Tiers (THB/kWh) | Service fee |
-|---|---|---|
-| PEA 1.1.1 / MEA 1.1 (up to 150 kWh/month) | 1-15: 2.3488 · 16-25: 2.9882 · 26-200: 3.0000 · 201-400: 4.1584 · 401+: 4.3583 | 8.19 |
-| PEA 1.1.2 / MEA 1.2 (over 150 kWh/month) | 1-200: 3.0000 · 201-400: 4.1584 · 401+: 4.3583 | 24.62 |
-
-Rates valid from the September 2026 bills. VAT 7 % is applied to energy, Ft and service fee. Choose **Official PEA website** as Ft source and the Ft is always current.
+Everything can be changed later under **Configure**, one topic at a time. Energy in Wh or MWh and prices in cents or per MWh are converted automatically.
 
 ---
 
-## 📈 Sensors
+## 📈 Entities
 
 | Entity | Description |
 |---|---|
-| `sensor.powerbill_forecast_forecast_bill` | Bill expected at the end of the cycle (the card reads this one) |
-| `sensor.powerbill_forecast_current_bill` | Bill for the energy used so far |
-| `sensor.powerbill_forecast_previous_cycle_bill` | Last finished cycle, frozen as the bill (tiers, Ft, fee, VAT) |
-| `sensor.powerbill_forecast_cycle_energy` | kWh in the running cycle |
-| `sensor.powerbill_forecast_forecast_energy` | kWh expected at the end of the cycle |
-| `sensor.powerbill_forecast_current_tier` | Current tier (1 = cheapest) |
-| `sensor.powerbill_forecast_energy_to_next_tier` | kWh left before the next tier, with `days_to_next_tier` |
-| `sensor.powerbill_forecast_price_of_next_kwh` | Rate + Ft + VAT of the next kWh |
-| `sensor.powerbill_forecast_average_price` | Total bill / kWh |
-| `sensor.powerbill_forecast_days_left_in_cycle` | Days until the meter reading |
-| `sensor.powerbill_forecast_ft_surcharge` | Ft in use, with `period`, `source` and the last download |
-| `button.powerbill_forecast_meter_read_now` | Closes the bill at this moment (the meter reader has been) |
+| **Forecast bill** | Bill expected at the end of the cycle (the card reads this one) |
+| **Current bill** | Bill for the energy used so far |
+| **Previous cycle bill** | Last finished cycle, frozen as the bill |
+| **Same cycle last year** | Stored bill of last year, or last year's consumption at today's prices |
+| **Cycle energy**, **Forecast energy** | kWh so far and at the end of the cycle |
+| **Current tier**, **Energy to next tier** | Where you are and how much is left, with `days_to_next_tier` |
+| **Price of next kWh**, **Average price** | With surcharge, levy, VAT and rebate |
+| **Ft surcharge** | Surcharge per kWh in use, with source and period |
+| **Days left in cycle** | Until the meter reading |
+| **Budget used** · **Over budget** | With a budget |
+| **Balance of advance payments** | Expected refund (+) or extra payment (-) |
+| **Price window** · **Peak price** | With time-of-use windows; the attribute `today` holds the plan of the day |
+| **Peak demand** | With a demand charge |
+| **Solar credit** | With an export meter |
+| **CO₂ emissions** | With a CO₂ intensity |
+| **Top tier** | On when the most expensive tier is reached |
+| **Meter read now** (button) | Closes the bill at this moment |
 
-The entity IDs follow the name you give the integration.
+Entity names follow the language of Home Assistant, and entity IDs are created from them once. Existing entity IDs do not change.
 
 ---
 
@@ -149,22 +150,103 @@ The entity IDs follow the name you give the integration.
 ```yaml
 type: custom:powerbill-forecast-card
 entity: sensor.powerbill_forecast_forecast_bill
+theme: gold
 ```
 
 | Option | Default | Description |
 |---|---|---|
-| `entity` | auto | The **Forecast bill** sensor. Found automatically if you have only one. |
+| `entity` | auto | The **Forecast bill** sensor. Found automatically if you have only one |
 | `title` | `Powerbill Forecast` | Card title |
-| `show_chips` | `true` | Price of the next kWh, distance to the next tier, average price, Ft |
-| `show_daily` | `true` | Daily energy bars |
+| `theme` | `neon` | `neon`, `gold`, `light`, `ocean` or `auto` (light or dark like Home Assistant) |
+| `language` | `auto` | `en`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt-BR`, `th` |
+| `compact` | `false` | Only the amounts, the progress, the budget and the prices |
+| `show_chips` | `true` | Price of the next kWh, distance to the next tier, average price, surcharge |
+| `show_stairs` | `true` | Tier staircase |
+| `show_extras` | `true` | Budget, price clock, solar, CO₂ and advance payments |
+| `show_daily` | `true` | Daily energy bars (weeks for long cycles) |
 | `show_breakdown` | `true` | Collapsible bill details |
-| `animate` | `true` | Count-up animation of the amounts |
+| `animate` | `true` | Animations; *reduce motion* of the device is respected |
 
-The card works on phones and wall tablets and respects *reduce motion*.
+All options are available in the visual editor. The card works on phones and wall tablets.
+
+---
+
+## 🛠️ Actions
+
+| Action | What it returns |
+|---|---|
+| `powerbill_forecast.calculate_bill` | The complete bill for any consumption, also in another built-in tariff |
+| `powerbill_forecast.compare_tariffs` | Your consumption in other tariffs, sorted by price |
+| `powerbill_forecast.appliance_cost` | Cost of one run, and the cheapest start within 24 hours |
+| `powerbill_forecast.export_history` | All finished bills as a list and as CSV |
+| `powerbill_forecast.build_report` | Subject, HTML and text of the bill report |
+| `powerbill_forecast.meter_reading` | Closes the cycle at the utility's meter reading |
+
+Compare your contract with offers you found:
+
+```yaml
+action: powerbill_forecast.compare_tariffs
+data:
+  cycle: previous
+  custom:
+    - name: Night saver
+      tiers: "0.31"
+      windows: "Night 22:00-06:00 = 0.22"
+      service_fee: 12
+    - name: Flat
+      tiers: "0.285"
+      service_fee: 9.5
+response_variable: result
+```
+
+When should the washing machine start?
+
+```yaml
+action: powerbill_forecast.appliance_cost
+data:
+  power: 900
+  duration: 120
+response_variable: run
+```
+
+<details>
+<summary>Keys of the built-in tariffs</summary>
+
+`pea_1_1` · `pea_1_2` · `mea_1_1` · `mea_1_2` · `vn_evn` · `tw_taipower` · `kr_kepco` · `jp_tepco_30` · `jp_tepco_40` · `jp_tepco_50` · `jp_tepco_60` · `id_r1` · `id_r2` · `ca_qc_d` · `ca_bc_tiered` · `ca_on_tiered` · `ca_on_tou` · `za_capetown`
+
+</details>
+
+### Events
+
+| Event | When |
+|---|---|
+| `powerbill_forecast_cycle_closed` | A billing cycle has finished |
+| `powerbill_forecast_tier_reached` | A more expensive tier has started (`tier`, `marginal_price`) |
+| `powerbill_forecast_budget_exceeded` | The forecast is above the budget, once per cycle (`budget`, `forecast`) |
+| `powerbill_forecast_ft_changed` | PEA published a new Ft (`old`, `new`, `period`) |
+
+```yaml
+alias: Electricity budget warning
+triggers:
+  - trigger: event
+    event_type: powerbill_forecast_budget_exceeded
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        The electricity bill will be about {{ trigger.event.data.forecast }} {{ trigger.event.data.currency }},
+        the budget is {{ trigger.event.data.budget }}.
+```
 
 ---
 
 ## 📧 Bill report
+
+The finished cycle is frozen as **your bill**. The report is laid out like a paper bill, so you can check it line by line - in the language of Home Assistant, or in the one you choose with `language`.
+
+| English | Deutsch |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/report.png" alt="Bill report in English" width="400"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/report_de.png" alt="Bill report in German" width="400"> |
 
 ### Blueprint
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Fmonthly_bill_report.yaml)
@@ -197,39 +279,15 @@ data:
 
 The next cycle continues exactly at this reading. Without a recorded reading the cycle closes automatically on the configured day. Every line of the bill is rounded to satang before it is added up, the same way PEA prints it.
 
-### Action `powerbill_forecast.build_report`
-Returns `subject`, `html`, `text`, `total` and `kwh`. `cycle: previous` is the finished bill, `cycle: current` the running cycle with forecast - handy to try the design right away:
+### Try the report
+`cycle: previous` is the finished bill, `cycle: current` the running cycle with forecast:
 
 ```yaml
 action: powerbill_forecast.build_report
 data:
   cycle: current
+  language: en
 response_variable: report
-```
-
-### Events
-| Event | When |
-|---|---|
-| `powerbill_forecast_cycle_closed` | A billing cycle has finished (about 2 hours after the meter reading day starts, or when a meter reading is recorded) |
-| `powerbill_forecast_ft_changed` | PEA published a new Ft (`old`, `new`, `period`) |
-
----
-
-## 💡 Automation ideas
-
-```yaml
-alias: Warn before the next electricity tier
-triggers:
-  - trigger: numeric_state
-    entity_id: sensor.powerbill_forecast_energy_to_next_tier
-    below: 20
-actions:
-  - action: notify.notify
-    data:
-      message: >
-        Only {{ states('sensor.powerbill_forecast_energy_to_next_tier') }} kWh left
-        before the next tier - the next kWh will cost
-        {{ state_attr('sensor.powerbill_forecast_energy_to_next_tier', 'next_rate') }} per kWh plus Ft and VAT.
 ```
 
 ---
@@ -237,9 +295,15 @@ actions:
 ## ℹ️ Good to know
 
 - The forecast is an estimate. The utility's own reading and rounding decide the final bill.
-- Thai tariff 1.1.1 applies only while you stay at or below 150 kWh per month; pick the preset that is printed on your bill.
-- Energy in Wh or MWh is converted to kWh automatically.
+- The forecast blends the average of the running cycle with the last 7 days; right after the start of a cycle, the previous cycle fills the gap. Time windows follow your habits of the last 28 days.
+- Time windows, dynamic prices and the demand charge need the long-term statistics of your energy meter (hourly values).
+- For seasonal prices, the month in the middle of the billing cycle decides.
+- Thai tariff 1.1.1 applies only while you stay at or below 150 kWh per month; pick the tariff that is printed on your bill.
 - The first finished cycle after the installation is stored quietly; reports start with the next meter reading.
+
+## 🗣️ Languages
+
+English, Deutsch, Español, Français, Italiano, 日本語, Nederlands, Polski, Português (Brasil) and ไทย. Did you find a mistake, or do you want to add your language? All texts are in one simple file per language in [`tools/i18n`](tools/i18n) - pull requests are welcome.
 
 ## 🙏 Support
 

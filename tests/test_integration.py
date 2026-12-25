@@ -1,0 +1,262 @@
+"""Tests with a real Home Assistant. Run: pytest tests/test_integration.py"""
+
+from datetime import timedelta
+
+import pytest
+from homeassistant import config_entries
+from homeassistant.components.recorder.models import StatisticMeanType
+from homeassistant.components.recorder.statistics import async_import_statistics
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+from custom_components.powerbill_forecast.const import DOMAIN
+from custom_components.powerbill_forecast.diagnostics import async_get_config_entry_diagnostics
+
+METER, EXPORT, PRICE = "sensor.house_energy", "sensor.solar_export", "sensor.spot_price"
+OLD = {  # exactly what version 0.1.5 stored
+    "source_entity": METER, "meter_type": "lifetime", "reset_day": 24, "tariff": "pea_1_2", "ft_source": "fixed", "ft_value": 0.1623,
+}
+
+
+@pytest.fixture(autouse=True)
+def _setup(recorder_mock, enable_custom_integrations):
+    """Recorder first, then custom integrations."""
+
+
+async def seed(hass: HomeAssistant, days: int = 420, kwh: float = 0.6) -> float:
+    """Hourly statistics: consumption, solar export and a price that is twice as high from 16 to 20."""
+    now = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    first = now - timedelta(days=days)
+    hours = int((now - first).total_seconds() // 3600)
+    for entity, step in ((METER, kwh), (EXPORT, 0.1)):
+        rows = [{"start": first + timedelta(hours=h), "state": (h + 1) * step, "sum": (h + 1) * step} for h in range(hours)]
+        async_import_statistics(
+            hass,
+            {"has_mean": False, "mean_type": StatisticMeanType.NONE, "has_sum": True, "name": None, "source": "recorder",
+             "statistic_id": entity, "unit_of_measurement": "kWh", "unit_class": "energy"},
+            rows,
+        )
+    rows = []
+    for h in range(hours):
+        start = first + timedelta(hours=h)
+        value = 40.0 if 16 <= dt_util.as_local(start).hour < 20 else 20.0
+        rows.append({"start": start, "mean": value, "min": value, "max": value})
+    async_import_statistics(
+        hass,
+        {"has_mean": True, "mean_type": StatisticMeanType.ARITHMETIC, "has_sum": False, "name": None, "source": "recorder",
+         "statistic_id": PRICE, "unit_of_measurement": "ct/kWh", "unit_class": None},
+        rows,
+    )
+    await async_wait_recording_done(hass)
+    attrs = {"unit_of_measurement": "kWh", "device_class": "energy", "state_class": "total_increasing"}
+    hass.states.async_set(METER, hours * kwh, attrs)
+    hass.states.async_set(EXPORT, hours * 0.1, attrs)
+    hass.states.async_set(PRICE, 25, {"unit_of_measurement": "ct/kWh", "state_class": "measurement"})
+    return hours * kwh
+
+
+async def start(hass: HomeAssistant, data: dict, title: str = "Powerbill Forecast") -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, title=title, data=data, unique_id=data["source_entity"])
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    return entry
+
+
+async def ask(hass: HomeAssistant, service: str, **data):
+    return await hass.services.async_call(DOMAIN, service, data, blocking=True, return_response=True)
+
+
+async def test_configuration_of_the_old_version(hass: HomeAssistant) -> None:
+    await seed(hass)
+    entry = await start(hass, OLD)
+    names = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
+    for old in (
+        "forecast_bill", "current_bill", "previous_cycle_bill", "ft_surcharge", "cycle_energy", "forecast_energy", "current_tier",
+        "energy_to_next_tier", "price_of_next_kwh", "average_price", "days_left_in_cycle",
+    ):
+        assert f"sensor.powerbill_forecast_{old}" in names
+    assert "button.powerbill_forecast_meter_read_now" in names
+    assert "binary_sensor.powerbill_forecast_top_tier" in names and "binary_sensor.powerbill_forecast_over_budget" not in names
+    state = hass.states.get("sensor.powerbill_forecast_forecast_bill")
+    data = state.attributes["card_data"]
+    days = round(data["forecast"]["days_total"])
+    assert abs(data["forecast"]["kwh"] - days * 14.4) < 16
+    assert data["service_fee"] == 24.62 and data["vat"] == 7.0 and len(data["tiers"]) == 3 and data["decimals"] == 2
+    assert float(state.state) == data["forecast_bill"]["total"]
+    # keys used by existing automations
+    previous = data["previous"]
+    assert {"kwh", "bill", "daily", "history", "cycle_start", "cycle_end", "ft", "tariff"} <= set(previous)
+    assert {"energy", "ft", "service_fee", "subtotal", "vat", "total", "tiers"} <= set(previous["bill"])
+    assert data["last_year"]["estimated"] is True and data["last_year"]["total"] > 1000
+    current = hass.states.get("sensor.powerbill_forecast_current_bill")
+    assert current.attributes["state_class"] == "total" and current.attributes["last_reset"] == data["cycle_start"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.config_entries.async_remove(entry.entry_id)
+
+
+async def test_time_of_use_solar_budget(hass: HomeAssistant) -> None:
+    await seed(hass)
+    events = async_capture_events(hass, "powerbill_forecast_budget_exceeded")
+    await start(
+        hass,
+        {
+            "source_entity": METER, "meter_type": "lifetime", "reset_day": 1, "tariff": "custom", "currency": "EUR",
+            "tiers": "0.30", "windows": "Peak 16:00-20:00 = 0.45\nNight 22:00-06:00 = -0.10", "service_fee": 10, "daily_fee": 0.2,
+            "vat": 19, "levy": 5, "rebate": 2, "credit": 3, "demand_rate": 2, "ft_source": "fixed", "ft_value": 0.02,
+            "budget": 50, "advance": 90, "export_entity": EXPORT, "feed_in": 0.08, "co2": 380,
+        },
+    )
+    data = hass.states.get("sensor.powerbill_forecast_forecast_bill").attributes["card_data"]
+    fb, kwh = data["forecast_bill"], data["forecast"]["kwh"]
+    share = {w["name"]: w["kwh"] / kwh for w in fb["windows"]}
+    assert abs(share["Peak"] - 4 / 24) < 0.01 and abs(share["Night"] - 8 / 24) < 0.01
+    assert abs(fb["energy"] - kwh * (4 / 24 * 0.45 + 20 / 24 * 0.30 - 8 / 24 * 0.10)) < 0.6
+    assert abs(fb["demand"] - 1.2) < 0.01 and fb["solar"] > 0 and fb["rebate"] > 0 and fb["credit"] == 3
+    assert data["budget"]["exceeded"] and data["co2"]["forecast_kg"] == pytest.approx(kwh * 0.38, abs=0.1)
+    assert data["advance"]["balance"] == pytest.approx(90 - fb["total"], abs=0.01)
+    assert hass.states.get("binary_sensor.powerbill_forecast_over_budget").state == "on"
+    assert hass.states.get("sensor.powerbill_forecast_price_window").state in ("Peak", "Night", "standard")
+    assert sum(p["to"] - p["from"] for p in data["plan"]) == 1440
+    assert len(events) == (1 if dt_util.now() - dt_util.parse_datetime(data["cycle_start"]) > timedelta(days=3) else 0)
+
+    answer = await ask(hass, "appliance_cost", power=2000, duration=90)
+    assert answer["kwh"] == 3 and answer["cost_cheapest"] <= answer["cost_now"]
+    assert 22 <= dt_util.parse_datetime(answer["cheapest_start"]).hour or dt_util.parse_datetime(answer["cheapest_start"]).hour < 6
+    answer = await ask(
+        hass, "compare_tariffs", cycle="previous", custom=[{"name": "Flat", "tiers": "0.05"}, {"name": "Dear", "tiers": "0.9"}]
+    )
+    assert answer["cheapest"] == "Flat" and [r["tariff"] for r in answer["tariffs"]][-1] == "Dear"
+    with pytest.raises(ServiceValidationError):
+        await ask(hass, "compare_tariffs", custom=[{"name": "Broken", "tiers": "x=y"}])
+    answer = await ask(hass, "calculate_bill", consumption=1000, export=0)
+    assert answer["kwh"] == 1000 and answer["solar"] == 0 and answer["currency"] == "EUR"
+    assert (await ask(hass, "calculate_bill", consumption=300, tariff="jp_tepco_30"))["total"] == round(1176.18 + 120 * 29.85 + 180 * 36.45)
+
+
+async def test_dynamic_price(hass: HomeAssistant) -> None:
+    await seed(hass)
+    await start(
+        hass,
+        {"source_entity": METER, "meter_type": "lifetime", "reset_day": 1, "tariff": "custom", "currency": "EUR", "price_entity": PRICE,
+         "vat": 25, "ft_source": "fixed", "co2_entity": PRICE},
+    )
+    data = hass.states.get("sensor.powerbill_forecast_forecast_bill").attributes["card_data"]
+    assert data["dynamic"] and data["tiers"][0]["rate"] == pytest.approx(0.2 * 20 / 24 + 0.4 * 4 / 24, abs=0.02)
+    assert data["bill"]["marginal_price"] == pytest.approx(0.25 * 1.25)
+    assert hass.states.get("binary_sensor.powerbill_forecast_top_tier") is None
+
+
+async def test_meter_reading_archive_and_diagnostics(hass: HomeAssistant) -> None:
+    await seed(hass)
+    entry = await start(hass, OLD)
+    closed = async_capture_events(hass, "powerbill_forecast_cycle_closed")
+    answer = await ask(hass, "meter_reading", consumption=473)
+    assert answer["total"] == 1980.82 and answer["kwh"] == 473
+    await hass.async_block_till_done()
+    assert len(closed) == 1
+    export = await ask(hass, "export_history")
+    assert export["bills"][-1]["total"] == 1980.82 and "1980.82" in export["csv"]
+    for language in ("en", "de", "ja"):
+        report = await ask(hass, "build_report", language=language)
+        assert report["total"] == 1980.82 and report["language"] == language
+    info = await async_get_config_entry_diagnostics(hass, entry)
+    assert info["tariff"]["key"] == "pea_1_2" and info["archive"]
+
+
+async def test_missing_meter_and_expired_tariff(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2028-01-10 12:00:00+00:00")
+    hass.states.async_set(METER, 100, {"unit_of_measurement": "kWh", "device_class": "energy"})
+    entry = await start(hass, {"source_entity": METER, "meter_type": "cycle", "reset_day": 1, "tariff": "vn_evn", "ft_source": "fixed"})
+    issues = ir.async_get(hass)
+    assert issues.async_get_issue(DOMAIN, f"tariff_expired_{entry.entry_id}")
+    data = hass.states.get("sensor.powerbill_forecast_current_bill")
+    assert float(data.state) == pytest.approx(100 * 1901 * 1.10)  # the reduced VAT of 8 % ended on 31 December 2026
+    hass.states.async_remove(METER)
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    assert issues.async_get_issue(DOMAIN, f"meter_missing_{entry.entry_id}")
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert not issues.async_get_issue(DOMAIN, f"meter_missing_{entry.entry_id}")
+
+
+async def test_setup_dialog(hass: HomeAssistant) -> None:
+    await seed(hass, 40)
+    hass.config.country = "CA"
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert flow["step_id"] == "user"
+    tariff = next(k for k in flow["data_schema"].schema if k == "tariff")
+    assert tariff.default() == "ca_qc_d"
+
+    async def go(**data):
+        return await hass.config_entries.flow.async_configure(flow["flow_id"], data)
+
+    step = await go(name="Home", source_entity=METER, meter_type="lifetime", tariff="custom", reset_day=15, cycle_months="2", anchor_month=1)
+    assert step["step_id"] == "prices"
+    step = await go(tier_basis="cycle", tier_mode="progressive")
+    assert step["errors"] == {"tiers": "tiers_required"}
+    step = await go(tiers="a=b", tier_basis="cycle", tier_mode="progressive", windows="x", season_tiers="0.3")
+    assert step["errors"] == {"tiers": "invalid_tiers", "windows": "invalid_windows", "season_months": "invalid_months"}
+    step = await go(tiers="600=0.11; *=0.13", tier_basis="month", tier_mode="progressive", windows="Peak mon-fri 16:00-21:00 = +0.05")
+    assert step["step_id"] == "charges"
+    step = await go(ft_source="entity", currency="dollar")
+    assert step["errors"] == {"ft_entity": "ft_entity_required", "currency": "invalid_currency"}
+    step = await go(ft_source="fixed", currency="cad", vat=13)
+    assert step["step_id"] == "extras"
+    step = await go(net_metering=False, export_entity=METER)
+    assert step["errors"] == {"export_entity": "same_entity"}
+    step = await go(net_metering=False, budget=200)
+    assert step["type"] is FlowResultType.CREATE_ENTRY and step["title"] == "Home"
+    assert step["data"]["currency"] == "CAD" and "name" not in step["data"]
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    data = hass.states.get("sensor.home_forecast_bill").attributes["card_data"]
+    assert data["tiers"][0]["to"] == 1200
+
+    # change to a built-in tariff: the old prices, fees and the currency must disappear
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    assert menu["type"] is FlowResultType.MENU and menu["menu_options"] == ["meter", "prices", "charges", "extras"]
+    step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "meter"})
+    step = await hass.config_entries.options.async_configure(
+        menu["flow_id"], {"source_entity": METER, "meter_type": "lifetime", "tariff": "ca_on_tou", "reset_day": 1}
+    )
+    assert step["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert "tiers" not in entry.options and "vat" not in entry.options and entry.options["budget"] == 200
+    data = hass.states.get("sensor.home_forecast_bill").attributes["card_data"]
+    assert data["tariff"] == "Ontario RPP time-of-use" and data["rebate"] == 15.7 and data["plan"]
+
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    again = await hass.config_entries.flow.async_configure(
+        again["flow_id"], {"name": "Two", "source_entity": METER, "meter_type": "lifetime", "tariff": "ca_bc_tiered", "reset_day": 1}
+    )
+    assert again["type"] is FlowResultType.ABORT
+
+
+async def test_options_of_the_old_version(hass: HomeAssistant) -> None:
+    await seed(hass, 40)
+    entry = await start(hass, OLD)
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    assert menu["menu_options"] == ["meter", "charges", "extras"]
+    step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "extras"})
+    step = await hass.config_entries.options.async_configure(menu["flow_id"], {"net_metering": False, "budget": 1500})
+    assert step["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert {**OLD, "net_metering": False, "budget": 1500} == entry.options
+    assert hass.states.get("sensor.powerbill_forecast_budget_used") is not None
+
+
+async def test_every_builtin_tariff_loads(hass: HomeAssistant) -> None:
+    from custom_components.powerbill_forecast.tariff import PRESETS
+
+    await seed(hass, 70)
+    for number, key in enumerate(PRESETS):
+        entry = await start(hass, {"source_entity": METER, "meter_type": "lifetime", "reset_day": 5, "tariff": key, "ft_source": "fixed"}, f"T{number}")
+        data = hass.states.get(f"sensor.t{number}_forecast_bill").attributes["card_data"]
+        assert data["forecast_bill"]["total"] > 0, key
+        assert await hass.config_entries.async_remove(entry.entry_id)

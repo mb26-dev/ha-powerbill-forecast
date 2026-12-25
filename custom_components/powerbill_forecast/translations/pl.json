@@ -1,0 +1,437 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerbill Forecast",
+        "description": "Zamienia licznik energii w bieżący rachunek z prognozą na koniec okresu rozliczeniowego.",
+        "data": {
+          "name": "Nazwa",
+          "source_entity": "Licznik energii",
+          "meter_type": "Rodzaj licznika",
+          "tariff": "Taryfa",
+          "reset_day": "Dzień rozpoczęcia okresu",
+          "cycle_months": "Długość okresu rozliczeniowego",
+          "anchor_month": "Miesiąc, w którym zaczyna się okres (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Licznik zerowany co okres rozliczeniowy albo licznik całkowity, który tylko rośnie.",
+          "tariff": "Wybierz dostawcę albo „Custom tariff” dla dowolnej umowy.",
+          "reset_day": "Dzień odczytu licznika; jest podany na rachunku.",
+          "cycle_months": "Puste = zgodnie z taryfą.",
+          "anchor_month": "Tylko dla okresów dłuższych niż miesiąc."
+        }
+      },
+      "prices": {
+        "title": "Ceny Twojej taryfy",
+        "description": "Wpisz ceny z umowy lub rachunku. Puste pola nie są używane.",
+        "data": {
+          "tiers": "Cena lub progi za kWh",
+          "tier_basis": "Granice progów liczone na",
+          "tier_mode": "Sposób naliczania progów",
+          "windows": "Strefy czasowe",
+          "price_entity": "Cena dynamiczna z encji",
+          "season_tiers": "Progi sezonowe",
+          "season_months": "Miesiące progów sezonowych"
+        },
+        "data_description": {
+          "tiers": "Jedna cena: 0.31. Progi: 150=3.24, 400=4.22, *=4.42 (górna granica kWh = cena, * = wszystko powyżej). Stała opłata osiągniętego progu: 200=120|910.",
+          "windows": "Jedna na wiersz: Szczyt mon-fri 16:00-21:00 = 0.45. Ze znakiem (+0.05 lub -0.05) wartość jest dodawana do ceny progu. Można podać miesiące: nov-apr. Liczy się pierwsze trafienie. Dni i miesiące po angielsku.",
+          "price_entity": "Dla taryf godzinowych, np. Nord Pool, Tibber lub EPEX. Każda godzina jest liczona po własnej cenie. Zastępuje progi.",
+          "season_tiers": "Ten sam format co wyżej, dla miesięcy poniżej.",
+          "season_months": "Na przykład jun-sep albo 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Opłaty i podatki",
+        "description": "Zostaw pole puste, aby użyć wartości z taryfy.",
+        "data": {
+          "service_fee": "Miesięczna opłata stała",
+          "daily_fee": "Opłata stała za dzień",
+          "vat": "VAT",
+          "currency": "Waluta (kod ISO)",
+          "ft_source": "Dopłata za kWh: źródło",
+          "ft_entity": "Dopłata z encji",
+          "ft_value": "Dopłata za kWh",
+          "levy": "Podatek w procentach",
+          "rebate": "Rabat w procentach",
+          "credit": "Stałe uznanie za okres",
+          "minimum": "Rachunek minimalny",
+          "demand_rate": "Opłata za moc za kW"
+        },
+        "data_description": {
+          "ft_source": "Dla dopłaty paliwowej, opłat sieciowych lub podatków za kWh. Strona PEA jest czytana dwa razy dziennie; to samo Ft dotyczy PEA i MEA.",
+          "ft_value": "Może być ujemna. Używana też, dopóki encja lub strona nie poda wartości.",
+          "rebate": "Liczony od kwoty bez VAT, np. 15.7 w Ontario.",
+          "demand_rate": "Mnożona przez najwyższą średnią moc godzinową w okresie."
+        }
+      },
+      "extras": {
+        "title": "Budżet, słońce i CO₂",
+        "description": "Wszystkie pola są opcjonalne.",
+        "data": {
+          "budget": "Budżet na okres",
+          "advance": "Miesięczna zaliczka",
+          "export_entity": "Licznik oddanej energii słonecznej",
+          "feed_in": "Cena oddanej energii za kWh",
+          "net_metering": "Net metering (bilansowanie)",
+          "co2": "Intensywność CO₂",
+          "co2_entity": "Intensywność CO₂ z encji"
+        },
+        "data_description": {
+          "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
+          "co2": "Gramy CO₂ na kWh Twojej energii."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Wpisz cenę, progi albo encję ceny.",
+      "invalid_tiers": "Nie można odczytać progów. Przykład: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Nie można odczytać stref. Przykład: Szczyt mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Wpisz miesiące, na przykład jun-sep.",
+      "ft_entity_required": "Wybierz encję, która podaje dopłatę.",
+      "invalid_currency": "Wpisz trzyliterowy kod ISO, np. PLN lub EUR.",
+      "same_entity": "Zużycie i oddawanie wymagają różnych liczników."
+    },
+    "abort": {
+      "already_configured": "Ten licznik ma już prognozę."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co chcesz zmienić?",
+        "menu_options": {
+          "meter": "Licznik i taryfa",
+          "prices": "Ceny Twojej taryfy",
+          "charges": "Opłaty i podatki",
+          "extras": "Budżet, słońce i CO₂"
+        }
+      },
+      "meter": {
+        "title": "Licznik i taryfa",
+        "data": {
+          "source_entity": "Licznik energii",
+          "meter_type": "Rodzaj licznika",
+          "tariff": "Taryfa",
+          "reset_day": "Dzień rozpoczęcia okresu",
+          "cycle_months": "Długość okresu rozliczeniowego",
+          "anchor_month": "Miesiąc, w którym zaczyna się okres (1-12)"
+        },
+        "data_description": {
+          "source_entity": "Licznik zerowany co okres rozliczeniowy albo licznik całkowity, który tylko rośnie.",
+          "tariff": "Wybierz dostawcę albo „Custom tariff” dla dowolnej umowy.",
+          "reset_day": "Dzień odczytu licznika; jest podany na rachunku.",
+          "cycle_months": "Puste = zgodnie z taryfą.",
+          "anchor_month": "Tylko dla okresów dłuższych niż miesiąc."
+        }
+      },
+      "prices": {
+        "title": "Ceny Twojej taryfy",
+        "description": "Wpisz ceny z umowy lub rachunku. Puste pola nie są używane.",
+        "data": {
+          "tiers": "Cena lub progi za kWh",
+          "tier_basis": "Granice progów liczone na",
+          "tier_mode": "Sposób naliczania progów",
+          "windows": "Strefy czasowe",
+          "price_entity": "Cena dynamiczna z encji",
+          "season_tiers": "Progi sezonowe",
+          "season_months": "Miesiące progów sezonowych"
+        },
+        "data_description": {
+          "tiers": "Jedna cena: 0.31. Progi: 150=3.24, 400=4.22, *=4.42 (górna granica kWh = cena, * = wszystko powyżej). Stała opłata osiągniętego progu: 200=120|910.",
+          "windows": "Jedna na wiersz: Szczyt mon-fri 16:00-21:00 = 0.45. Ze znakiem (+0.05 lub -0.05) wartość jest dodawana do ceny progu. Można podać miesiące: nov-apr. Liczy się pierwsze trafienie. Dni i miesiące po angielsku.",
+          "price_entity": "Dla taryf godzinowych, np. Nord Pool, Tibber lub EPEX. Każda godzina jest liczona po własnej cenie. Zastępuje progi.",
+          "season_tiers": "Ten sam format co wyżej, dla miesięcy poniżej.",
+          "season_months": "Na przykład jun-sep albo 7, 8."
+        }
+      },
+      "charges": {
+        "title": "Opłaty i podatki",
+        "description": "Zostaw pole puste, aby użyć wartości z taryfy.",
+        "data": {
+          "service_fee": "Miesięczna opłata stała",
+          "daily_fee": "Opłata stała za dzień",
+          "vat": "VAT",
+          "currency": "Waluta (kod ISO)",
+          "ft_source": "Dopłata za kWh: źródło",
+          "ft_entity": "Dopłata z encji",
+          "ft_value": "Dopłata za kWh",
+          "levy": "Podatek w procentach",
+          "rebate": "Rabat w procentach",
+          "credit": "Stałe uznanie za okres",
+          "minimum": "Rachunek minimalny",
+          "demand_rate": "Opłata za moc za kW"
+        },
+        "data_description": {
+          "ft_source": "Dla dopłaty paliwowej, opłat sieciowych lub podatków za kWh. Strona PEA jest czytana dwa razy dziennie; to samo Ft dotyczy PEA i MEA.",
+          "ft_value": "Może być ujemna. Używana też, dopóki encja lub strona nie poda wartości.",
+          "rebate": "Liczony od kwoty bez VAT, np. 15.7 w Ontario.",
+          "demand_rate": "Mnożona przez najwyższą średnią moc godzinową w okresie."
+        }
+      },
+      "extras": {
+        "title": "Budżet, słońce i CO₂",
+        "description": "Wszystkie pola są opcjonalne.",
+        "data": {
+          "budget": "Budżet na okres",
+          "advance": "Miesięczna zaliczka",
+          "export_entity": "Licznik oddanej energii słonecznej",
+          "feed_in": "Cena oddanej energii za kWh",
+          "net_metering": "Net metering (bilansowanie)",
+          "co2": "Intensywność CO₂",
+          "co2_entity": "Intensywność CO₂ z encji"
+        },
+        "data_description": {
+          "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
+          "co2": "Gramy CO₂ na kWh Twojej energii."
+        }
+      }
+    },
+    "error": {
+      "tiers_required": "Wpisz cenę, progi albo encję ceny.",
+      "invalid_tiers": "Nie można odczytać progów. Przykład: 150=3.24, 400=4.22, *=4.42",
+      "invalid_windows": "Nie można odczytać stref. Przykład: Szczyt mon-fri 16:00-21:00 = 0.45",
+      "invalid_months": "Wpisz miesiące, na przykład jun-sep.",
+      "ft_entity_required": "Wybierz encję, która podaje dopłatę.",
+      "invalid_currency": "Wpisz trzyliterowy kod ISO, np. PLN lub EUR.",
+      "same_entity": "Zużycie i oddawanie wymagają różnych liczników."
+    }
+  },
+  "selector": {
+    "meter_type": {
+      "options": {
+        "cycle": "Zerowany co okres rozliczeniowy",
+        "lifetime": "Zawsze rośnie (licznik całkowity)"
+      }
+    },
+    "ft_source": {
+      "options": {
+        "pea": "Oficjalna strona PEA (Tajlandia, automatycznie)",
+        "entity": "Encja",
+        "fixed": "Stała wartość"
+      }
+    },
+    "cycle_months": {
+      "options": {
+        "1": "1 miesiąc",
+        "2": "2 miesiące",
+        "3": "3 miesiące",
+        "6": "6 miesięcy",
+        "12": "12 miesięcy"
+      }
+    },
+    "tier_basis": {
+      "options": {
+        "cycle": "Okres rozliczeniowy",
+        "month": "Miesiąc",
+        "day": "Dzień"
+      }
+    },
+    "tier_mode": {
+      "options": {
+        "progressive": "Każda kWh po cenie własnego progu",
+        "slab": "Wszystkie kWh po cenie osiągniętego progu"
+      }
+    },
+    "cycle": {
+      "options": {
+        "previous": "Zakończony okres",
+        "current": "Bieżący okres"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_bill": {
+        "name": "Prognoza rachunku"
+      },
+      "current_bill": {
+        "name": "Bieżący rachunek"
+      },
+      "previous_bill": {
+        "name": "Poprzedni rachunek"
+      },
+      "ft": {
+        "name": "Dopłata za kWh"
+      },
+      "cycle_energy": {
+        "name": "Zużycie w okresie"
+      },
+      "forecast_energy": {
+        "name": "Prognoza zużycia"
+      },
+      "current_tier": {
+        "name": "Bieżący próg"
+      },
+      "kwh_to_next_tier": {
+        "name": "Energia do następnego progu"
+      },
+      "marginal_price": {
+        "name": "Cena następnej kWh"
+      },
+      "average_price": {
+        "name": "Cena średnia"
+      },
+      "days_remaining": {
+        "name": "Pozostałe dni"
+      },
+      "last_year_bill": {
+        "name": "Ten sam okres rok temu"
+      },
+      "budget_used": {
+        "name": "Wykorzystany budżet"
+      },
+      "advance_balance": {
+        "name": "Saldo zaliczek"
+      },
+      "price_window": {
+        "name": "Strefa cenowa"
+      },
+      "peak_demand": {
+        "name": "Moc szczytowa"
+      },
+      "solar_credit": {
+        "name": "Uznanie za energię słoneczną"
+      },
+      "co2": {
+        "name": "Emisja CO₂"
+      }
+    },
+    "binary_sensor": {
+      "over_budget": {
+        "name": "Budżet przekroczony"
+      },
+      "top_tier": {
+        "name": "Najwyższy próg"
+      },
+      "peak_window": {
+        "name": "Cena szczytowa"
+      }
+    },
+    "button": {
+      "meter_read": {
+        "name": "Licznik odczytany teraz"
+      }
+    }
+  },
+  "issues": {
+    "meter_missing": {
+      "title": "Nie znaleziono licznika {name}",
+      "description": "Encja `{entity}` już nie istnieje. Wybierz nowy licznik w Ustawienia → Urządzenia oraz usługi → Powerbill Forecast → Konfiguruj."
+    },
+    "tariff_expired": {
+      "title": "Ceny {name} mogą być nieaktualne",
+      "description": "Wbudowane ceny „{tariff}” obowiązywały do {date}. Zaktualizuj Powerbill Forecast albo wpisz nowe ceny jako własną taryfę."
+    }
+  },
+  "services": {
+    "build_report": {
+      "name": "Utwórz raport rachunku",
+      "description": "Zwraca temat, HTML i tekst raportu do wysłania dowolną akcją powiadomień lub e-mail.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "cycle": {
+          "name": "Okres",
+          "description": "Zakończony okres albo bieżący z prognozą."
+        },
+        "language": {
+          "name": "Język",
+          "description": "Język raportu. Puste = język Home Assistant."
+        }
+      }
+    },
+    "meter_reading": {
+      "name": "Odczyt licznika",
+      "description": "Zamyka okres w chwili odczytu dostawcy, z datą i godziną z rachunku.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "reading_time": {
+          "name": "Data i godzina odczytu",
+          "description": "Jak na rachunku. Puste = teraz."
+        },
+        "consumption": {
+          "name": "Zużycie",
+          "description": "Energia w kWh. Przy odczycie: wartość z rachunku (opcjonalnie)."
+        }
+      }
+    },
+    "calculate_bill": {
+      "name": "Oblicz rachunek",
+      "description": "Ile wyniósłby rachunek przy tym zużyciu?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "consumption": {
+          "name": "Zużycie",
+          "description": "Energia w kWh. Przy odczycie: wartość z rachunku (opcjonalnie)."
+        },
+        "export": {
+          "name": "Energia oddana",
+          "description": "Energia słoneczna oddana do sieci."
+        },
+        "tariff": {
+          "name": "Taryfa",
+          "description": "Klucz wbudowanej taryfy, patrz dokumentacja. Puste = własna taryfa."
+        }
+      }
+    },
+    "compare_tariffs": {
+      "name": "Porównaj taryfy",
+      "description": "Liczy Twoje zużycie w innych taryfach i sortuje je według ceny.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "cycle": {
+          "name": "Okres",
+          "description": "Zakończony okres albo bieżący z prognozą."
+        },
+        "tariffs": {
+          "name": "Taryfy",
+          "description": "Klucze wbudowanych taryf. Puste = wszystkie w Twojej walucie."
+        },
+        "custom": {
+          "name": "Własne oferty",
+          "description": "Lista taryf z polami name, tiers, windows, service_fee, vat itd."
+        }
+      }
+    },
+    "appliance_cost": {
+      "name": "Koszt urządzenia",
+      "description": "Koszt jednego uruchomienia urządzenia, a przy strefach także najtańszy start w ciągu 24 godzin.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "power": {
+          "name": "Moc",
+          "description": "Średnia moc urządzenia."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Czas pracy."
+        }
+      }
+    },
+    "export_history": {
+      "name": "Eksportuj historię",
+      "description": "Zwraca wszystkie zakończone rachunki jako listę i CSV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        }
+      }
+    }
+  }
+}
