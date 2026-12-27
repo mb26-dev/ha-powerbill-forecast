@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budget per periodo",
           "advance": "Acconto mensile",
+          "temperature_entity": "Temperatura esterna",
+          "weather_entity": "Previsioni meteo",
           "export_entity": "Contatore dell'energia solare immessa",
           "feed_in": "Prezzo di immissione per kWh",
           "net_metering": "Scambio sul posto",
@@ -80,6 +82,8 @@
           "co2_entity": "Intensità di CO₂ da entità"
         },
         "data_description": {
+          "temperature_entity": "Un sensore con statistiche. La previsione usa il meteo solo se una prova con i tuoi dati mostra che migliora.",
+          "weather_entity": "Serve una previsione giornaliera con massime e minime.",
           "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
           "co2": "Grammi di CO₂ per kWh della tua elettricità."
         }
@@ -89,11 +93,28 @@
         "description": "Tutti i campi sono facoltativi.",
         "data": {
           "appliances": "Contatori dei singoli elettrodomestici",
+          "runtime_appliances": "Apparecchi senza contatore",
           "offers": "Altre offerte da confrontare"
         },
         "data_description": {
           "appliances": "Ad esempio prese con misura dell'energia. La scheda mostra quanto costa ogni apparecchio; il resto è «Altro».",
+          "runtime_appliances": "Uno per riga: entità | watt medi | nome. Esempio: climate.bedroom | 900 | Bedroom AC. Tempo di funzionamento x potenza, mostrato come stimato.",
           "offers": "Un'offerta per riga: nome | prezzo o scaglioni | quota mensile | fasce orarie. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Imposte e supplemento restano quelli della tua tariffa."
+        }
+      },
+      "solar": {
+        "title": "Verifica solare",
+        "description": "Quanto farebbe risparmiare un impianto solare? La scheda lo calcola con il tuo consumo reale di ogni ora. Lascia vuoto se non ti serve.",
+        "data": {
+          "solar_kwp": "Potenza dell'impianto solare",
+          "solar_yield": "Produzione annua per kWp",
+          "solar_price": "Prezzo dell'impianto",
+          "solar_battery": "Capacità della batteria",
+          "solar_feed_in": "Prezzo di immissione per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp all'anno. Cerca la tua località in Global Solar Atlas o PVGIS.",
+          "solar_feed_in": "Quanto ricevi per l'energia immessa. Vuoto = il prezzo della tua tariffa."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Consumo e immissione richiedono contatori diversi.",
       "main_meter": "Il contatore principale non può essere un elettrodomestico.",
       "invalid_offers": "Impossibile leggere le offerte. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY"
+      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY",
+      "invalid_runtime": "Impossibile leggere gli apparecchi. Esempio: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Inserisci la produzione annua, ad esempio 1300."
     },
     "abort": {
       "already_configured": "Questo contatore ha già una previsione."
@@ -122,7 +145,8 @@
           "prices": "Prezzi della tua tariffa",
           "charges": "Quote e imposte",
           "extras": "Budget, solare e CO₂",
-          "compare": "Elettrodomestici e confronto tariffe"
+          "compare": "Elettrodomestici e confronto tariffe",
+          "solar": "Verifica solare"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budget per periodo",
           "advance": "Acconto mensile",
+          "temperature_entity": "Temperatura esterna",
+          "weather_entity": "Previsioni meteo",
           "export_entity": "Contatore dell'energia solare immessa",
           "feed_in": "Prezzo di immissione per kWh",
           "net_metering": "Scambio sul posto",
@@ -202,6 +228,8 @@
           "co2_entity": "Intensità di CO₂ da entità"
         },
         "data_description": {
+          "temperature_entity": "Un sensore con statistiche. La previsione usa il meteo solo se una prova con i tuoi dati mostra che migliora.",
+          "weather_entity": "Serve una previsione giornaliera con massime e minime.",
           "net_metering": "L'energia immessa è sottratta dal consumo; viene pagata solo l'eccedenza.",
           "co2": "Grammi di CO₂ per kWh della tua elettricità."
         }
@@ -211,11 +239,28 @@
         "description": "Tutti i campi sono facoltativi.",
         "data": {
           "appliances": "Contatori dei singoli elettrodomestici",
+          "runtime_appliances": "Apparecchi senza contatore",
           "offers": "Altre offerte da confrontare"
         },
         "data_description": {
           "appliances": "Ad esempio prese con misura dell'energia. La scheda mostra quanto costa ogni apparecchio; il resto è «Altro».",
+          "runtime_appliances": "Uno per riga: entità | watt medi | nome. Esempio: climate.bedroom | 900 | Bedroom AC. Tempo di funzionamento x potenza, mostrato come stimato.",
           "offers": "Un'offerta per riga: nome | prezzo o scaglioni | quota mensile | fasce orarie. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Imposte e supplemento restano quelli della tua tariffa."
+        }
+      },
+      "solar": {
+        "title": "Verifica solare",
+        "description": "Quanto farebbe risparmiare un impianto solare? La scheda lo calcola con il tuo consumo reale di ogni ora. Lascia vuoto se non ti serve.",
+        "data": {
+          "solar_kwp": "Potenza dell'impianto solare",
+          "solar_yield": "Produzione annua per kWp",
+          "solar_price": "Prezzo dell'impianto",
+          "solar_battery": "Capacità della batteria",
+          "solar_feed_in": "Prezzo di immissione per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp all'anno. Cerca la tua località in Global Solar Atlas o PVGIS.",
+          "solar_feed_in": "Quanto ricevi per l'energia immessa. Vuoto = il prezzo della tua tariffa."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Consumo e immissione richiedono contatori diversi.",
       "main_meter": "Il contatore principale non può essere un elettrodomestico.",
       "invalid_offers": "Impossibile leggere le offerte. Esempio: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY"
+      "invalid_holidays": "Paese o regione sconosciuti. Esempi: TH, DE-BY",
+      "invalid_runtime": "Impossibile leggere gli apparecchi. Esempio: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Inserisci la produzione annua, ad esempio 1300."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Costo {appliance}"
+      },
+      "solar_saving": {
+        "name": "Risparmio possibile con il solare"
+      },
+      "base_load": {
+        "name": "Consumo di base"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Prezzo di punta"
+      },
+      "unusual_consumption": {
+        "name": "Consumo insolito"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Quale previsione. Facoltativo se ne hai una sola."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Simula il solare",
+      "description": "Come sarebbero state le ultime bollette con un impianto solare e una batteria?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quale previsione. Facoltativo se ne hai una sola."
+        },
+        "kwp": {
+          "name": "Potenza",
+          "description": "Potenza dell'impianto solare in kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Produzione",
+          "description": "Produzione annua in kWh per kWp nella tua località."
+        },
+        "battery": {
+          "name": "Batteria",
+          "description": "Capacità utile in kWh. 0 = nessuna batteria."
+        },
+        "price": {
+          "name": "Prezzo",
+          "description": "Prezzo dell'intero impianto, per il rientro."
+        },
+        "feed_in": {
+          "name": "Prezzo di immissione",
+          "description": "Per kWh immesso. Vuoto = come configurato."
         }
       }
     }

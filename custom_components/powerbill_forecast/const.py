@@ -1,7 +1,7 @@
 """Constants for Powerbill Forecast."""
 
 DOMAIN = "powerbill_forecast"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 CARD_FILE = "powerbill-forecast-card.js"
 URL_FRONTEND = "/powerbill_forecast_static"
@@ -41,6 +41,14 @@ CONF_CO2_ENTITY = "co2_entity"
 CONF_HOLIDAYS = "holidays"
 CONF_APPLIANCES = "appliances"
 CONF_OFFERS = "offers"
+CONF_RUNTIME = "runtime_appliances"
+CONF_TEMPERATURE = "temperature_entity"
+CONF_WEATHER = "weather_entity"
+CONF_SOLAR_KWP = "solar_kwp"
+CONF_SOLAR_YIELD = "solar_yield"
+CONF_SOLAR_PRICE = "solar_price"
+CONF_SOLAR_BATTERY = "solar_battery"
+CONF_SOLAR_FEED_IN = "solar_feed_in"
 
 FT_SOURCE_PEA = "pea"  # official PEA website (same Ft for PEA and MEA)
 FT_SOURCE_ENTITY = "entity"
@@ -64,15 +72,20 @@ EVENT_FT_CHANGED = "powerbill_forecast_ft_changed"
 EVENT_CYCLE_CLOSED = "powerbill_forecast_cycle_closed"
 EVENT_TIER_REACHED = "powerbill_forecast_tier_reached"
 EVENT_BUDGET_EXCEEDED = "powerbill_forecast_budget_exceeded"
+EVENT_UNUSUAL = "powerbill_forecast_unusual_consumption"
 
 PROFILE_DAYS = 28  # how far back the time-of-use shares for the forecast look
 REVIEW_BILLS = 12  # finished bills shown on the card and used for the tariff check
 APPLIANCE_MINUTES = 5  # how often the appliance meters are read from the statistics
+WEATHER_HOURS = 3  # how often the weather forecast is read
+USUAL_DAYS = 32  # days read for the unusual consumption and the base load
+BIAS_DAYS = 5  # forecast and sensor are compared for that many days before the forecast is used
 ARCHIVE_LIMIT = 60  # finished bills kept for the history
 
 SERVICE_CALCULATE = "calculate_bill"
 SERVICE_COMPARE = "compare_tariffs"
 SERVICE_APPLIANCE = "appliance_cost"
 SERVICE_EXPORT = "export_history"
+SERVICE_SOLAR = "simulate_solar"
 SERVICE_BUILD_REPORT = "build_report"
 SERVICE_METER_READING = "meter_reading"

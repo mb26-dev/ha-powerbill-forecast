@@ -193,7 +193,14 @@ class Contract:
             net_metering=self.net_metering,
             minimum=self.minimum,
             decimals=self.decimals,
+            relief_kwh=self.preset.relief_kwh * self.cycle_months,
+            levy_over=self.preset.levy_over * self.cycle_months,
+            levy_energy=self.preset.levy_energy,
         )
+
+    def relieved(self, kwh: float) -> bool:
+        """True when such a small consumption pays no surcharge, fee and VAT."""
+        return 0 < kwh <= self.preset.relief_kwh * self.cycle_months
 
     def window_price(self, index: int | None, tier_rate: float) -> float:
         """Energy price per kWh in a window (None = outside all windows)."""
@@ -221,9 +228,13 @@ class Contract:
             segments.append({"from": q * 15, "to": (q + 1) * 15, "index": index, "name": name, "price": price, "level": level})
         return segments
 
-    def tax_factor(self, end: datetime) -> float:
-        """What VAT, levy and rebate make of one unit of money on the energy lines."""
+    def tax_factor(self, end: datetime, kwh: float = INF) -> float:
+        """What VAT, levy and rebate make of one unit of money on the energy lines of a bill for `kwh`."""
         vat, levy, rebate = self.vat_for(end) / 100, self.levy / 100, self.rebate / 100
+        if self.relieved(kwh):
+            vat = 0.0
+        if kwh <= self.preset.levy_over * self.cycle_months:
+            levy = 0.0
         return (1 + levy) * (1 + vat - rebate) if self.levy_vat else 1 + levy + vat - rebate
 
     def run_price(self, start: datetime, minutes: float, tier_rate: float) -> float:
@@ -284,6 +295,6 @@ def saving_tip(deal: Contract, expected: Usage, kwh: float, remaining: float, bu
         if len(set(prices.values())) > 1:
             dear = max(prices, key=lambda i: prices[i])
             if dear is not None and expected.window_kwh[dear] / sum(expected.window_kwh.values()) * daily >= 1:
-                gain = (prices[dear] - min(prices.values())) * remaining * deal.tax_factor(expected.end)
+                gain = (prices[dear] - min(prices.values())) * remaining * deal.tax_factor(expected.end, expected.kwh)
                 return {"kind": "shift", "kwh_per_day": 1.0, "saving": round(gain, deal.decimals), "window": deal.windows[dear].name}
     return tip("daily", 1.0) if daily > 1 else None

@@ -98,3 +98,47 @@ appliance_cost:
 export_history:
   fields:
     config_entry_id: *entry
+simulate_solar:
+  fields:
+    config_entry_id: *entry
+    kwp:
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 0.1
+          max: 1000
+          step: any
+          unit_of_measurement: kWp
+          mode: box
+    yield_per_kwp:
+      required: true
+      example: 1300
+      selector:
+        number:
+          min: 300
+          max: 2500
+          unit_of_measurement: kWh/kWp
+          mode: box
+    battery:
+      required: false
+      example: 10
+      selector: *kwh
+    price:
+      required: false
+      example: 180000
+      selector:
+        number:
+          min: 0
+          max: 10000000000
+          step: any
+          mode: box
+    feed_in:
+      required: false
+      example: 2.2
+      selector:
+        number:
+          min: -100000
+          max: 100000
+          step: any
+          mode: box

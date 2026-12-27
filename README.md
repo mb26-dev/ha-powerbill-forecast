@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-powerbill-forecast&category=integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=white" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.3.0"></a>
+  <a href="https://github.com/mb26-dev/ha-powerbill-forecast/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/.github/badge-release.svg" alt="Release v0.4.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=white" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -27,6 +27,10 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_savings.png" alt="Saving tip, cost per appliance, tariff check and billing history in English and German" width="80%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-powerbill-forecast/main/docs/images/card_solar.png" alt="Warnings, estimated appliances and the solar check in the gold and the light theme" width="80%">
 </p>
 
 | Tiers and budget | Time-of-use | Six tiers, two-month bill | Compact |
@@ -50,6 +54,10 @@ Powerbill Forecast calculates your bill the way your utility does, and looks ahe
 - ☀️ **Solar feed-in or net metering**
 - 💡 **Tariff check**: with your real consumption, the card tells you how much another tariff would save you
 - 🔌 **Cost per appliance**: what the fridge, the washing machine or the air conditioner adds to the bill
+- ⏱️ **Appliances without a meter**: running time x power, clearly marked as estimated
+- 🔆 **Solar check**: what solar panels and a battery would have saved on your last bills, and when they pay off
+- 🚨 **Warnings** for an unusual day and for a rising base load
+- 🌡️ **Weather-aware forecast**, used only if it is proven to be better for your home
 - 🌱 **Saving tip**: how many kWh less per day keep you within the budget or in the cheaper tier
 - 📊 **Billing history**: the last 12 bills at a glance
 - 📧 **Bill report** by e-mail in 10 languages, ready to compare with the paper bill
@@ -65,6 +73,8 @@ Powerbill Forecast calculates your bill the way your utility does, and looks ahe
 | 🇰🇷 South Korea | KEPCO residential low voltage, summer tiers | May 2023, surcharges Q4 2026 | extra tier above 1,000 kWh in summer and winter |
 | 🇯🇵 Japan | TEPCO Meter-Lighting B, 30 / 40 / 50 / 60 A | November 2026 | fuel adjustment and renewable levy: enter them as surcharge |
 | 🇮🇩 Indonesia | PLN R-1 (1300-2200 VA), R-2 / R-3 | October 2026 | regional street lighting tax: enter it as levy |
+| 🇲🇾 Malaysia | TNB Domestic General and Domestic Time of Use, with energy efficiency incentive | January 2027 | the fuel adjustment (AFA) changes every month: enter it as surcharge |
+| 🇮🇳 India | MSEDCL Maharashtra LT I(B) Residential, single phase | April 2026 | monthly fuel adjustment (FAC): enter it as surcharge |
 | 🇨🇦 Canada | Hydro-Québec Rate D, BC Hydro tiered, Ontario RPP tiered and time-of-use | April / November 2026 | BC rate riders; Ontario delivery and regulatory charges |
 | 🇫🇷 France | EDF Tarif Bleu Base and Heures Creuses 6 kVA, Heures Creuses 9 kVA | August 2026, all taxes included | off-peak hours are set to 22:00-06:00; other hours: custom tariff |
 | 🇬🇧 Great Britain | Ofgem price cap, average for direct debit | January to March 2027 | regional prices: enter yours as custom tariff |
@@ -124,14 +134,45 @@ The dashboard card is registered automatically - no resource to add.
 | **Meter and tariff** | Your kWh sensor (a utility meter that resets every cycle, or a total meter that only counts up), the tariff, the day of the meter reading and the length of the cycle |
 | **Prices** | Only for *Custom tariff*: price or tiers, time windows, dynamic price, seasonal tiers |
 | **Fees and taxes** | Service fee, daily charge, VAT, currency, surcharge per kWh, levy, rebate, credit, minimum bill, demand charge. Empty fields use the values of the tariff |
-| **Budget, solar and CO₂** | Budget per cycle, monthly advance payment, export meter with feed-in price or net metering, CO₂ intensity |
-| **Appliances and tariff check** | Energy meters of single appliances, and offers of other suppliers to compare |
+| **Budget, solar and CO₂** | Budget per cycle, monthly advance payment, outside temperature and weather forecast, export meter with feed-in price or net metering, CO₂ intensity |
+| **Appliances and tariff check** | Energy meters of single appliances, appliances without a meter, and offers of other suppliers to compare |
+| **Solar check** | Size, yearly yield and price of a solar system you are thinking about, battery, feed-in price |
 
 Everything can be changed later under **Configure**, one topic at a time. Energy in Wh or MWh and prices in cents or per MWh are converted automatically.
 
 ### 🔌 Cost per appliance
 
 Choose the energy meters of your appliances, for example smart plugs. The card shows the share of each appliance in the bill; what is left is "Other". Fees and taxes are spread evenly over all kWh, so the parts always add up to the bill. Each appliance also gets its own sensor.
+
+#### Without a meter
+
+Most appliances have no meter, but Home Assistant knows when they are running. Enter one per line: `entity | average watts | name`
+
+```text
+climate.bedroom | 900 | Bedroom AC
+switch.water_pump | 750 | Water pump
+```
+
+The running time comes from the recorder and is added up over the whole billing cycle, also across restarts. A thermostat counts only while it is really heating or cooling, if it reports that (`hvac_action`). These appliances are marked as **estimated**, and together they never get more than what your real meters leave over. States that the recorder has already deleted, or entities excluded from it, cannot be counted.
+
+### 🔆 Would solar panels pay off?
+
+Enter the size of the system and its yearly yield per kWp - the [Global Solar Atlas](https://globalsolaratlas.info) and [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) show it for your place. The card then calculates your last bills (up to 12) again, hour by hour: what you use directly, what goes through the battery, and what is fed into the grid. You see the saving per bill, the own use, the self-sufficiency and the years until the price is paid back.
+
+It is an estimate: the sun is spread over the year by its height in the sky, without clouds on single days, shade or the direction of the roof. Loans, maintenance, ageing and future prices are not included. With a battery the real result is lower, above all where winters are dark, because cloudy days in a row empty it. To try other sizes without changing the settings, use the action `simulate_solar`.
+
+### 🚨 Unusual consumption
+
+Once a day the finished day is compared with your last weeks. **Unusual consumption** turns on when
+
+- yesterday was more than 40 % above your usual day, and clearly outside the normal ups and downs, or
+- the **base load**, what your home uses when nothing is going on, has been more than 25 % higher for three days in a row.
+
+There is no warning in the first 14 days.
+
+### 🌡️ Forecast with the weather
+
+Air conditioning and heating follow the temperature. Choose an outside temperature sensor, and if you like a weather entity with a daily forecast. Every day the integration tests with your own history whether the weather would have made the forecast better. Only if the error is at least 10 % smaller, the weather is used and the card says so. It needs about five weeks of history. The attribute `card_data.forecast.weather` shows the result of the test.
 
 ### 💡 Would another tariff be cheaper?
 
@@ -169,8 +210,11 @@ It takes up to 12 finished bills and the real consumption of every hour, so day 
 | **Solar credit** | With an export meter |
 | **CO₂ emissions** | With a CO₂ intensity |
 | **Possible saving with another tariff** | Average saving per bill, `0` when you have the best tariff. Attributes: `best`, `rows`, `bills` |
+| **Possible saving with solar** | With the solar check: average saving per bill. Attributes: `payback`, `own_use`, `self_sufficient`, `saving_year` |
+| **Base load** | Watts your home uses when nothing is going on, from yesterday |
+| **Unusual consumption** | On after an unusual day or with a rising base load. Attributes: `day`, `base_load` |
 | **Saving tip** | Amount you can still save, with `kind`, `kwh_per_day` and the goal (`tier` or `window`) |
-| **Cost ...** | One per appliance, with `kwh`, `percent` and `forecast` |
+| **Cost ...** | One per appliance, with `kwh`, `percent`, `forecast` and `estimated` |
 | **Top tier** | On when the most expensive tier is reached |
 | **Meter read now** (button) | Closes the bill at this moment |
 
@@ -199,6 +243,8 @@ theme: gold
 | `show_tip` | `true` | Saving tip |
 | `show_appliances` | `true` | Cost per appliance |
 | `show_check` | `true` | Tariff check |
+| `show_solar` | `true` | Solar check |
+| `show_alert` | `true` | Warnings for unusual consumption |
 | `show_history` | `true` | The last 12 bills |
 | `show_daily` | `true` | Daily energy bars (weeks for long cycles) |
 | `show_breakdown` | `true` | Collapsible bill details |
@@ -215,6 +261,7 @@ All options are available in the visual editor. The card works on phones and wal
 | `powerbill_forecast.calculate_bill` | The complete bill for any consumption, also in another built-in tariff |
 | `powerbill_forecast.compare_tariffs` | Your consumption in other tariffs, sorted by price. Tariffs with a consumption limit you exceed are marked `available: false` and come last |
 | `powerbill_forecast.appliance_cost` | Cost of one run, and the cheapest start within 24 hours |
+| `powerbill_forecast.simulate_solar` | Your last bills with a solar system and a battery of any size |
 | `powerbill_forecast.export_history` | All finished bills as a list and as CSV |
 | `powerbill_forecast.build_report` | Subject, HTML and text of the bill report |
 | `powerbill_forecast.meter_reading` | Closes the cycle at the utility's meter reading |
@@ -246,10 +293,23 @@ data:
 response_variable: run
 ```
 
+How much would a battery add?
+
+```yaml
+action: powerbill_forecast.simulate_solar
+data:
+  kwp: 5
+  yield_per_kwp: 1400
+  battery: 10
+  price: 250000
+  feed_in: 2.2
+response_variable: solar
+```
+
 <details>
 <summary>Keys of the built-in tariffs</summary>
 
-`pea_1_1` · `pea_1_2` · `mea_1_1` · `mea_1_2` · `pea_tou` · `mea_tou` · `vn_evn` · `tw_taipower` · `kr_kepco` · `jp_tepco_30` · `jp_tepco_40` · `jp_tepco_50` · `jp_tepco_60` · `id_r1` · `id_r2` · `ca_qc_d` · `ca_bc_tiered` · `ca_on_tiered` · `ca_on_tou` · `fr_base` · `fr_hc` · `fr_hc_9` · `gb_cap` · `us_pge_elec` · `us_pge_ev2` · `za_capetown`
+`pea_1_1` · `pea_1_2` · `mea_1_1` · `mea_1_2` · `pea_tou` · `mea_tou` · `vn_evn` · `tw_taipower` · `kr_kepco` · `jp_tepco_30` · `jp_tepco_40` · `jp_tepco_50` · `jp_tepco_60` · `id_r1` · `id_r2` · `my_tnb` · `my_tnb_tou` · `in_msedcl` · `ca_qc_d` · `ca_bc_tiered` · `ca_on_tiered` · `ca_on_tou` · `fr_base` · `fr_hc` · `fr_hc_9` · `gb_cap` · `us_pge_elec` · `us_pge_ev2` · `za_capetown`
 
 </details>
 
@@ -260,6 +320,7 @@ response_variable: run
 | `powerbill_forecast_cycle_closed` | A billing cycle has finished |
 | `powerbill_forecast_tier_reached` | A more expensive tier has started (`tier`, `marginal_price`) |
 | `powerbill_forecast_budget_exceeded` | The forecast is above the budget, once per cycle (`budget`, `forecast`) |
+| `powerbill_forecast_unusual_consumption` | An unusual day or a rising base load, once per day (`kinds`, `day`, `base_load`) |
 | `powerbill_forecast_ft_changed` | PEA published a new Ft (`old`, `new`, `period`) |
 
 ### 🔔 Ready-made warnings
@@ -268,6 +329,7 @@ response_variable: run
 |---|---|---|
 | **Budget warning** | Once per cycle when the forecast is above the budget, with the saving tip | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Fbudget_warning.yaml) |
 | **New price tier** | When the next, more expensive tier starts | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Ftier_warning.yaml) |
+| **Unusual consumption** | After a day far above normal, or when the base load keeps rising | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmb26-dev%2Fha-powerbill-forecast%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpowerbill_forecast%2Funusual_consumption.yaml) |
 
 Choose your forecast and add the notification, for example with `title: "{{ warning_title }}"` and `message: "{{ warning_text }}"`.
 

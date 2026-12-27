@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budżet na okres",
           "advance": "Miesięczna zaliczka",
+          "temperature_entity": "Temperatura na zewnątrz",
+          "weather_entity": "Prognoza pogody",
           "export_entity": "Licznik oddanej energii słonecznej",
           "feed_in": "Cena oddanej energii za kWh",
           "net_metering": "Net metering (bilansowanie)",
@@ -80,6 +82,8 @@
           "co2_entity": "Intensywność CO₂ z encji"
         },
         "data_description": {
+          "temperature_entity": "Czujnik ze statystykami. Prognoza używa pogody dopiero wtedy, gdy test na twoich danych pokaże poprawę.",
+          "weather_entity": "Wymaga prognozy dziennej z temperaturą maksymalną i minimalną.",
           "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
           "co2": "Gramy CO₂ na kWh Twojej energii."
         }
@@ -89,11 +93,28 @@
         "description": "Wszystkie pola są opcjonalne.",
         "data": {
           "appliances": "Liczniki pojedynczych urządzeń",
+          "runtime_appliances": "Urządzenia bez licznika",
           "offers": "Inne oferty do porównania"
         },
         "data_description": {
           "appliances": "Na przykład gniazdka z pomiarem energii. Karta pokazuje koszt każdego urządzenia; reszta to „Pozostałe”.",
+          "runtime_appliances": "Jedno w wierszu: encja | średnia moc w W | nazwa. Przykład: climate.bedroom | 900 | Bedroom AC. Czas pracy x moc, oznaczone jako szacunek.",
           "offers": "Jedna oferta w wierszu: nazwa | cena lub progi | opłata miesięczna | strefy czasowe. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Podatki i dopłata pozostają jak w twojej taryfie."
+        }
+      },
+      "solar": {
+        "title": "Analiza fotowoltaiki",
+        "description": "Ile oszczędziłaby instalacja fotowoltaiczna? Karta liczy to z twojego rzeczywistego zużycia w każdej godzinie. Zostaw puste, jeśli tego nie potrzebujesz.",
+        "data": {
+          "solar_kwp": "Moc instalacji fotowoltaicznej",
+          "solar_yield": "Roczny uzysk na kWp",
+          "solar_price": "Cena instalacji",
+          "solar_battery": "Pojemność magazynu energii",
+          "solar_feed_in": "Cena oddawanej energii za kWh"
+        },
+        "data_description": {
+          "solar_yield": "W kWh na kWp rocznie. Sprawdź swoje miejsce w Global Solar Atlas lub PVGIS.",
+          "solar_feed_in": "Ile dostajesz za oddaną energię. Puste = cena z twojej taryfy."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Zużycie i oddawanie wymagają różnych liczników.",
       "main_meter": "Licznik główny nie może być urządzeniem.",
       "invalid_offers": "Nie udało się odczytać ofert. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY"
+      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY",
+      "invalid_runtime": "Nie udało się odczytać urządzeń. Przykład: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Podaj roczny uzysk, na przykład 1000."
     },
     "abort": {
       "already_configured": "Ten licznik ma już prognozę."
@@ -122,7 +145,8 @@
           "prices": "Ceny Twojej taryfy",
           "charges": "Opłaty i podatki",
           "extras": "Budżet, słońce i CO₂",
-          "compare": "Urządzenia i porównanie taryf"
+          "compare": "Urządzenia i porównanie taryf",
+          "solar": "Analiza fotowoltaiki"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budżet na okres",
           "advance": "Miesięczna zaliczka",
+          "temperature_entity": "Temperatura na zewnątrz",
+          "weather_entity": "Prognoza pogody",
           "export_entity": "Licznik oddanej energii słonecznej",
           "feed_in": "Cena oddanej energii za kWh",
           "net_metering": "Net metering (bilansowanie)",
@@ -202,6 +228,8 @@
           "co2_entity": "Intensywność CO₂ z encji"
         },
         "data_description": {
+          "temperature_entity": "Czujnik ze statystykami. Prognoza używa pogody dopiero wtedy, gdy test na twoich danych pokaże poprawę.",
+          "weather_entity": "Wymaga prognozy dziennej z temperaturą maksymalną i minimalną.",
           "net_metering": "Oddana energia jest odejmowana od zużycia; płacona jest tylko nadwyżka.",
           "co2": "Gramy CO₂ na kWh Twojej energii."
         }
@@ -211,11 +239,28 @@
         "description": "Wszystkie pola są opcjonalne.",
         "data": {
           "appliances": "Liczniki pojedynczych urządzeń",
+          "runtime_appliances": "Urządzenia bez licznika",
           "offers": "Inne oferty do porównania"
         },
         "data_description": {
           "appliances": "Na przykład gniazdka z pomiarem energii. Karta pokazuje koszt każdego urządzenia; reszta to „Pozostałe”.",
+          "runtime_appliances": "Jedno w wierszu: encja | średnia moc w W | nazwa. Przykład: climate.bedroom | 900 | Bedroom AC. Czas pracy x moc, oznaczone jako szacunek.",
           "offers": "Jedna oferta w wierszu: nazwa | cena lub progi | opłata miesięczna | strefy czasowe. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Podatki i dopłata pozostają jak w twojej taryfie."
+        }
+      },
+      "solar": {
+        "title": "Analiza fotowoltaiki",
+        "description": "Ile oszczędziłaby instalacja fotowoltaiczna? Karta liczy to z twojego rzeczywistego zużycia w każdej godzinie. Zostaw puste, jeśli tego nie potrzebujesz.",
+        "data": {
+          "solar_kwp": "Moc instalacji fotowoltaicznej",
+          "solar_yield": "Roczny uzysk na kWp",
+          "solar_price": "Cena instalacji",
+          "solar_battery": "Pojemność magazynu energii",
+          "solar_feed_in": "Cena oddawanej energii za kWh"
+        },
+        "data_description": {
+          "solar_yield": "W kWh na kWp rocznie. Sprawdź swoje miejsce w Global Solar Atlas lub PVGIS.",
+          "solar_feed_in": "Ile dostajesz za oddaną energię. Puste = cena z twojej taryfy."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Zużycie i oddawanie wymagają różnych liczników.",
       "main_meter": "Licznik główny nie może być urządzeniem.",
       "invalid_offers": "Nie udało się odczytać ofert. Przykład: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY"
+      "invalid_holidays": "Nieznany kraj lub region. Przykłady: TH, DE-BY",
+      "invalid_runtime": "Nie udało się odczytać urządzeń. Przykład: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Podaj roczny uzysk, na przykład 1000."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Koszt {appliance}"
+      },
+      "solar_saving": {
+        "name": "Możliwa oszczędność z fotowoltaiką"
+      },
+      "base_load": {
+        "name": "Zużycie bazowe"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Cena szczytowa"
+      },
+      "unusual_consumption": {
+        "name": "Nietypowe zużycie"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Symuluj fotowoltaikę",
+      "description": "Jakie byłyby ostatnie rachunki z fotowoltaiką i magazynem energii?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Która prognoza. Opcjonalne, jeśli masz tylko jedną."
+        },
+        "kwp": {
+          "name": "Moc",
+          "description": "Moc instalacji w kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Uzysk",
+          "description": "Roczny uzysk w kWh na kWp w twoim miejscu."
+        },
+        "battery": {
+          "name": "Magazyn",
+          "description": "Pojemność użytkowa w kWh. 0 = bez magazynu."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena całej instalacji, do obliczenia zwrotu."
+        },
+        "feed_in": {
+          "name": "Cena oddawanej energii",
+          "description": "Za oddaną kWh. Puste = jak w ustawieniach."
         }
       }
     }

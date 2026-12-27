@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budget per billing cycle",
           "advance": "Monthly advance payment",
+          "temperature_entity": "Outside temperature",
+          "weather_entity": "Weather forecast",
           "export_entity": "Meter for exported solar energy",
           "feed_in": "Feed-in price per kWh",
           "net_metering": "Net metering",
@@ -80,6 +82,8 @@
           "co2_entity": "CO₂ intensity from entity"
         },
         "data_description": {
+          "temperature_entity": "A sensor with statistics. The forecast uses the weather only after a test with your own data shows that it gets better.",
+          "weather_entity": "Needs a daily forecast with highs and lows.",
           "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
           "co2": "Gram CO₂ per kWh of your electricity mix."
         }
@@ -89,11 +93,28 @@
         "description": "All fields are optional.",
         "data": {
           "appliances": "Meters of single appliances",
+          "runtime_appliances": "Appliances without a meter",
           "offers": "Other offers to compare"
         },
         "data_description": {
           "appliances": "For example smart plugs with energy measurement. The card shows what each appliance costs; the rest is \"Other\".",
+          "runtime_appliances": "One per line: entity | average watts | name. Example: climate.bedroom | 900 | Bedroom AC. Running time x power, shown as estimated.",
           "offers": "One offer per line: name | price or tiers | monthly fee | time windows. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Taxes and surcharge stay as in your tariff."
+        }
+      },
+      "solar": {
+        "title": "Solar check",
+        "description": "What would a solar system save you? The card calculates it with your real consumption of every hour. Leave everything empty if you do not need it.",
+        "data": {
+          "solar_kwp": "Size of the solar system",
+          "solar_yield": "Yearly yield per kWp",
+          "solar_price": "Price of the system",
+          "solar_battery": "Battery size",
+          "solar_feed_in": "Feed-in price per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp and year. Look up your place in the Global Solar Atlas or PVGIS.",
+          "solar_feed_in": "What you get for exported energy. Empty = the feed-in price of your tariff."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Consumption and export need different meters.",
       "main_meter": "The main meter cannot be an appliance.",
       "invalid_offers": "The offers could not be read. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY"
+      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY",
+      "invalid_runtime": "The appliances could not be read. Example: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Please enter the yearly yield, for example 1300."
     },
     "abort": {
       "already_configured": "This energy meter already has a forecast."
@@ -122,7 +145,8 @@
           "prices": "Prices of your tariff",
           "charges": "Fees and taxes",
           "extras": "Budget, solar and CO₂",
-          "compare": "Appliances and tariff check"
+          "compare": "Appliances and tariff check",
+          "solar": "Solar check"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budget per billing cycle",
           "advance": "Monthly advance payment",
+          "temperature_entity": "Outside temperature",
+          "weather_entity": "Weather forecast",
           "export_entity": "Meter for exported solar energy",
           "feed_in": "Feed-in price per kWh",
           "net_metering": "Net metering",
@@ -202,6 +228,8 @@
           "co2_entity": "CO₂ intensity from entity"
         },
         "data_description": {
+          "temperature_entity": "A sensor with statistics. The forecast uses the weather only after a test with your own data shows that it gets better.",
+          "weather_entity": "Needs a daily forecast with highs and lows.",
           "net_metering": "Exported energy is deducted from your consumption; only the surplus is paid at the feed-in price.",
           "co2": "Gram CO₂ per kWh of your electricity mix."
         }
@@ -211,11 +239,28 @@
         "description": "All fields are optional.",
         "data": {
           "appliances": "Meters of single appliances",
+          "runtime_appliances": "Appliances without a meter",
           "offers": "Other offers to compare"
         },
         "data_description": {
           "appliances": "For example smart plugs with energy measurement. The card shows what each appliance costs; the rest is \"Other\".",
+          "runtime_appliances": "One per line: entity | average watts | name. Example: climate.bedroom | 900 | Bedroom AC. Running time x power, shown as estimated.",
           "offers": "One offer per line: name | price or tiers | monthly fee | time windows. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Taxes and surcharge stay as in your tariff."
+        }
+      },
+      "solar": {
+        "title": "Solar check",
+        "description": "What would a solar system save you? The card calculates it with your real consumption of every hour. Leave everything empty if you do not need it.",
+        "data": {
+          "solar_kwp": "Size of the solar system",
+          "solar_yield": "Yearly yield per kWp",
+          "solar_price": "Price of the system",
+          "solar_battery": "Battery size",
+          "solar_feed_in": "Feed-in price per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp and year. Look up your place in the Global Solar Atlas or PVGIS.",
+          "solar_feed_in": "What you get for exported energy. Empty = the feed-in price of your tariff."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Consumption and export need different meters.",
       "main_meter": "The main meter cannot be an appliance.",
       "invalid_offers": "The offers could not be read. Example: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY"
+      "invalid_holidays": "This country or region is unknown. Examples: TH, DE-BY",
+      "invalid_runtime": "The appliances could not be read. Example: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Please enter the yearly yield, for example 1300."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Cost {appliance}"
+      },
+      "solar_saving": {
+        "name": "Possible saving with solar"
+      },
+      "base_load": {
+        "name": "Base load"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Peak price"
+      },
+      "unusual_consumption": {
+        "name": "Unusual consumption"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Which forecast. Optional if you have only one."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Simulate solar",
+      "description": "What would the last bills have been with a solar system and a battery?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Which forecast. Optional if you have only one."
+        },
+        "kwp": {
+          "name": "Size",
+          "description": "Size of the solar system in kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Yield",
+          "description": "Yearly yield in kWh per kWp at your place."
+        },
+        "battery": {
+          "name": "Battery",
+          "description": "Usable capacity in kWh. 0 = no battery."
+        },
+        "price": {
+          "name": "Price",
+          "description": "Price of the whole system, for the payback time."
+        },
+        "feed_in": {
+          "name": "Feed-in price",
+          "description": "Per exported kWh. Empty = as configured."
         }
       }
     }

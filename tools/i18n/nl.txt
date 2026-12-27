@@ -102,6 +102,23 @@ e_tip: Bespaartip tonen
 e_check: Tariefcheck tonen
 e_appliances: Apparaten tonen
 e_history: Rekeninghistorie tonen
+solar_check: Zonnecheck
+solar_save: Zou ongeveer besparen
+per_bill: per rekening
+solar_today: Vandaag
+with_solar: Met zonnestroom
+payback: Terugverdiend in
+years: {n} jaar
+over_years: meer dan 50 jaar
+own_use: Eigen verbruik
+autark: Zelfvoorzienend
+solar_basis: Schatting, gebruikte rekeningen: {n}
+battery: batterij
+al_day: Gisteren {p} meer dan normaal
+al_base: Basisverbruik stijgt
+wx: Prognose gebruikt het weer
+e_solar: Zonnecheck tonen
+e_alert: Waarschuwingen tonen
 [months]
 jan feb mrt apr mei jun jul aug sep okt nov dec
 januari februari maart april mei juni juli augustus september oktober november december
@@ -245,3 +262,29 @@ e.invalid_holidays: Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY
 sensor.tariff_saving: Mogelijke besparing met ander tarief
 sensor.saving_tip: Bespaartip
 sensor.appliance_cost: Kosten {appliance}
+s.solar.title: Zonnecheck
+s.solar.desc: Wat zou een zonne-installatie besparen? De kaart rekent met je echte verbruik van elk uur. Laat alles leeg als je dit niet nodig hebt.
+n.runtime_appliances: Apparaten zonder meter
+n.temperature_entity: Buitentemperatuur
+n.weather_entity: Weersverwachting
+n.solar_kwp: Grootte van de zonne-installatie
+n.solar_yield: Jaaropbrengst per kWp
+n.solar_price: Prijs van de installatie
+n.solar_battery: Grootte van de batterij
+n.solar_feed_in: Terugleverprijs per kWh
+d.runtime_appliances: Eén per regel: entiteit | gemiddeld aantal watt | naam. Voorbeeld: climate.bedroom | 900 | Bedroom AC. Looptijd x vermogen, getoond als geschat.
+d.temperature_entity: Een sensor met statistieken. De prognose gebruikt het weer pas als een test met jouw gegevens laat zien dat ze beter wordt.
+d.weather_entity: Heeft een dagverwachting met maxima en minima nodig.
+d.solar_yield: In kWh per kWp per jaar. Zoek je plaats op in de Global Solar Atlas of PVGIS.
+d.solar_feed_in: Wat je voor teruggeleverde stroom krijgt. Leeg = de terugleverprijs van je tarief.
+e.invalid_runtime: De apparaten konden niet worden gelezen. Voorbeeld: climate.bedroom | 900 | Bedroom AC
+e.yield_required: Vul de jaaropbrengst in, bijvoorbeeld 950.
+sensor.solar_saving: Mogelijke besparing met zonnestroom
+sensor.base_load: Basisverbruik
+binary_sensor.unusual_consumption: Ongewoon verbruik
+v.simulate_solar: Zonnestroom simuleren | Hoe hoog waren de laatste rekeningen geweest met zonnepanelen en een batterij?
+f.kwp: Grootte | Grootte van de zonne-installatie in kWp.
+f.yield_per_kwp: Opbrengst | Jaaropbrengst in kWh per kWp op jouw plek.
+f.battery: Batterij | Bruikbare capaciteit in kWh. 0 = geen batterij.
+f.price: Prijs | Prijs van de hele installatie, voor de terugverdientijd.
+f.feed_in: Terugleverprijs | Per teruggeleverde kWh. Leeg = zoals ingesteld.

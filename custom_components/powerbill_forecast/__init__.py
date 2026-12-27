@@ -31,6 +31,7 @@ from .const import (
     SERVICE_COMPARE,
     SERVICE_EXPORT,
     SERVICE_METER_READING,
+    SERVICE_SOLAR,
     URL_FRONTEND,
     VERSION,
 )
@@ -87,6 +88,17 @@ APPLIANCE_SCHEMA = vol.Schema(
 )
 
 EXPORT_SCHEMA = vol.Schema({vol.Optional("config_entry_id"): cv.string})
+
+SOLAR_SCHEMA = vol.Schema(
+    {
+        vol.Optional("config_entry_id"): cv.string,
+        vol.Required("kwp"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=1000)),
+        vol.Required("yield_per_kwp"): vol.All(vol.Coerce(float), vol.Range(min=300, max=2500)),
+        vol.Optional("battery", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=10000)),
+        vol.Optional("price", default=0): vol.All(vol.Coerce(float), vol.Range(min=0)),
+        vol.Optional("feed_in"): vol.All(vol.Coerce(float), vol.Range(min=-100000, max=100000)),
+    }
+)
 
 FT_KEY = "pea_ft"
 
@@ -211,11 +223,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if contract.windows:
             now = dt_util.now()
             rate = data["bill"]["tiers"][data["bill"]["current_tier"] - 1]["rate"]
-            taxes = contract.tax_factor(coordinator.expected.end)
+            taxes = contract.tax_factor(coordinator.expected.end, coordinator.expected.kwh)
+            ft = 0.0 if contract.relieved(coordinator.expected.kwh) else data["ft"]
             start, best = contract.cheapest_start(now, minutes, rate)
-            result["cost_now"] = round(kwh * (contract.run_price(now, minutes, rate) + data["ft"]) * taxes, 4)
+            result["cost_now"] = round(kwh * (contract.run_price(now, minutes, rate) + ft) * taxes, 4)
             result["cheapest_start"] = start.isoformat()
-            result["cost_cheapest"] = round(kwh * (best + data["ft"]) * taxes, 4)
+            result["cost_cheapest"] = round(kwh * (best + ft) * taxes, 4)
         return result
 
     async def _export(call: ServiceCall) -> ServiceResponse:
@@ -228,11 +241,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         writer.writerows(rows)
         return {"bills": rows, "csv": buffer.getvalue()}
 
+    async def _solar(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(call)
+        _data(coordinator)
+        plan = {k: call.data[k] for k in ("kwp", "yield_per_kwp", "battery", "price")}
+        plan["feed_in"] = call.data.get("feed_in", (coordinator.solar_plan or {}).get("feed_in", coordinator.contract.feed_in))
+        result = await coordinator.solar_check(plan)
+        if result is None:
+            raise ServiceValidationError("The solar check needs at least one finished billing cycle with hourly statistics")
+        return {"currency": coordinator.currency, **result}
+
     for name, handler, schema in (
         (SERVICE_CALCULATE, _calculate, CALCULATE_SCHEMA),
         (SERVICE_COMPARE, _compare, COMPARE_SCHEMA),
         (SERVICE_APPLIANCE, _appliance, APPLIANCE_SCHEMA),
         (SERVICE_EXPORT, _export, EXPORT_SCHEMA),
+        (SERVICE_SOLAR, _solar, SOLAR_SCHEMA),
     ):
         hass.services.async_register(DOMAIN, name, handler, schema=schema, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(

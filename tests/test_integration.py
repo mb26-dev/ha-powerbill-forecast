@@ -6,7 +6,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -267,9 +267,13 @@ async def test_setup_dialog(hass: HomeAssistant) -> None:
     assert step["errors"] == {"export_entity": "same_entity"}
     step = await go(net_metering=False, budget=200)
     assert step["step_id"] == "compare"
-    step = await go(appliances=[METER], offers="Broken")
-    assert step["errors"] == {"appliances": "main_meter", "offers": "invalid_offers"}
+    step = await go(appliances=[METER], offers="Broken", runtime_appliances="climate.bedroom | many")
+    assert step["errors"] == {"appliances": "main_meter", "offers": "invalid_offers", "runtime_appliances": "invalid_runtime"}
     step = await go(offers="Flat | 0.12 | 5")
+    assert step["step_id"] == "solar"
+    step = await go(solar_kwp=5)
+    assert step["errors"] == {"solar_yield": "yield_required"}
+    step = await go()
     assert step["type"] is FlowResultType.CREATE_ENTRY and step["title"] == "Home"
     assert step["data"]["currency"] == "CAD" and "name" not in step["data"]
     await hass.async_block_till_done()
@@ -279,7 +283,7 @@ async def test_setup_dialog(hass: HomeAssistant) -> None:
 
     # change to a built-in tariff: the old prices, fees and the currency must disappear
     menu = await hass.config_entries.options.async_init(entry.entry_id)
-    assert menu["type"] is FlowResultType.MENU and menu["menu_options"] == ["meter", "prices", "charges", "extras", "compare"]
+    assert menu["type"] is FlowResultType.MENU and menu["menu_options"] == ["meter", "prices", "charges", "extras", "compare", "solar"]
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "meter"})
     step = await hass.config_entries.options.async_configure(
         menu["flow_id"], {"source_entity": METER, "meter_type": "lifetime", "tariff": "ca_on_tou", "reset_day": 1}
@@ -301,7 +305,7 @@ async def test_options_of_the_old_version(hass: HomeAssistant) -> None:
     await seed(hass, 40)
     entry = await start(hass, OLD)
     menu = await hass.config_entries.options.async_init(entry.entry_id)
-    assert menu["menu_options"] == ["meter", "charges", "extras", "compare"]
+    assert menu["menu_options"] == ["meter", "charges", "extras", "compare", "solar"]
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": "extras"})
     step = await hass.config_entries.options.async_configure(menu["flow_id"], {"net_metering": False, "budget": 1500})
     assert step["type"] is FlowResultType.CREATE_ENTRY
@@ -319,3 +323,161 @@ async def test_every_builtin_tariff_loads(hass: HomeAssistant) -> None:
         data = hass.states.get(f"sensor.t{number}_forecast_bill").attributes["card_data"]
         assert data["forecast_bill"]["total"] > 0, key
         assert await hass.config_entries.async_remove(entry.entry_id)
+
+
+CARD = "sensor.powerbill_forecast_forecast_bill"
+
+
+async def test_appliances_without_a_meter(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2026-11-20 03:00:00+00:00")
+    await seed(hass, 40)
+    hass.states.async_set("climate.bedroom", "cool", {"hvac_action": "cooling"})
+    hass.states.async_set("switch.pump", "off")
+    await async_wait_recording_done(hass)
+    lines = "climate.bedroom | 1200 | Bedroom AC\nswitch.pump | 750"
+    entry = await start(hass, {**OLD, "appliances": [EXPORT], "runtime_appliances": lines})
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+
+    async def later(minutes: int) -> dict:
+        freezer.tick(timedelta(minutes=minutes))
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        return {a["name"]: a for a in hass.states.get(CARD).attributes["card_data"]["appliances"]}
+
+    rows = await later(60)
+    assert rows["Bedroom AC"]["kwh"] == pytest.approx(1.2, abs=0.03) and rows["Bedroom AC"]["estimated"] is True
+    metered = next(r for r in rows.values() if r["entity"] == EXPORT)
+    assert metered["estimated"] is False
+    # the thermostat is still on, but the compressor stops: no more energy
+    hass.states.async_set("climate.bedroom", "cool", {"hvac_action": "idle"})
+    hass.states.async_set("switch.pump", "on")
+    await async_wait_recording_done(hass)
+    rows = await later(120)
+    assert rows["Bedroom AC"]["kwh"] == pytest.approx(1.2, abs=0.03)
+    pump = next(r for r in rows.values() if r["entity"] == "switch.pump")
+    assert pump["kwh"] == pytest.approx(1.5, abs=0.03)
+    # a restart: the running time is kept, the time in between comes from the recorder
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    freezer.tick(timedelta(minutes=60))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rows = {a["entity"]: a for a in hass.states.get(CARD).attributes["card_data"]["appliances"]}
+    assert rows["switch.pump"]["kwh"] == pytest.approx(2.25, abs=0.04)
+    assert min(r["kwh"] for r in rows.values()) >= 0
+    # an estimate can never be more than the measured consumption
+    hass.config_entries.async_update_entry(entry, options={**OLD, "runtime_appliances": "switch.pump | 90000"})
+    await hass.async_block_till_done()
+    data = hass.states.get(CARD).attributes["card_data"]
+    assert sum(a["kwh"] for a in data["appliances"]) == pytest.approx(data["kwh"], abs=0.02)
+    assert len([s for s in hass.states.async_all("sensor") if "cost" in s.entity_id]) == 1
+
+
+async def test_solar_check(hass: HomeAssistant) -> None:
+    await seed(hass)
+    hass.config.latitude, hass.config.longitude = 13.75, 100.5
+    await hass.config.async_set_time_zone("Asia/Bangkok")
+    solar = {"solar_kwp": 5, "solar_yield": 1400, "solar_price": 165000, "solar_battery": 0, "solar_feed_in": 2.2}
+    entry = await start(hass, {**OLD, **solar})
+    check = hass.states.get(CARD).attributes["card_data"]["solar_check"]
+    assert check["bills"] == 12 and check["before"] > check["after"] and 0 < check["self_sufficient"] < 60
+    assert check["production_kwh"] == pytest.approx(5 * 1400 / 12, rel=0.05)
+    assert check["saving"] == pytest.approx(check["before"] - check["after"], abs=0.02)
+    assert check["payback"] == pytest.approx(165000 / check["saving_year"], abs=0.1)
+    assert float(hass.states.get("sensor.powerbill_forecast_possible_saving_with_solar").state) == check["saving"]
+    battery = await ask(hass, "simulate_solar", kwp=5, yield_per_kwp=1400, battery=10)
+    assert battery["self_sufficient"] > check["self_sufficient"] and battery["payback"] is None and battery["currency"] == "THB"
+    nothing = await ask(hass, "simulate_solar", kwp=5, yield_per_kwp=1400, feed_in=0)
+    assert nothing["saving"] < check["saving"]
+    # without the size of a system there is no solar check
+    hass.config_entries.async_update_entry(entry, options=OLD)
+    await hass.async_block_till_done()
+    assert hass.states.get(CARD).attributes["card_data"]["solar_check"] is None
+    assert hass.states.get("sensor.powerbill_forecast_possible_saving_with_solar") is None
+
+
+async def rows_of(hass: HomeAssistant, entity: str, values: list[tuple], total: bool) -> None:
+    kind = StatisticMeanType.NONE if total else StatisticMeanType.ARITHMETIC
+    rows, added = [], 0.0
+    for when, value in values:
+        added += value
+        rows.append({"start": when, "state": added, "sum": added} if total else {"start": when, "mean": value, "min": value, "max": value})
+    async_import_statistics(
+        hass,
+        {"has_mean": not total, "mean_type": kind, "has_sum": total, "name": None, "source": "recorder", "statistic_id": entity,
+         "unit_of_measurement": "kWh" if total else "°C", "unit_class": "energy" if total else "temperature"},
+        rows,
+    )
+    await async_wait_recording_done(hass)
+
+
+async def house(hass: HomeAssistant, days: int, day_kwh, temperature=None) -> None:
+    """Hourly statistics with a consumption and a temperature per day (day 1 = yesterday)."""
+    midnight = dt_util.start_of_local_day()
+    kwh, temps = [], []
+    for back in range(days, 0, -1):
+        for hour in range(24):
+            when = dt_util.as_utc(midnight - timedelta(days=back)) + timedelta(hours=hour)
+            kwh.append((when, day_kwh(back, hour)))
+            if temperature:
+                temps.append((when, temperature(back)))
+    await rows_of(hass, METER, kwh, True)
+    if temperature:
+        await rows_of(hass, "sensor.outside", temps, False)
+        hass.states.async_set("sensor.outside", 30, {"unit_of_measurement": "°C", "device_class": "temperature"})
+    hass.states.async_set(METER, sum(v for _, v in kwh), {"unit_of_measurement": "kWh", "device_class": "energy", "state_class": "total_increasing"})
+
+
+async def test_unusual_consumption(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2026-11-20 19:00:00+00:00")
+    events = async_capture_events(hass, "powerbill_forecast_unusual_consumption")
+    await house(hass, 30, lambda back, hour: (0.2 if back > 3 else 0.3) + (0.6 if 8 <= hour < 20 else 0) * (2.2 if back == 1 else 1 + 0.05 * (back % 3)))
+    entry = await start(hass, OLD)
+    state = hass.states.get("binary_sensor.powerbill_forecast_unusual_consumption")
+    assert state.state == "on" and state.attributes["day"]["percent"] > 40 and state.attributes["base_load"]["alarm"] is True
+    assert float(hass.states.get("sensor.powerbill_forecast_base_load").state) == pytest.approx(300)
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+    assert len(events) == 1 and events[0].data["kinds"] == ["day", "base"]
+
+
+async def test_no_warning_in_the_first_two_weeks(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2026-11-20 19:00:00+00:00")
+    events = async_capture_events(hass, "powerbill_forecast_unusual_consumption")
+    await house(hass, 10, lambda back, hour: 5.0 if back == 1 else 0.3)
+    await start(hass, OLD)
+    assert hass.states.get("binary_sensor.powerbill_forecast_unusual_consumption").state == "unknown" and not events
+
+
+async def test_forecast_with_weather(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2026-11-28 19:00:00+00:00")
+
+    def warm(back: int) -> float:
+        return 27.0 + 4.0 * ((back // 5) % 3)
+
+    await house(hass, 80, lambda back, hour: (8 + 1.5 * (warm(back) - 25)) / 24, warm)
+    calls = []
+
+    async def forecast(call):
+        calls.append(call)
+        today = dt_util.start_of_local_day()
+        days = [{"datetime": (today + timedelta(days=i, hours=12)).isoformat(), "temperature": 40, "templow": 34} for i in range(7)]
+        return {"weather.home": {"forecast": days}}
+
+    hass.services.async_register("weather", "get_forecasts", forecast, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("weather.home", "sunny", {"temperature_unit": "°C"})
+    entry = await start(hass, {**OLD, "temperature_entity": "sensor.outside", "weather_entity": "weather.home"})
+    fc = hass.states.get(CARD).attributes["card_data"]["forecast"]
+    assert fc["weather"]["used"] is True and fc["weather"]["gain_percent"] >= 10
+    # nothing is known about the quality of this forecast yet, so the usual temperature is used
+    assert fc["weather"]["forecast_days"] == 0 and 27 <= fc["weather"]["temperature"] <= 35
+    # five days on which it was 6 degrees too high: the forecast is corrected by that
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    midnight = dt_util.start_of_local_day()
+    coordinator._saved["outlook"] = {(midnight - timedelta(days=b)).date().isoformat(): warm(b) + 6 for b in range(1, 7)}
+    await coordinator.async_refresh()
+    fc = hass.states.get(CARD).attributes["card_data"]["forecast"]
+    assert fc["weather"]["forecast_days"] == 7 and len(calls) == 1
+    # a sensor that says nothing about the consumption is not used
+    hass.config_entries.async_update_entry(entry, options={**OLD, "temperature_entity": "sensor.not_there"})
+    await hass.async_block_till_done()
+    assert hass.states.get(CARD).attributes["card_data"]["forecast"]["weather"]["used"] is False

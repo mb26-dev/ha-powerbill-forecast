@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budget pro Abrechnungszeitraum",
           "advance": "Monatlicher Abschlag",
+          "temperature_entity": "Außentemperatur",
+          "weather_entity": "Wettervorhersage",
           "export_entity": "Zähler für eingespeisten Solarstrom",
           "feed_in": "Einspeisevergütung pro kWh",
           "net_metering": "Verrechnung mit dem Verbrauch (Net Metering)",
@@ -80,6 +82,8 @@
           "co2_entity": "CO₂-Intensität aus Entität"
         },
         "data_description": {
+          "temperature_entity": "Ein Sensor mit Statistik. Die Prognose nutzt das Wetter erst, wenn ein Test mit deinen Daten zeigt, dass sie damit besser wird.",
+          "weather_entity": "Braucht eine Tagesvorhersage mit Höchst- und Tiefstwerten.",
           "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
           "co2": "Gramm CO₂ pro kWh deines Strommixes."
         }
@@ -89,11 +93,28 @@
         "description": "Alle Felder sind freiwillig.",
         "data": {
           "appliances": "Zähler einzelner Geräte",
+          "runtime_appliances": "Geräte ohne Zähler",
           "offers": "Andere Angebote zum Vergleichen"
         },
         "data_description": {
           "appliances": "Zum Beispiel Steckdosen mit Energiemessung. Die Karte zeigt, was jedes Gerät kostet; der Rest ist „Sonstiges“.",
+          "runtime_appliances": "Eins pro Zeile: Entität | durchschnittliche Watt | Name. Beispiel: climate.bedroom | 900 | Bedroom AC. Laufzeit x Leistung, wird als geschätzt angezeigt.",
           "offers": "Ein Angebot pro Zeile: Name | Preis oder Stufen | Monatsgebühr | Zeitfenster. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Steuern und Zuschlag bleiben wie in deinem Tarif."
+        }
+      },
+      "solar": {
+        "title": "Solar-Check",
+        "description": "Was würde eine Solaranlage sparen? Die Karte rechnet mit deinem echten Verbrauch jeder Stunde. Lass alles leer, wenn du das nicht brauchst.",
+        "data": {
+          "solar_kwp": "Größe der Solaranlage",
+          "solar_yield": "Jahresertrag pro kWp",
+          "solar_price": "Preis der Anlage",
+          "solar_battery": "Größe der Batterie",
+          "solar_feed_in": "Einspeisepreis pro kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh pro kWp und Jahr. Den Wert für deinen Ort findest du im Global Solar Atlas oder bei PVGIS.",
+          "solar_feed_in": "Was du für eingespeisten Strom bekommst. Leer = Einspeisepreis deines Tarifs."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler.",
       "main_meter": "Der Hauptzähler kann kein Gerät sein.",
       "invalid_offers": "Die Angebote konnten nicht gelesen werden. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY"
+      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY",
+      "invalid_runtime": "Die Geräte konnten nicht gelesen werden. Beispiel: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Bitte den Jahresertrag eintragen, zum Beispiel 1000."
     },
     "abort": {
       "already_configured": "Für diesen Stromzähler gibt es schon eine Prognose."
@@ -122,7 +145,8 @@
           "prices": "Preise deines Tarifs",
           "charges": "Gebühren und Steuern",
           "extras": "Budget, Solar und CO₂",
-          "compare": "Geräte und Tarif-Check"
+          "compare": "Geräte und Tarif-Check",
+          "solar": "Solar-Check"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budget pro Abrechnungszeitraum",
           "advance": "Monatlicher Abschlag",
+          "temperature_entity": "Außentemperatur",
+          "weather_entity": "Wettervorhersage",
           "export_entity": "Zähler für eingespeisten Solarstrom",
           "feed_in": "Einspeisevergütung pro kWh",
           "net_metering": "Verrechnung mit dem Verbrauch (Net Metering)",
@@ -202,6 +228,8 @@
           "co2_entity": "CO₂-Intensität aus Entität"
         },
         "data_description": {
+          "temperature_entity": "Ein Sensor mit Statistik. Die Prognose nutzt das Wetter erst, wenn ein Test mit deinen Daten zeigt, dass sie damit besser wird.",
+          "weather_entity": "Braucht eine Tagesvorhersage mit Höchst- und Tiefstwerten.",
           "net_metering": "Eingespeiste Energie wird vom Verbrauch abgezogen; nur der Überschuss wird vergütet.",
           "co2": "Gramm CO₂ pro kWh deines Strommixes."
         }
@@ -211,11 +239,28 @@
         "description": "Alle Felder sind freiwillig.",
         "data": {
           "appliances": "Zähler einzelner Geräte",
+          "runtime_appliances": "Geräte ohne Zähler",
           "offers": "Andere Angebote zum Vergleichen"
         },
         "data_description": {
           "appliances": "Zum Beispiel Steckdosen mit Energiemessung. Die Karte zeigt, was jedes Gerät kostet; der Rest ist „Sonstiges“.",
+          "runtime_appliances": "Eins pro Zeile: Entität | durchschnittliche Watt | Name. Beispiel: climate.bedroom | 900 | Bedroom AC. Laufzeit x Leistung, wird als geschätzt angezeigt.",
           "offers": "Ein Angebot pro Zeile: Name | Preis oder Stufen | Monatsgebühr | Zeitfenster. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Steuern und Zuschlag bleiben wie in deinem Tarif."
+        }
+      },
+      "solar": {
+        "title": "Solar-Check",
+        "description": "Was würde eine Solaranlage sparen? Die Karte rechnet mit deinem echten Verbrauch jeder Stunde. Lass alles leer, wenn du das nicht brauchst.",
+        "data": {
+          "solar_kwp": "Größe der Solaranlage",
+          "solar_yield": "Jahresertrag pro kWp",
+          "solar_price": "Preis der Anlage",
+          "solar_battery": "Größe der Batterie",
+          "solar_feed_in": "Einspeisepreis pro kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh pro kWp und Jahr. Den Wert für deinen Ort findest du im Global Solar Atlas oder bei PVGIS.",
+          "solar_feed_in": "Was du für eingespeisten Strom bekommst. Leer = Einspeisepreis deines Tarifs."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Verbrauch und Einspeisung brauchen verschiedene Zähler.",
       "main_meter": "Der Hauptzähler kann kein Gerät sein.",
       "invalid_offers": "Die Angebote konnten nicht gelesen werden. Beispiel: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY"
+      "invalid_holidays": "Dieses Land oder diese Region ist unbekannt. Beispiele: TH, DE-BY",
+      "invalid_runtime": "Die Geräte konnten nicht gelesen werden. Beispiel: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Bitte den Jahresertrag eintragen, zum Beispiel 1000."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Kosten {appliance}"
+      },
+      "solar_saving": {
+        "name": "Mögliche Ersparnis mit Solar"
+      },
+      "base_load": {
+        "name": "Grundlast"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Spitzenpreis"
+      },
+      "unusual_consumption": {
+        "name": "Ungewöhnlicher Verbrauch"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Solar simulieren",
+      "description": "Wie hoch wären die letzten Rechnungen mit Solaranlage und Batterie gewesen?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welche Prognose. Nicht nötig, wenn du nur eine hast."
+        },
+        "kwp": {
+          "name": "Größe",
+          "description": "Größe der Solaranlage in kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Ertrag",
+          "description": "Jahresertrag in kWh pro kWp an deinem Ort."
+        },
+        "battery": {
+          "name": "Batterie",
+          "description": "Nutzbare Kapazität in kWh. 0 = keine Batterie."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der ganzen Anlage, für die Amortisation."
+        },
+        "feed_in": {
+          "name": "Einspeisepreis",
+          "description": "Pro eingespeister kWh. Leer = wie eingestellt."
         }
       }
     }

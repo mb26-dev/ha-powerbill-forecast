@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import PowerbillCoordinator
-from .entity import device_info
+from .entity import device_info, remove_unused
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -26,7 +26,14 @@ class PowerbillBinaryDescription(BinarySensorEntityDescription):
     """Describes one warning."""
 
     value_fn: Callable[[dict[str, Any]], bool | None]
+    attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
     enabled_fn: Callable[[PowerbillCoordinator], bool]
+
+
+def _unusual(d: dict[str, Any]) -> bool | None:
+    """Unknown until there are two weeks of history."""
+    found = d["unusual"]
+    return found["alarm"] if found["day"] or found["base"] else None
 
 
 BINARY_SENSORS: tuple[PowerbillBinaryDescription, ...] = (
@@ -49,12 +56,22 @@ BINARY_SENSORS: tuple[PowerbillBinaryDescription, ...] = (
         value_fn=lambda d: None if d.get("window_level") is None else d["window_level"] == 2,
         enabled_fn=lambda c: bool(c.contract.windows),
     ),
+    PowerbillBinaryDescription(
+        key="unusual_consumption",
+        icon="mdi:chart-line-variant",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=_unusual,
+        attrs_fn=lambda d: {"date": d["unusual"]["date"], "day": d["unusual"]["day"], "base_load": d["unusual"]["base"]},
+        enabled_fn=lambda c: True,
+    ),
 )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator: PowerbillCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(PowerbillBinarySensor(coordinator, entry, d) for d in BINARY_SENSORS if d.enabled_fn(coordinator))
+    sensors = [PowerbillBinarySensor(coordinator, entry, d) for d in BINARY_SENSORS if d.enabled_fn(coordinator)]
+    remove_unused(hass, entry, "binary_sensor", {s.unique_id for s in sensors})
+    async_add_entities(sensors)
 
 
 class PowerbillBinarySensor(CoordinatorEntity[PowerbillCoordinator], BinarySensorEntity):
@@ -73,3 +90,8 @@ class PowerbillBinarySensor(CoordinatorEntity[PowerbillCoordinator], BinarySenso
     @property
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.coordinator.data) if self.coordinator.data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        attrs = self.entity_description.attrs_fn
+        return attrs(self.coordinator.data) if attrs and self.coordinator.data else None

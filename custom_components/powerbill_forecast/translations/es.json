@@ -73,6 +73,8 @@
         "data": {
           "budget": "Presupuesto por periodo",
           "advance": "Pago a cuenta mensual",
+          "temperature_entity": "Temperatura exterior",
+          "weather_entity": "Previsión del tiempo",
           "export_entity": "Contador de energía solar vertida",
           "feed_in": "Precio de los excedentes por kWh",
           "net_metering": "Balance neto",
@@ -80,6 +82,8 @@
           "co2_entity": "Intensidad de CO₂ desde una entidad"
         },
         "data_description": {
+          "temperature_entity": "Un sensor con estadísticas. La previsión usa el tiempo solo si una prueba con tus datos demuestra que mejora.",
+          "weather_entity": "Necesita una previsión diaria con máximas y mínimas.",
           "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
           "co2": "Gramos de CO₂ por kWh de tu electricidad."
         }
@@ -89,11 +93,28 @@
         "description": "Todos los campos son opcionales.",
         "data": {
           "appliances": "Contadores de aparatos individuales",
+          "runtime_appliances": "Aparatos sin contador",
           "offers": "Otras ofertas para comparar"
         },
         "data_description": {
           "appliances": "Por ejemplo, enchufes con medición de energía. La tarjeta muestra lo que cuesta cada aparato; el resto es «Otros».",
+          "runtime_appliances": "Uno por línea: entidad | vatios medios | nombre. Ejemplo: climate.bedroom | 900 | Bedroom AC. Tiempo de uso x potencia, se muestra como estimado.",
           "offers": "Una oferta por línea: nombre | precio o tramos | cuota mensual | franjas horarias. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Los impuestos y el recargo son los de tu tarifa."
+        }
+      },
+      "solar": {
+        "title": "Análisis solar",
+        "description": "¿Cuánto ahorraría una instalación solar? La tarjeta lo calcula con tu consumo real de cada hora. Déjalo vacío si no lo necesitas.",
+        "data": {
+          "solar_kwp": "Tamaño de la instalación solar",
+          "solar_yield": "Producción anual por kWp",
+          "solar_price": "Precio de la instalación",
+          "solar_battery": "Tamaño de la batería",
+          "solar_feed_in": "Precio de vertido por kWh"
+        },
+        "data_description": {
+          "solar_yield": "En kWh por kWp y año. Consulta tu lugar en Global Solar Atlas o PVGIS.",
+          "solar_feed_in": "Lo que recibes por la energía vertida. Vacío = el precio de tu tarifa."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "El consumo y los excedentes necesitan contadores distintos.",
       "main_meter": "El contador principal no puede ser un aparato.",
       "invalid_offers": "No se pudieron leer las ofertas. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY"
+      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY",
+      "invalid_runtime": "No se pudieron leer los aparatos. Ejemplo: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Introduce la producción anual, por ejemplo 1500."
     },
     "abort": {
       "already_configured": "Este contador ya tiene una previsión."
@@ -122,7 +145,8 @@
           "prices": "Precios de tu tarifa",
           "charges": "Cuotas e impuestos",
           "extras": "Presupuesto, solar y CO₂",
-          "compare": "Aparatos y comparación de tarifas"
+          "compare": "Aparatos y comparación de tarifas",
+          "solar": "Análisis solar"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Presupuesto por periodo",
           "advance": "Pago a cuenta mensual",
+          "temperature_entity": "Temperatura exterior",
+          "weather_entity": "Previsión del tiempo",
           "export_entity": "Contador de energía solar vertida",
           "feed_in": "Precio de los excedentes por kWh",
           "net_metering": "Balance neto",
@@ -202,6 +228,8 @@
           "co2_entity": "Intensidad de CO₂ desde una entidad"
         },
         "data_description": {
+          "temperature_entity": "Un sensor con estadísticas. La previsión usa el tiempo solo si una prueba con tus datos demuestra que mejora.",
+          "weather_entity": "Necesita una previsión diaria con máximas y mínimas.",
           "net_metering": "La energía vertida se descuenta del consumo; solo se paga el excedente.",
           "co2": "Gramos de CO₂ por kWh de tu electricidad."
         }
@@ -211,11 +239,28 @@
         "description": "Todos los campos son opcionales.",
         "data": {
           "appliances": "Contadores de aparatos individuales",
+          "runtime_appliances": "Aparatos sin contador",
           "offers": "Otras ofertas para comparar"
         },
         "data_description": {
           "appliances": "Por ejemplo, enchufes con medición de energía. La tarjeta muestra lo que cuesta cada aparato; el resto es «Otros».",
+          "runtime_appliances": "Uno por línea: entidad | vatios medios | nombre. Ejemplo: climate.bedroom | 900 | Bedroom AC. Tiempo de uso x potencia, se muestra como estimado.",
           "offers": "Una oferta por línea: nombre | precio o tramos | cuota mensual | franjas horarias. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Los impuestos y el recargo son los de tu tarifa."
+        }
+      },
+      "solar": {
+        "title": "Análisis solar",
+        "description": "¿Cuánto ahorraría una instalación solar? La tarjeta lo calcula con tu consumo real de cada hora. Déjalo vacío si no lo necesitas.",
+        "data": {
+          "solar_kwp": "Tamaño de la instalación solar",
+          "solar_yield": "Producción anual por kWp",
+          "solar_price": "Precio de la instalación",
+          "solar_battery": "Tamaño de la batería",
+          "solar_feed_in": "Precio de vertido por kWh"
+        },
+        "data_description": {
+          "solar_yield": "En kWh por kWp y año. Consulta tu lugar en Global Solar Atlas o PVGIS.",
+          "solar_feed_in": "Lo que recibes por la energía vertida. Vacío = el precio de tu tarifa."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "El consumo y los excedentes necesitan contadores distintos.",
       "main_meter": "El contador principal no puede ser un aparato.",
       "invalid_offers": "No se pudieron leer las ofertas. Ejemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY"
+      "invalid_holidays": "País o región desconocidos. Ejemplos: TH, DE-BY",
+      "invalid_runtime": "No se pudieron leer los aparatos. Ejemplo: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Introduce la producción anual, por ejemplo 1500."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Coste de {appliance}"
+      },
+      "solar_saving": {
+        "name": "Ahorro posible con solar"
+      },
+      "base_load": {
+        "name": "Consumo base"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Precio punta"
+      },
+      "unusual_consumption": {
+        "name": "Consumo inusual"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Qué previsión. Opcional si solo tienes una."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Simular solar",
+      "description": "¿Cómo habrían sido las últimas facturas con instalación solar y batería?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qué previsión. Opcional si solo tienes una."
+        },
+        "kwp": {
+          "name": "Tamaño",
+          "description": "Tamaño de la instalación solar en kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Producción",
+          "description": "Producción anual en kWh por kWp en tu lugar."
+        },
+        "battery": {
+          "name": "Batería",
+          "description": "Capacidad útil en kWh. 0 = sin batería."
+        },
+        "price": {
+          "name": "Precio",
+          "description": "Precio de toda la instalación, para la amortización."
+        },
+        "feed_in": {
+          "name": "Precio de vertido",
+          "description": "Por kWh vertido. Vacío = como está configurado."
         }
       }
     }

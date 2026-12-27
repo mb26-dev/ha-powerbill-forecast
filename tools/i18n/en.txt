@@ -102,6 +102,23 @@ e_tip: Show saving tip
 e_check: Show tariff check
 e_appliances: Show appliances
 e_history: Show billing history
+solar_check: Solar check
+solar_save: Would save about
+per_bill: per bill
+solar_today: Today
+with_solar: With solar
+payback: Pays off in
+years: {n} years
+over_years: over 50 years
+own_use: Own use
+autark: Self-sufficient
+solar_basis: Estimate, bills used: {n}
+battery: battery
+al_day: Yesterday {p} more than usual
+al_base: Base load is rising
+wx: Forecast uses the weather
+e_solar: Show solar check
+e_alert: Show warnings
 [months]
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 January February March April May June July August September October November December
@@ -245,3 +262,29 @@ e.invalid_holidays: This country or region is unknown. Examples: TH, DE-BY
 sensor.tariff_saving: Possible saving with another tariff
 sensor.saving_tip: Saving tip
 sensor.appliance_cost: Cost {appliance}
+s.solar.title: Solar check
+s.solar.desc: What would a solar system save you? The card calculates it with your real consumption of every hour. Leave everything empty if you do not need it.
+n.runtime_appliances: Appliances without a meter
+n.temperature_entity: Outside temperature
+n.weather_entity: Weather forecast
+n.solar_kwp: Size of the solar system
+n.solar_yield: Yearly yield per kWp
+n.solar_price: Price of the system
+n.solar_battery: Battery size
+n.solar_feed_in: Feed-in price per kWh
+d.runtime_appliances: One per line: entity | average watts | name. Example: climate.bedroom | 900 | Bedroom AC. Running time x power, shown as estimated.
+d.temperature_entity: A sensor with statistics. The forecast uses the weather only after a test with your own data shows that it gets better.
+d.weather_entity: Needs a daily forecast with highs and lows.
+d.solar_yield: In kWh per kWp and year. Look up your place in the Global Solar Atlas or PVGIS.
+d.solar_feed_in: What you get for exported energy. Empty = the feed-in price of your tariff.
+e.invalid_runtime: The appliances could not be read. Example: climate.bedroom | 900 | Bedroom AC
+e.yield_required: Please enter the yearly yield, for example 1300.
+sensor.solar_saving: Possible saving with solar
+sensor.base_load: Base load
+binary_sensor.unusual_consumption: Unusual consumption
+v.simulate_solar: Simulate solar | What would the last bills have been with a solar system and a battery?
+f.kwp: Size | Size of the solar system in kWp.
+f.yield_per_kwp: Yield | Yearly yield in kWh per kWp at your place.
+f.battery: Battery | Usable capacity in kWh. 0 = no battery.
+f.price: Price | Price of the whole system, for the payback time.
+f.feed_in: Feed-in price | Per exported kWh. Empty = as configured.

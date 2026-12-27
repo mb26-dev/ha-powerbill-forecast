@@ -24,8 +24,9 @@ STEPS = {
         "service_fee", "daily_fee", "vat", "currency", "ft_source", "ft_entity", "ft_value",
         "levy", "rebate", "credit", "minimum", "demand_rate",
     ),
-    "extras": ("budget", "advance", "export_entity", "feed_in", "net_metering", "co2", "co2_entity"),
-    "compare": ("appliances", "offers"),
+    "extras": ("budget", "advance", "temperature_entity", "weather_entity", "export_entity", "feed_in", "net_metering", "co2", "co2_entity"),
+    "compare": ("appliances", "runtime_appliances", "offers"),
+    "solar": ("solar_kwp", "solar_yield", "solar_price", "solar_battery", "solar_feed_in"),
 }
 SERVICES = {
     "build_report": ("config_entry_id", "cycle", "language"),
@@ -34,6 +35,7 @@ SERVICES = {
     "compare_tariffs": ("config_entry_id", "cycle", "tariffs", "custom"),
     "appliance_cost": ("config_entry_id", "power", "duration"),
     "export_history": ("config_entry_id",),
+    "simulate_solar": ("config_entry_id", "kwp", "yield_per_kwp", "battery", "price", "feed_in"),
 }
 
 

@@ -102,6 +102,23 @@ e_tip: Mostra il consiglio di risparmio
 e_check: Mostra il confronto tariffe
 e_appliances: Mostra gli elettrodomestici
 e_history: Mostra lo storico bollette
+solar_check: Verifica solare
+solar_save: Risparmieresti circa
+per_bill: a bolletta
+solar_today: Oggi
+with_solar: Con il solare
+payback: Si ripaga in
+years: {n} anni
+over_years: oltre 50 anni
+own_use: Autoconsumo
+autark: Autosufficienza
+solar_basis: Stima, bollette usate: {n}
+battery: batteria
+al_day: Ieri {p} in più del solito
+al_base: Il consumo di base aumenta
+wx: La previsione usa il meteo
+e_solar: Mostra la verifica solare
+e_alert: Mostra gli avvisi
 [months]
 gen feb mar apr mag giu lug ago set ott nov dic
 gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre
@@ -245,3 +262,29 @@ e.invalid_holidays: Paese o regione sconosciuti. Esempi: TH, DE-BY
 sensor.tariff_saving: Risparmio possibile con un'altra tariffa
 sensor.saving_tip: Consiglio di risparmio
 sensor.appliance_cost: Costo {appliance}
+s.solar.title: Verifica solare
+s.solar.desc: Quanto farebbe risparmiare un impianto solare? La scheda lo calcola con il tuo consumo reale di ogni ora. Lascia vuoto se non ti serve.
+n.runtime_appliances: Apparecchi senza contatore
+n.temperature_entity: Temperatura esterna
+n.weather_entity: Previsioni meteo
+n.solar_kwp: Potenza dell'impianto solare
+n.solar_yield: Produzione annua per kWp
+n.solar_price: Prezzo dell'impianto
+n.solar_battery: Capacità della batteria
+n.solar_feed_in: Prezzo di immissione per kWh
+d.runtime_appliances: Uno per riga: entità | watt medi | nome. Esempio: climate.bedroom | 900 | Bedroom AC. Tempo di funzionamento x potenza, mostrato come stimato.
+d.temperature_entity: Un sensore con statistiche. La previsione usa il meteo solo se una prova con i tuoi dati mostra che migliora.
+d.weather_entity: Serve una previsione giornaliera con massime e minime.
+d.solar_yield: In kWh per kWp all'anno. Cerca la tua località in Global Solar Atlas o PVGIS.
+d.solar_feed_in: Quanto ricevi per l'energia immessa. Vuoto = il prezzo della tua tariffa.
+e.invalid_runtime: Impossibile leggere gli apparecchi. Esempio: climate.bedroom | 900 | Bedroom AC
+e.yield_required: Inserisci la produzione annua, ad esempio 1300.
+sensor.solar_saving: Risparmio possibile con il solare
+sensor.base_load: Consumo di base
+binary_sensor.unusual_consumption: Consumo insolito
+v.simulate_solar: Simula il solare | Come sarebbero state le ultime bollette con un impianto solare e una batteria?
+f.kwp: Potenza | Potenza dell'impianto solare in kWp.
+f.yield_per_kwp: Produzione | Produzione annua in kWh per kWp nella tua località.
+f.battery: Batteria | Capacità utile in kWh. 0 = nessuna batteria.
+f.price: Prezzo | Prezzo dell'intero impianto, per il rientro.
+f.feed_in: Prezzo di immissione | Per kWh immesso. Vuoto = come configurato.

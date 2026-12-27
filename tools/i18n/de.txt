@@ -102,6 +102,23 @@ e_tip: Spartipp anzeigen
 e_check: Tarif-Check anzeigen
 e_appliances: Geräte anzeigen
 e_history: Rechnungsverlauf anzeigen
+solar_check: Solar-Check
+solar_save: Würde etwa sparen
+per_bill: pro Rechnung
+solar_today: Heute
+with_solar: Mit Solar
+payback: Bezahlt nach
+years: {n} Jahren
+over_years: über 50 Jahren
+own_use: Eigenverbrauch
+autark: Autarkie
+solar_basis: Schätzung, Rechnungen: {n}
+battery: Batterie
+al_day: Gestern {p} mehr als sonst
+al_base: Grundlast steigt
+wx: Prognose nutzt das Wetter
+e_solar: Solar-Check anzeigen
+e_alert: Warnungen anzeigen
 [months]
 Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.
 Januar Februar März April Mai Juni Juli August September Oktober November Dezember
@@ -245,3 +262,29 @@ e.invalid_holidays: Dieses Land oder diese Region ist unbekannt. Beispiele: TH, 
 sensor.tariff_saving: Mögliche Ersparnis mit anderem Tarif
 sensor.saving_tip: Spartipp
 sensor.appliance_cost: Kosten {appliance}
+s.solar.title: Solar-Check
+s.solar.desc: Was würde eine Solaranlage sparen? Die Karte rechnet mit deinem echten Verbrauch jeder Stunde. Lass alles leer, wenn du das nicht brauchst.
+n.runtime_appliances: Geräte ohne Zähler
+n.temperature_entity: Außentemperatur
+n.weather_entity: Wettervorhersage
+n.solar_kwp: Größe der Solaranlage
+n.solar_yield: Jahresertrag pro kWp
+n.solar_price: Preis der Anlage
+n.solar_battery: Größe der Batterie
+n.solar_feed_in: Einspeisepreis pro kWh
+d.runtime_appliances: Eins pro Zeile: Entität | durchschnittliche Watt | Name. Beispiel: climate.bedroom | 900 | Bedroom AC. Laufzeit x Leistung, wird als geschätzt angezeigt.
+d.temperature_entity: Ein Sensor mit Statistik. Die Prognose nutzt das Wetter erst, wenn ein Test mit deinen Daten zeigt, dass sie damit besser wird.
+d.weather_entity: Braucht eine Tagesvorhersage mit Höchst- und Tiefstwerten.
+d.solar_yield: In kWh pro kWp und Jahr. Den Wert für deinen Ort findest du im Global Solar Atlas oder bei PVGIS.
+d.solar_feed_in: Was du für eingespeisten Strom bekommst. Leer = Einspeisepreis deines Tarifs.
+e.invalid_runtime: Die Geräte konnten nicht gelesen werden. Beispiel: climate.bedroom | 900 | Bedroom AC
+e.yield_required: Bitte den Jahresertrag eintragen, zum Beispiel 1000.
+sensor.solar_saving: Mögliche Ersparnis mit Solar
+sensor.base_load: Grundlast
+binary_sensor.unusual_consumption: Ungewöhnlicher Verbrauch
+v.simulate_solar: Solar simulieren | Wie hoch wären die letzten Rechnungen mit Solaranlage und Batterie gewesen?
+f.kwp: Größe | Größe der Solaranlage in kWp.
+f.yield_per_kwp: Ertrag | Jahresertrag in kWh pro kWp an deinem Ort.
+f.battery: Batterie | Nutzbare Kapazität in kWh. 0 = keine Batterie.
+f.price: Preis | Preis der ganzen Anlage, für die Amortisation.
+f.feed_in: Einspeisepreis | Pro eingespeister kWh. Leer = wie eingestellt.

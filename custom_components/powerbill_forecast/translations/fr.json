@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budget par période",
           "advance": "Mensualité",
+          "temperature_entity": "Température extérieure",
+          "weather_entity": "Prévisions météo",
           "export_entity": "Compteur d'énergie solaire injectée",
           "feed_in": "Prix de rachat par kWh",
           "net_metering": "Compensation (net metering)",
@@ -80,6 +82,8 @@
           "co2_entity": "Intensité CO₂ depuis une entité"
         },
         "data_description": {
+          "temperature_entity": "Un capteur avec statistiques. La prévision n'utilise la météo que si un test avec vos données montre qu'elle s'améliore.",
+          "weather_entity": "Nécessite une prévision journalière avec maximales et minimales.",
           "net_metering": "L'énergie injectée est déduite de la consommation ; seul l'excédent est payé.",
           "co2": "Grammes de CO₂ par kWh de votre électricité."
         }
@@ -89,11 +93,28 @@
         "description": "Tous les champs sont facultatifs.",
         "data": {
           "appliances": "Compteurs des appareils",
+          "runtime_appliances": "Appareils sans compteur",
           "offers": "Autres offres à comparer"
         },
         "data_description": {
           "appliances": "Par exemple des prises avec mesure d'énergie. La carte montre le coût de chaque appareil ; le reste est « Autres ».",
+          "runtime_appliances": "Un par ligne : entité | watts moyens | nom. Exemple : climate.bedroom | 900 | Bedroom AC. Durée x puissance, affiché comme estimé.",
           "offers": "Une offre par ligne : nom | prix ou tranches | abonnement mensuel | plages horaires. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Les taxes et le supplément restent ceux de votre tarif."
+        }
+      },
+      "solar": {
+        "title": "Bilan solaire",
+        "description": "Combien économiserait une installation solaire ? La carte le calcule avec votre consommation réelle de chaque heure. Laissez vide si vous n'en avez pas besoin.",
+        "data": {
+          "solar_kwp": "Taille de l'installation solaire",
+          "solar_yield": "Production annuelle par kWc",
+          "solar_price": "Prix de l'installation",
+          "solar_battery": "Taille de la batterie",
+          "solar_feed_in": "Prix de revente par kWh"
+        },
+        "data_description": {
+          "solar_yield": "En kWh par kWc et par an. Cherchez votre lieu dans Global Solar Atlas ou PVGIS.",
+          "solar_feed_in": "Ce que vous recevez pour l'énergie injectée. Vide = le prix de votre tarif."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "La consommation et l'injection ont besoin de compteurs différents.",
       "main_meter": "Le compteur principal ne peut pas être un appareil.",
       "invalid_offers": "Les offres n'ont pas pu être lues. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY"
+      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY",
+      "invalid_runtime": "Les appareils n'ont pas pu être lus. Exemple : climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Veuillez saisir la production annuelle, par exemple 1200."
     },
     "abort": {
       "already_configured": "Ce compteur a déjà une prévision."
@@ -122,7 +145,8 @@
           "prices": "Prix de votre tarif",
           "charges": "Frais et taxes",
           "extras": "Budget, solaire et CO₂",
-          "compare": "Appareils et comparaison des tarifs"
+          "compare": "Appareils et comparaison des tarifs",
+          "solar": "Bilan solaire"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budget par période",
           "advance": "Mensualité",
+          "temperature_entity": "Température extérieure",
+          "weather_entity": "Prévisions météo",
           "export_entity": "Compteur d'énergie solaire injectée",
           "feed_in": "Prix de rachat par kWh",
           "net_metering": "Compensation (net metering)",
@@ -202,6 +228,8 @@
           "co2_entity": "Intensité CO₂ depuis une entité"
         },
         "data_description": {
+          "temperature_entity": "Un capteur avec statistiques. La prévision n'utilise la météo que si un test avec vos données montre qu'elle s'améliore.",
+          "weather_entity": "Nécessite une prévision journalière avec maximales et minimales.",
           "net_metering": "L'énergie injectée est déduite de la consommation ; seul l'excédent est payé.",
           "co2": "Grammes de CO₂ par kWh de votre électricité."
         }
@@ -211,11 +239,28 @@
         "description": "Tous les champs sont facultatifs.",
         "data": {
           "appliances": "Compteurs des appareils",
+          "runtime_appliances": "Appareils sans compteur",
           "offers": "Autres offres à comparer"
         },
         "data_description": {
           "appliances": "Par exemple des prises avec mesure d'énergie. La carte montre le coût de chaque appareil ; le reste est « Autres ».",
+          "runtime_appliances": "Un par ligne : entité | watts moyens | nom. Exemple : climate.bedroom | 900 | Bedroom AC. Durée x puissance, affiché comme estimé.",
           "offers": "Une offre par ligne : nom | prix ou tranches | abonnement mensuel | plages horaires. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Les taxes et le supplément restent ceux de votre tarif."
+        }
+      },
+      "solar": {
+        "title": "Bilan solaire",
+        "description": "Combien économiserait une installation solaire ? La carte le calcule avec votre consommation réelle de chaque heure. Laissez vide si vous n'en avez pas besoin.",
+        "data": {
+          "solar_kwp": "Taille de l'installation solaire",
+          "solar_yield": "Production annuelle par kWc",
+          "solar_price": "Prix de l'installation",
+          "solar_battery": "Taille de la batterie",
+          "solar_feed_in": "Prix de revente par kWh"
+        },
+        "data_description": {
+          "solar_yield": "En kWh par kWc et par an. Cherchez votre lieu dans Global Solar Atlas ou PVGIS.",
+          "solar_feed_in": "Ce que vous recevez pour l'énergie injectée. Vide = le prix de votre tarif."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "La consommation et l'injection ont besoin de compteurs différents.",
       "main_meter": "Le compteur principal ne peut pas être un appareil.",
       "invalid_offers": "Les offres n'ont pas pu être lues. Exemple : Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY"
+      "invalid_holidays": "Pays ou région inconnus. Exemples : TH, DE-BY",
+      "invalid_runtime": "Les appareils n'ont pas pu être lus. Exemple : climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Veuillez saisir la production annuelle, par exemple 1200."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Coût {appliance}"
+      },
+      "solar_saving": {
+        "name": "Économie possible avec le solaire"
+      },
+      "base_load": {
+        "name": "Consommation de base"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Prix de pointe"
+      },
+      "unusual_consumption": {
+        "name": "Consommation inhabituelle"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Quelle prévision. Facultatif si vous n'en avez qu'une."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Simuler le solaire",
+      "description": "Quelles auraient été les dernières factures avec une installation solaire et une batterie ?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Quelle prévision. Facultatif si vous n'en avez qu'une."
+        },
+        "kwp": {
+          "name": "Taille",
+          "description": "Taille de l'installation solaire en kWc."
+        },
+        "yield_per_kwp": {
+          "name": "Production",
+          "description": "Production annuelle en kWh par kWc chez vous."
+        },
+        "battery": {
+          "name": "Batterie",
+          "description": "Capacité utile en kWh. 0 = pas de batterie."
+        },
+        "price": {
+          "name": "Prix",
+          "description": "Prix de toute l'installation, pour l'amortissement."
+        },
+        "feed_in": {
+          "name": "Prix de revente",
+          "description": "Par kWh injecté. Vide = comme configuré."
         }
       }
     }

@@ -8,7 +8,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback, valid_entity_id
 from homeassistant.helpers import selector
 
 from .calendar_days import holiday_dates
@@ -38,15 +38,23 @@ from .const import (
     CONF_PRICE_ENTITY,
     CONF_REBATE,
     CONF_RESET_DAY,
+    CONF_RUNTIME,
     CONF_SEASON_MONTHS,
     CONF_SEASON_TIERS,
     CONF_SERVICE_FEE,
+    CONF_SOLAR_BATTERY,
+    CONF_SOLAR_FEED_IN,
+    CONF_SOLAR_KWP,
+    CONF_SOLAR_PRICE,
+    CONF_SOLAR_YIELD,
     CONF_SOURCE,
     CONF_TARIFF,
+    CONF_TEMPERATURE,
     CONF_TIER_BASIS,
     CONF_TIER_MODE,
     CONF_TIERS,
     CONF_VAT,
+    CONF_WEATHER,
     CONF_WINDOWS,
     DEFAULT_NAME,
     DEFAULT_RESET_DAY,
@@ -57,6 +65,7 @@ from .const import (
     METER_CYCLE,
     METER_LIFETIME,
 )
+from .insight import parse_runtime
 from .tariff import (
     BASIS_CYCLE,
     BASIS_DAY,
@@ -79,6 +88,7 @@ STEP_PRICES = "prices"
 STEP_CHARGES = "charges"
 STEP_EXTRAS = "extras"
 STEP_COMPARE = "compare"
+STEP_SOLAR = "solar"
 
 FIELDS: dict[str, tuple[str, ...]] = {
     STEP_METER: (CONF_SOURCE, CONF_METER_TYPE, CONF_TARIFF, CONF_RESET_DAY, CONF_CYCLE_MONTHS, CONF_ANCHOR_MONTH),
@@ -91,9 +101,11 @@ FIELDS: dict[str, tuple[str, ...]] = {
         CONF_LEVY, CONF_REBATE, CONF_CREDIT, CONF_MINIMUM, CONF_DEMAND_RATE,
     ),
     STEP_EXTRAS: (
-        CONF_BUDGET, CONF_ADVANCE, CONF_EXPORT_ENTITY, CONF_FEED_IN, CONF_NET_METERING, CONF_CO2, CONF_CO2_ENTITY,
+        CONF_BUDGET, CONF_ADVANCE, CONF_TEMPERATURE, CONF_WEATHER, CONF_EXPORT_ENTITY, CONF_FEED_IN, CONF_NET_METERING,
+        CONF_CO2, CONF_CO2_ENTITY,
     ),
-    STEP_COMPARE: (CONF_APPLIANCES, CONF_OFFERS),
+    STEP_COMPARE: (CONF_APPLIANCES, CONF_RUNTIME, CONF_OFFERS),
+    STEP_SOLAR: (CONF_SOLAR_KWP, CONF_SOLAR_YIELD, CONF_SOLAR_PRICE, CONF_SOLAR_BATTERY, CONF_SOLAR_FEED_IN),
 }
 
 _CURRENCY = re.compile(r"[A-Z]{3}")  # ISO 4217 code
@@ -207,16 +219,25 @@ def _schema(hass: HomeAssistant, step: str, values: dict[str, Any], with_name: b
     elif step == STEP_EXTRAS:
         fields[opt(CONF_BUDGET)] = _number(0, 1000000000)
         fields[opt(CONF_ADVANCE)] = _number(0, 1000000000)
+        fields[opt(CONF_TEMPERATURE)] = _entity("sensor", device_class="temperature")
+        fields[opt(CONF_WEATHER)] = _entity("weather")
         fields[opt(CONF_EXPORT_ENTITY)] = _entity("sensor", device_class="energy")
         fields[opt(CONF_FEED_IN)] = _number(-100000, 100000)
         fields[vol.Required(CONF_NET_METERING, default=bool(values.get(CONF_NET_METERING)))] = selector.BooleanSelector()
         fields[opt(CONF_CO2)] = _number(0, 5000, "g/kWh")
         fields[opt(CONF_CO2_ENTITY)] = _entity("sensor")
-    else:
+    elif step == STEP_COMPARE:
         fields[opt(CONF_APPLIANCES)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain="sensor", device_class="energy", multiple=True)
         )
+        fields[opt(CONF_RUNTIME)] = _LINES
         fields[opt(CONF_OFFERS)] = _LINES
+    else:
+        fields[opt(CONF_SOLAR_KWP)] = _number(0.1, 1000, "kWp")
+        fields[opt(CONF_SOLAR_YIELD)] = _number(300, 2500, "kWh/kWp")
+        fields[opt(CONF_SOLAR_PRICE)] = _number(0, 10000000000)
+        fields[opt(CONF_SOLAR_BATTERY)] = _number(0, 10000, "kWh")
+        fields[opt(CONF_SOLAR_FEED_IN)] = _number(-100000, 100000)
     return vol.Schema(fields)
 
 
@@ -281,11 +302,18 @@ def _merge(step: str, saved: dict[str, Any], user_input: dict[str, Any]) -> tupl
     elif step == STEP_COMPARE:
         if saved.get(CONF_SOURCE) in data.get(CONF_APPLIANCES, []):
             errors[CONF_APPLIANCES] = "main_meter"
+        if data.get(CONF_RUNTIME):
+            try:
+                parse_runtime(data[CONF_RUNTIME], valid_entity_id)
+            except ValueError:
+                errors[CONF_RUNTIME] = "invalid_runtime"
         if data.get(CONF_OFFERS):
             try:
                 parse_offers(data[CONF_OFFERS])
             except ValueError:
                 errors[CONF_OFFERS] = "invalid_offers"
+    elif step == STEP_SOLAR and data.get(CONF_SOLAR_KWP) and not data.get(CONF_SOLAR_YIELD):
+        errors[CONF_SOLAR_YIELD] = "yield_required"
     return merged, errors
 
 
@@ -318,7 +346,7 @@ class PowerbillConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._config = merged
                 return True, None
         schema = _schema(self.hass, step, values, with_name=form == "user")
-        return False, self.async_show_form(step_id=form, data_schema=schema, errors=errors, last_step=step == STEP_COMPARE)
+        return False, self.async_show_form(step_id=form, data_schema=schema, errors=errors, last_step=step == STEP_SOLAR)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         done, form = await self._step(STEP_METER, "user", user_input)
@@ -342,6 +370,10 @@ class PowerbillConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_compare(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         done, form = await self._step(STEP_COMPARE, STEP_COMPARE, user_input)
+        return await self.async_step_solar() if done else form
+
+    async def async_step_solar(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        done, form = await self._step(STEP_SOLAR, STEP_SOLAR, user_input)
         if not done:
             return form
         title = self._config.pop(CONF_NAME, DEFAULT_NAME)
@@ -365,7 +397,7 @@ class PowerbillOptionsFlow(OptionsFlow):
         return self._changed or dict(entry.options or entry.data)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        steps = [STEP_METER, STEP_CHARGES, STEP_EXTRAS, STEP_COMPARE]
+        steps = [STEP_METER, STEP_CHARGES, STEP_EXTRAS, STEP_COMPARE, STEP_SOLAR]
         if self._current.get(CONF_TARIFF) == CUSTOM:
             steps.insert(1, STEP_PRICES)
         return self.async_show_menu(step_id="init", menu_options=steps)
@@ -400,3 +432,6 @@ class PowerbillOptionsFlow(OptionsFlow):
 
     async def async_step_compare(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._step(STEP_COMPARE, user_input)
+
+    async def async_step_solar(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._step(STEP_SOLAR, user_input)

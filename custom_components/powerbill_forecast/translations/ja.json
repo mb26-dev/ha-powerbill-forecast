@@ -73,6 +73,8 @@
         "data": {
           "budget": "請求期間の予算",
           "advance": "毎月の前払い額",
+          "temperature_entity": "外気温",
+          "weather_entity": "天気予報",
           "export_entity": "売電メーター",
           "feed_in": "1 kWh あたりの売電単価",
           "net_metering": "ネットメータリング",
@@ -80,6 +82,8 @@
           "co2_entity": "CO₂ 排出係数のエンティティ"
         },
         "data_description": {
+          "temperature_entity": "統計のあるセンサー。あなたのデータで予測が良くなると確認できた場合だけ天気を使います。",
+          "weather_entity": "最高・最低気温のある日別予報が必要です。",
           "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
           "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
         }
@@ -89,11 +93,28 @@
         "description": "すべて任意です。",
         "data": {
           "appliances": "家電ごとのメーター",
+          "runtime_appliances": "メーターのない家電",
           "offers": "比較する他のプラン"
         },
         "data_description": {
           "appliances": "電力量を測れるスマートプラグなど。カードに家電ごとの料金を表示し、残りは「その他」になります。",
+          "runtime_appliances": "1行に1台: エンティティ | 平均ワット数 | 名前。例: climate.bedroom | 900 | Bedroom AC。運転時間 x 電力で計算し、推定として表示します。",
           "offers": "1行に1件: 名前 | 単価または段階 | 月額 | 時間帯。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22。税と調整額は現在のプランと同じです。"
+        }
+      },
+      "solar": {
+        "title": "太陽光チェック",
+        "description": "太陽光発電でどれだけ節約できるかを、実際の1時間ごとの使用量で計算します。不要なら空欄のままにしてください。",
+        "data": {
+          "solar_kwp": "太陽光発電の容量",
+          "solar_yield": "1kWpあたりの年間発電量",
+          "solar_price": "設備の価格",
+          "solar_battery": "蓄電池の容量",
+          "solar_feed_in": "売電単価(1kWh)"
+        },
+        "data_description": {
+          "solar_yield": "年間 kWh/kWp。お住まいの地域の値は Global Solar Atlas か PVGIS で調べられます。",
+          "solar_feed_in": "売電で受け取る単価。空欄 = 現在のプランの単価。"
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "使用量と売電には別々のメーターが必要です。",
       "main_meter": "メインのメーターは家電に選べません。",
       "invalid_offers": "プランを読み取れません。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY"
+      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY",
+      "invalid_runtime": "家電を読み取れません。例: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "年間発電量を入力してください。例: 1200"
     },
     "abort": {
       "already_configured": "このメーターの予測はすでにあります。"
@@ -122,7 +145,8 @@
           "prices": "料金プランの単価",
           "charges": "料金と税",
           "extras": "予算・太陽光・CO₂",
-          "compare": "家電と料金プラン比較"
+          "compare": "家電と料金プラン比較",
+          "solar": "太陽光チェック"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "請求期間の予算",
           "advance": "毎月の前払い額",
+          "temperature_entity": "外気温",
+          "weather_entity": "天気予報",
           "export_entity": "売電メーター",
           "feed_in": "1 kWh あたりの売電単価",
           "net_metering": "ネットメータリング",
@@ -202,6 +228,8 @@
           "co2_entity": "CO₂ 排出係数のエンティティ"
         },
         "data_description": {
+          "temperature_entity": "統計のあるセンサー。あなたのデータで予測が良くなると確認できた場合だけ天気を使います。",
+          "weather_entity": "最高・最低気温のある日別予報が必要です。",
           "net_metering": "売電量を使用量から差し引き、余剰分だけが支払われます。",
           "co2": "電力 1 kWh あたりの CO₂ (グラム)。"
         }
@@ -211,11 +239,28 @@
         "description": "すべて任意です。",
         "data": {
           "appliances": "家電ごとのメーター",
+          "runtime_appliances": "メーターのない家電",
           "offers": "比較する他のプラン"
         },
         "data_description": {
           "appliances": "電力量を測れるスマートプラグなど。カードに家電ごとの料金を表示し、残りは「その他」になります。",
+          "runtime_appliances": "1行に1台: エンティティ | 平均ワット数 | 名前。例: climate.bedroom | 900 | Bedroom AC。運転時間 x 電力で計算し、推定として表示します。",
           "offers": "1行に1件: 名前 | 単価または段階 | 月額 | 時間帯。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22。税と調整額は現在のプランと同じです。"
+        }
+      },
+      "solar": {
+        "title": "太陽光チェック",
+        "description": "太陽光発電でどれだけ節約できるかを、実際の1時間ごとの使用量で計算します。不要なら空欄のままにしてください。",
+        "data": {
+          "solar_kwp": "太陽光発電の容量",
+          "solar_yield": "1kWpあたりの年間発電量",
+          "solar_price": "設備の価格",
+          "solar_battery": "蓄電池の容量",
+          "solar_feed_in": "売電単価(1kWh)"
+        },
+        "data_description": {
+          "solar_yield": "年間 kWh/kWp。お住まいの地域の値は Global Solar Atlas か PVGIS で調べられます。",
+          "solar_feed_in": "売電で受け取る単価。空欄 = 現在のプランの単価。"
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "使用量と売電には別々のメーターが必要です。",
       "main_meter": "メインのメーターは家電に選べません。",
       "invalid_offers": "プランを読み取れません。例: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY"
+      "invalid_holidays": "国または地域が不明です。例: TH、DE-BY",
+      "invalid_runtime": "家電を読み取れません。例: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "年間発電量を入力してください。例: 1200"
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "{appliance} の料金"
+      },
+      "solar_saving": {
+        "name": "太陽光での節約見込み"
+      },
+      "base_load": {
+        "name": "ベース電力"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "ピーク単価"
+      },
+      "unusual_consumption": {
+        "name": "普段と違う使用量"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "対象の予測。1つだけの場合は省略できます。"
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "太陽光シミュレーション",
+      "description": "太陽光発電と蓄電池があったら、これまでの請求はいくらだったか。",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "対象の予測。1つだけの場合は省略できます。"
+        },
+        "kwp": {
+          "name": "容量",
+          "description": "太陽光発電の容量(kWp)。"
+        },
+        "yield_per_kwp": {
+          "name": "発電量",
+          "description": "お住まいの地域の年間発電量(kWh/kWp)。"
+        },
+        "battery": {
+          "name": "蓄電池",
+          "description": "使用可能な容量(kWh)。0 = なし。"
+        },
+        "price": {
+          "name": "価格",
+          "description": "設備全体の価格。回収期間の計算に使います。"
+        },
+        "feed_in": {
+          "name": "売電単価",
+          "description": "売電1kWhあたり。空欄 = 設定値。"
         }
       }
     }

@@ -16,14 +16,13 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfMass, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import PowerbillCoordinator
-from .entity import device_info
+from .entity import device_info, remove_unused
 
 MONEY = "money"  # placeholder unit, replaced by the configured currency
 PRICE = "price"  # currency per kWh
@@ -251,6 +250,25 @@ SENSORS: tuple[PowerbillSensorDescription, ...] = (
         value_fn=lambda d: (d.get("tip") or {}).get("saving"),
         attrs_fn=lambda d: {k: v for k, v in (d.get("tip") or {}).items() if k != "saving"},
     ),
+    PowerbillSensorDescription(
+        key="solar_saving",
+        icon="mdi:solar-power-variant",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=MONEY,
+        suggested_display_precision=2,
+        value_fn=lambda d: (d.get("solar_check") or {}).get("saving"),
+        attrs_fn=lambda d: {k: v for k, v in (d.get("solar_check") or {}).items() if k != "saving"},
+        enabled_fn=lambda c: c.solar_plan is not None,
+    ),
+    PowerbillSensorDescription(
+        key="base_load",
+        icon="mdi:power-sleep",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        suggested_display_precision=0,
+        value_fn=lambda d: (d.get("unusual") or {}).get("base_watt"),
+        attrs_fn=lambda d: {"usual": ((d.get("unusual") or {}).get("base") or {}).get("usual")},
+    ),
 )
 
 
@@ -261,13 +279,8 @@ async def async_setup_entry(
     sensors: list[PowerbillSensor] = [
         PowerbillSensor(coordinator, entry, desc) for desc in SENSORS if desc.enabled_fn is None or desc.enabled_fn(coordinator)
     ]
-    sensors += [ApplianceSensor(coordinator, entry, entity_id) for entity_id in coordinator.appliances]
-    # appliances that were removed from the options leave no dead entities behind
-    registry = er.async_get(hass)
-    wanted = {s.unique_id for s in sensors}
-    for old in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if old.unique_id.startswith(f"{entry.entry_id}_appliance_") and old.unique_id not in wanted:
-            registry.async_remove(old.entity_id)
+    sensors += [ApplianceSensor(coordinator, entry, entity_id) for entity_id in coordinator.all_appliances]
+    remove_unused(hass, entry, "sensor", {s.unique_id for s in sensors})
     async_add_entities(sensors)
 
 
@@ -330,7 +343,7 @@ def _appliance(entity_id: str) -> PowerbillSensorDescription:
         suggested_display_precision=2,
         state_class=SensorStateClass.TOTAL,
         value_fn=lambda d: row(d).get("cost"),
-        attrs_fn=lambda d: {k: v for k, v in row(d).items() if k in ("kwh", "percent", "forecast")},
+        attrs_fn=lambda d: {k: v for k, v in row(d).items() if k in ("kwh", "percent", "forecast", "estimated")},
     )
 
 

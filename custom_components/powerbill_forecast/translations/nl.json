@@ -73,6 +73,8 @@
         "data": {
           "budget": "Budget per periode",
           "advance": "Maandelijks termijnbedrag",
+          "temperature_entity": "Buitentemperatuur",
+          "weather_entity": "Weersverwachting",
           "export_entity": "Meter voor teruggeleverde zonnestroom",
           "feed_in": "Terugleververgoeding per kWh",
           "net_metering": "Salderen",
@@ -80,6 +82,8 @@
           "co2_entity": "CO₂-intensiteit uit entiteit"
         },
         "data_description": {
+          "temperature_entity": "Een sensor met statistieken. De prognose gebruikt het weer pas als een test met jouw gegevens laat zien dat ze beter wordt.",
+          "weather_entity": "Heeft een dagverwachting met maxima en minima nodig.",
           "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
           "co2": "Gram CO₂ per kWh van je stroommix."
         }
@@ -89,11 +93,28 @@
         "description": "Alle velden zijn optioneel.",
         "data": {
           "appliances": "Meters van losse apparaten",
+          "runtime_appliances": "Apparaten zonder meter",
           "offers": "Andere aanbiedingen om te vergelijken"
         },
         "data_description": {
           "appliances": "Bijvoorbeeld stekkers met energiemeting. De kaart toont wat elk apparaat kost; de rest is \"Overig\".",
+          "runtime_appliances": "Eén per regel: entiteit | gemiddeld aantal watt | naam. Voorbeeld: climate.bedroom | 900 | Bedroom AC. Looptijd x vermogen, getoond als geschat.",
           "offers": "Eén aanbieding per regel: naam | prijs of schijven | maandbedrag | tijdvensters. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Belasting en toeslag blijven zoals in je tarief."
+        }
+      },
+      "solar": {
+        "title": "Zonnecheck",
+        "description": "Wat zou een zonne-installatie besparen? De kaart rekent met je echte verbruik van elk uur. Laat alles leeg als je dit niet nodig hebt.",
+        "data": {
+          "solar_kwp": "Grootte van de zonne-installatie",
+          "solar_yield": "Jaaropbrengst per kWp",
+          "solar_price": "Prijs van de installatie",
+          "solar_battery": "Grootte van de batterij",
+          "solar_feed_in": "Terugleverprijs per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp per jaar. Zoek je plaats op in de Global Solar Atlas of PVGIS.",
+          "solar_feed_in": "Wat je voor teruggeleverde stroom krijgt. Leeg = de terugleverprijs van je tarief."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig.",
       "main_meter": "De hoofdmeter kan geen apparaat zijn.",
       "invalid_offers": "De aanbiedingen konden niet worden gelezen. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY"
+      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY",
+      "invalid_runtime": "De apparaten konden niet worden gelezen. Voorbeeld: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Vul de jaaropbrengst in, bijvoorbeeld 950."
     },
     "abort": {
       "already_configured": "Deze energiemeter heeft al een prognose."
@@ -122,7 +145,8 @@
           "prices": "Prijzen van je tarief",
           "charges": "Kosten en belastingen",
           "extras": "Budget, zon en CO₂",
-          "compare": "Apparaten en tariefcheck"
+          "compare": "Apparaten en tariefcheck",
+          "solar": "Zonnecheck"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Budget per periode",
           "advance": "Maandelijks termijnbedrag",
+          "temperature_entity": "Buitentemperatuur",
+          "weather_entity": "Weersverwachting",
           "export_entity": "Meter voor teruggeleverde zonnestroom",
           "feed_in": "Terugleververgoeding per kWh",
           "net_metering": "Salderen",
@@ -202,6 +228,8 @@
           "co2_entity": "CO₂-intensiteit uit entiteit"
         },
         "data_description": {
+          "temperature_entity": "Een sensor met statistieken. De prognose gebruikt het weer pas als een test met jouw gegevens laat zien dat ze beter wordt.",
+          "weather_entity": "Heeft een dagverwachting met maxima en minima nodig.",
           "net_metering": "Teruggeleverde energie wordt van het verbruik afgetrokken; alleen het overschot wordt vergoed.",
           "co2": "Gram CO₂ per kWh van je stroommix."
         }
@@ -211,11 +239,28 @@
         "description": "Alle velden zijn optioneel.",
         "data": {
           "appliances": "Meters van losse apparaten",
+          "runtime_appliances": "Apparaten zonder meter",
           "offers": "Andere aanbiedingen om te vergelijken"
         },
         "data_description": {
           "appliances": "Bijvoorbeeld stekkers met energiemeting. De kaart toont wat elk apparaat kost; de rest is \"Overig\".",
+          "runtime_appliances": "Eén per regel: entiteit | gemiddeld aantal watt | naam. Voorbeeld: climate.bedroom | 900 | Bedroom AC. Looptijd x vermogen, getoond als geschat.",
           "offers": "Eén aanbieding per regel: naam | prijs of schijven | maandbedrag | tijdvensters. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Belasting en toeslag blijven zoals in je tarief."
+        }
+      },
+      "solar": {
+        "title": "Zonnecheck",
+        "description": "Wat zou een zonne-installatie besparen? De kaart rekent met je echte verbruik van elk uur. Laat alles leeg als je dit niet nodig hebt.",
+        "data": {
+          "solar_kwp": "Grootte van de zonne-installatie",
+          "solar_yield": "Jaaropbrengst per kWp",
+          "solar_price": "Prijs van de installatie",
+          "solar_battery": "Grootte van de batterij",
+          "solar_feed_in": "Terugleverprijs per kWh"
+        },
+        "data_description": {
+          "solar_yield": "In kWh per kWp per jaar. Zoek je plaats op in de Global Solar Atlas of PVGIS.",
+          "solar_feed_in": "Wat je voor teruggeleverde stroom krijgt. Leeg = de terugleverprijs van je tarief."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Verbruik en teruglevering hebben verschillende meters nodig.",
       "main_meter": "De hoofdmeter kan geen apparaat zijn.",
       "invalid_offers": "De aanbiedingen konden niet worden gelezen. Voorbeeld: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY"
+      "invalid_holidays": "Dit land of deze regio is onbekend. Voorbeelden: TH, DE-BY",
+      "invalid_runtime": "De apparaten konden niet worden gelezen. Voorbeeld: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Vul de jaaropbrengst in, bijvoorbeeld 950."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Kosten {appliance}"
+      },
+      "solar_saving": {
+        "name": "Mogelijke besparing met zonnestroom"
+      },
+      "base_load": {
+        "name": "Basisverbruik"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Piekprijs"
+      },
+      "unusual_consumption": {
+        "name": "Ongewoon verbruik"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Welke prognose. Optioneel als je er maar één hebt."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Zonnestroom simuleren",
+      "description": "Hoe hoog waren de laatste rekeningen geweest met zonnepanelen en een batterij?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Welke prognose. Optioneel als je er maar één hebt."
+        },
+        "kwp": {
+          "name": "Grootte",
+          "description": "Grootte van de zonne-installatie in kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Opbrengst",
+          "description": "Jaaropbrengst in kWh per kWp op jouw plek."
+        },
+        "battery": {
+          "name": "Batterij",
+          "description": "Bruikbare capaciteit in kWh. 0 = geen batterij."
+        },
+        "price": {
+          "name": "Prijs",
+          "description": "Prijs van de hele installatie, voor de terugverdientijd."
+        },
+        "feed_in": {
+          "name": "Terugleverprijs",
+          "description": "Per teruggeleverde kWh. Leeg = zoals ingesteld."
         }
       }
     }

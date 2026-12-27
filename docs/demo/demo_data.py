@@ -15,6 +15,7 @@ _package.__path__ = [str(ROOT / "custom_components/powerbill_forecast")]
 sys.modules.setdefault("powerbill_demo", _package)
 tariff = importlib.import_module("powerbill_demo.tariff")
 contract = importlib.import_module("powerbill_demo.contract")
+insight = importlib.import_module("powerbill_demo.insight")
 
 BKK = timezone(timedelta(hours=7))
 NOW = datetime(2026, 11, 21, 13, 50, tzinfo=BKK)
@@ -155,6 +156,35 @@ def card_data(options: dict, kwh: float, *, now: datetime = NOW, day: int = 24, 
     }
 
 
+def solar_check(options: dict, bills: int, kwh: float, ft: float, *, day: int, kwp: float, per_kwp: float, price: float, battery: float,
+                feed_in: float, place: tuple[float, float]) -> dict:
+    """The solar check of the coordinator for a typical household."""
+    deal = contract.Contract.from_options(options)
+    sunny = contract.replace(deal, feed_in=feed_in)
+    before = after = used = bought = produced = exported = 0.0
+    cursor = tariff.cycle_bounds(NOW, day, 1, 1)[0]
+    for _ in range(bills):
+        begin, end = tariff.previous_cycle(cursor, day, 1, 1)
+        cursor = begin
+        hours = _hours(begin, end)
+        scale = kwh / sum(v for _, v in hours)
+        hours = [(w, v * scale) for w, v in hours]
+        grid, export, made = insight.solar_hours(hours, kwp * per_kwp / insight.sun_year(begin.year, *place), *place, battery)
+        left = sum(v for _, v in grid)
+        days = round((end - begin).days)
+        before += deal.bill(contract.Usage(kwh, begin, end, days, ft, 0.0, tariff.split_windows(hours, deal.windows)))["total"]
+        after += sunny.bill(contract.Usage(left, begin, end, days, ft, export, tariff.split_windows(grid, deal.windows)))["total"]
+        used, bought, produced, exported = used + kwh, bought + left, produced + made, exported + export
+    saving = (before - after) / bills
+    per_year = (before - after) / produced * kwp * per_kwp
+    return {
+        "kwp": kwp, "battery": battery, "price": price, "bills": bills, "before": round(before / bills, 2), "after": round(after / bills, 2),
+        "saving": round(saving, 2), "saving_year": round(per_year, 2), "payback": insight.payback_years(price, per_year),
+        "own_use": round((1 - exported / produced) * 100, 1), "self_sufficient": round((1 - bought / used) * 100, 1),
+        "production_kwh": round(produced / bills, 1), "export_kwh": round(exported / bills, 1),
+    }
+
+
 def closed_cycle() -> dict:
     """The finished cycle before the demo cycle, for the bill report screenshot."""
     preset = tariff.PRESETS["pea_1_2"]
@@ -210,3 +240,15 @@ DEMO = {
 DEMO["cards"]["top_tier"]["previous"] = closed_cycle()
 DEMO["cards"]["top_tier"]["previous_kwh"] = DEMO["cards"]["top_tier"]["previous"]["kwh"]
 DEMO["cards"]["top_tier"]["previous_total"] = DEMO["cards"]["top_tier"]["previous"]["bill"]["total"]
+top = DEMO["cards"]["top_tier"]
+top["solar_check"] = solar_check({"tariff": "pea_1_2"}, 12, 402, FT, day=24, kwp=3, per_kwp=1400, price=135000, battery=3, feed_in=2.2, place=(13.75, 100.5))
+top["unusual"] = {
+    "date": "2026-11-20", "alarm": True, "base_watt": 231.0,
+    "day": {"alarm": True, "kwh": 23.8, "usual": 16.9, "percent": 41.0}, "base": {"alarm": True, "watt": 231.0, "usual": 176.0},
+}
+top["forecast"] = {**top["forecast"], "weather": {"used": True, "gain_percent": 18.4, "days": 60, "temperature": 29.4, "forecast_days": 6}}
+top["appliances"][2]["estimated"] = True
+DEMO["cards"]["germany"]["solar_check"] = solar_check(GERMAN, 9, 268, 0, day=1, kwp=4, per_kwp=950, price=5600, battery=0, feed_in=0.0786, place=(50.0, 9.1))
+DEMO["cards"]["germany"]["appliances"][-2]["estimated"] = True
+DEMO["cards"]["malaysia"] = card_data({"tariff": "my_tnb"}, 742.0, day=1, before=905, ft=0.0379)
+DEMO["cards"]["mumbai"] = card_data({"tariff": "in_msedcl"}, 214.0, day=1, before=268)

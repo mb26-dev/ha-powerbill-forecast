@@ -286,6 +286,74 @@ def test_holiday_calendar():
         raise AssertionError(bad)
 
 
+
+def _bill(key, kwh, start=datetime(2027, 2, 1, tzinfo=BKK), end=datetime(2027, 3, 1, tzinfo=BKK), surcharge=0.0):
+    contract, _ = _package()
+    deal = contract.Contract.from_options({"tariff": key})
+    return deal.bill(contract.Usage(kwh, start, end, 28, surcharge))
+
+
+def test_malaysia_tnb():
+    """Published examples of the tariff, 900 and 1,000 kWh with an AFA of 3.67 sen; up to 600 kWh no retail charge and no service tax."""
+    approx(_bill("my_tnb", 300)["total"], 65.79, 0.02)
+    approx(_bill("my_tnb", 550)["total"], 189.59, 0.02)
+    approx(_bill("my_tnb", 900, surcharge=0.0367)["total"], 452.15, 0.12)
+    approx(_bill("my_tnb", 1000, surcharge=0.0367)["total"], 509.01, 0.12)
+    # up to 600 kWh there is no fuel adjustment either
+    assert _bill("my_tnb", 550, surcharge=0.05)["total"] == _bill("my_tnb", 550)["total"]
+    assert _bill("my_tnb", 700, surcharge=0.05)["total"] > _bill("my_tnb", 700)["total"] + 30
+
+
+def test_india_msedcl():
+    """200 kWh: published example of the tariff order, 2,234 rupees."""
+    approx(_bill("in_msedcl", 200)["total"], 2234, 1)
+
+
+def _insight():
+    contract, _ = _package()
+    return importlib.import_module(contract.__name__.replace("contract", "insight"))
+
+
+def test_unusual_day_and_base_load():
+    insight = _insight()
+    normal = [10, 11, 9, 10.5, 12, 9.5, 10, 11, 10, 9, 10.5, 11.5, 10, 9.8]
+    assert insight.unusual_day([*normal[:12], 30]) is None  # too early
+    found = insight.unusual_day([*normal, 18])
+    assert found["alarm"] is True and found["percent"] > 40
+    assert insight.unusual_day([*normal, 12.5])["alarm"] is False
+    wild = [5, 20, 8, 25, 6, 22, 9, 24, 5, 21, 7, 26, 6, 20]
+    assert insight.unusual_day([*wild, 24])["alarm"] is False  # large ups and downs are normal here
+
+
+def test_solar_hours():
+    insight = _insight()
+    start = datetime(2026, 1, 1, tzinfo=BKK)
+    hours = [(start + timedelta(hours=h), 0.5) for h in range(365 * 24)]
+    per_height = 5 * 1400 / insight.sun_year(2026, 13.75, 100.5)
+    grid, export, made = insight.solar_hours(hours, per_height, 13.75, 100.5, 0)
+    left = sum(v for _, v in grid)
+    approx(made, 7000, 20)
+    approx(365 * 24 * 0.5 - left, made - export, 0.5)  # nothing gets lost without a battery
+    assert all(v == 0.5 for w, v in grid if w.hour in (0, 1, 2, 3, 22, 23))  # no sun at night
+    with_battery, less, _ = insight.solar_hours(hours, per_height, 13.75, 100.5, 10)
+    assert sum(v for _, v in with_battery) < left and less < export
+    assert insight.payback_years(100000, 10000) == 10 and insight.payback_years(100000, 100) is None
+
+
+def test_running_time():
+    insight = _insight()
+    t = datetime(2026, 1, 1, tzinfo=BKK)
+    hour = timedelta(hours=1)
+    assert insight.running_seconds([(t, True), (t + hour, False), (t + 2 * hour, True)], t, t + 3 * hour) == 7200
+    assert insight.is_running("cool", "cooling") and not insight.is_running("cool", "idle") and not insight.is_running("unavailable")
+    for bad in ("switch.pump", "switch.pump | many", "switch.pump | 0", "pump | 100"):
+        try:
+            insight.parse_runtime(bad, lambda e: "." in e)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

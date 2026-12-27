@@ -60,6 +60,9 @@ class Preset:
     surcharge: float = 0.0  # per kWh, used when no own surcharge is configured
     levy: float = 0.0  # percent
     levy_vat: bool = True  # is VAT charged on the levy?
+    levy_energy: bool = False  # the levy counts on the energy only, not on surcharge and fees
+    levy_over: float = 0.0  # no levy up to this consumption per month
+    relief_kwh: float = 0.0  # up to this consumption per month: no surcharge, no fee, and VAT only on the kWh above
     rebate: float = 0.0  # percent
     minimum: float = 0.0
     cycle_months: int = 1
@@ -217,6 +220,16 @@ def _tepco(amps: int, fee: float) -> Preset:
     )
 
 
+def _tnb(price: float) -> tuple[Tier, ...]:
+    """TNB: energy, capacity and network charge minus the Energy Efficiency Incentive of the whole month's band."""
+    incentive = {
+        200: 25.0, 250: 24.5, 300: 22.5, 350: 21.0, 400: 17.0, 450: 14.5, 500: 12.0, 550: 10.5, 600: 9.0, 650: 7.5,
+        700: 5.5, 750: 4.5, 800: 4.0, 850: 2.5, 900: 1.0, 1000: 0.5, 1500: 0.0,
+    }
+    tiers = [Tier(limit, round(price - sen / 100, 4)) for limit, sen in incentive.items()]
+    return (*tiers, Tier(INF, round(price + 0.10, 4)))
+
+
 def _presets() -> dict[str, Preset]:
     th = {"country": "TH", "valid_from": "2026-09-01"}
     pea, mea = {**th, "provider": "pea"}, {**th, "provider": "mea"}
@@ -226,6 +239,11 @@ def _presets() -> dict[str, Preset]:
     fr = {"country": "FR", "valid_from": "2026-08-01"}  # prices include all taxes
     creuses = parse_windows("Heures creuses 22:00-06:00 = 0.1589")
     us = {"country": "US", "provider": "pge", "daily_fee": 0.79343, "valid_from": "2026-06-01"}
+    # Peninsular Malaysia; the fuel adjustment (AFA) changes every month: 3.79 sen in December 2026
+    tnb = {
+        "country": "MY", "provider": "tnb", "basis": BASIS_MONTH, "mode": MODE_SLAB, "surcharge": 0.0379, "relief_kwh": 600,
+        "levy": 1.6, "levy_vat": False, "levy_energy": True, "levy_over": 300, "valid_from": "2027-01-01",
+    }
     return {
         "pea_1_1": Preset("PEA 1.1.1 Residential (up to 150 kWh/month)", _TH_SMALL, 8.19, 7.0, "THB", max_month_kwh=150, **pea),
         "pea_1_2": Preset("PEA 1.1.2 Residential (over 150 kWh/month)", _TH_LARGE, 24.62, 7.0, "THB", **pea),
@@ -303,6 +321,15 @@ def _presets() -> dict[str, Preset]:
                 "Winter peak oct-may 16:00-21:00 = 0.411\n"
                 "Winter part-peak oct-may 15:00-16:00, 21:00-24:00 = 0.394"
             ), **us,
+        ),
+        "my_tnb": Preset("TNB Domestic General", _tnb(0.4443), 10.0, 8.0, "MYR", **tnb),
+        "my_tnb_tou": Preset(
+            "TNB Domestic time-of-use", _tnb(0.4183), 10.0, 8.0, "MYR",
+            windows=parse_windows("Peak mon-fri 14:00-22:00 = +0.0409"), holidays="MY", **tnb,
+        ),
+        "in_msedcl": Preset(
+            "MSEDCL LT I(B) Residential, Maharashtra", _t("100=5.56, 300=12.40, 500=16.64, *=19.13"), 130.0, 16.0, "INR", "IN",
+            basis=BASIS_MONTH, valid_from="2026-04-01", valid_until="2027-03-31",
         ),
         "custom": Preset("Custom tariff", (Tier(INF, 0.30),), 0.0, 0.0, ""),
     }
@@ -427,6 +454,9 @@ def compute_bill(
     net_metering: bool = False,
     minimum: float = 0.0,
     decimals: int = 2,
+    relief_kwh: float = 0.0,
+    levy_over: float = 0.0,
+    levy_energy: bool = False,
 ) -> dict:
     """Bill for `kwh` in one billing cycle.
 
@@ -455,6 +485,13 @@ def compute_bill(
                 {"index": i, "name": w.name, "rate": w.price, "adjust": w.adjust, "kwh": round(used, 4), "cost": round(cost, 4)}
             )
     tier_kwh = max(0.0, billed - outside)
+    taxed = 1.0  # share of the energy that VAT is charged on
+    if relief_kwh:
+        taxed = max(0.0, billed - relief_kwh) / billed if billed > 0 else 0.0
+        if billed <= relief_kwh:
+            ft = service_fee = vat = 0.0
+    if billed <= levy_over:
+        levy = 0.0
 
     current = 1
     lower = 0.0
@@ -496,9 +533,9 @@ def compute_bill(
     day_fee = r(daily_fee * days)
     demand = r(demand_rate * peak_kw)
     base = r(energy + ft_cost + fee + day_fee + demand)
-    levy_cost = r(base * levy / 100)
+    levy_cost = r((energy if levy_energy else base) * levy / 100)
     subtotal = r(base + levy_cost) if levy_vat else base
-    vat_cost = r(subtotal * vat / 100)
+    vat_cost = r((subtotal - (energy + ft_cost) * (1 - taxed)) * vat / 100)
     rebate_cost = r(subtotal * rebate / 100)
     solar = r(surplus * feed_in)
     total = r(subtotal + (0.0 if levy_vat else levy_cost) + vat_cost - rebate_cost - credit - solar)

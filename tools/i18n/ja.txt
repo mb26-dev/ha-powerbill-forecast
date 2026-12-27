@@ -102,6 +102,23 @@ e_tip: 節約のヒントを表示
 e_check: 料金プラン比較を表示
 e_appliances: 家電を表示
 e_history: 請求履歴を表示
+solar_check: 太陽光チェック
+solar_save: 節約見込み
+per_bill: 1回の請求あたり
+solar_today: 現在
+with_solar: 太陽光あり
+payback: 回収期間
+years: {n}年
+over_years: 50年超
+own_use: 自家消費率
+autark: 自給率
+solar_basis: 推定、使用した請求: {n}件
+battery: 蓄電池
+al_day: 昨日は普段より {p} 多い
+al_base: 待機電力が増えています
+wx: 天気を使った予測
+e_solar: 太陽光チェックを表示
+e_alert: 警告を表示
 [months]
 1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
 1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月
@@ -245,3 +262,29 @@ e.invalid_holidays: 国または地域が不明です。例: TH、DE-BY
 sensor.tariff_saving: 他のプランでの節約額
 sensor.saving_tip: 節約のヒント
 sensor.appliance_cost: {appliance} の料金
+s.solar.title: 太陽光チェック
+s.solar.desc: 太陽光発電でどれだけ節約できるかを、実際の1時間ごとの使用量で計算します。不要なら空欄のままにしてください。
+n.runtime_appliances: メーターのない家電
+n.temperature_entity: 外気温
+n.weather_entity: 天気予報
+n.solar_kwp: 太陽光発電の容量
+n.solar_yield: 1kWpあたりの年間発電量
+n.solar_price: 設備の価格
+n.solar_battery: 蓄電池の容量
+n.solar_feed_in: 売電単価(1kWh)
+d.runtime_appliances: 1行に1台: エンティティ | 平均ワット数 | 名前。例: climate.bedroom | 900 | Bedroom AC。運転時間 x 電力で計算し、推定として表示します。
+d.temperature_entity: 統計のあるセンサー。あなたのデータで予測が良くなると確認できた場合だけ天気を使います。
+d.weather_entity: 最高・最低気温のある日別予報が必要です。
+d.solar_yield: 年間 kWh/kWp。お住まいの地域の値は Global Solar Atlas か PVGIS で調べられます。
+d.solar_feed_in: 売電で受け取る単価。空欄 = 現在のプランの単価。
+e.invalid_runtime: 家電を読み取れません。例: climate.bedroom | 900 | Bedroom AC
+e.yield_required: 年間発電量を入力してください。例: 1200
+sensor.solar_saving: 太陽光での節約見込み
+sensor.base_load: ベース電力
+binary_sensor.unusual_consumption: 普段と違う使用量
+v.simulate_solar: 太陽光シミュレーション | 太陽光発電と蓄電池があったら、これまでの請求はいくらだったか。
+f.kwp: 容量 | 太陽光発電の容量(kWp)。
+f.yield_per_kwp: 発電量 | お住まいの地域の年間発電量(kWh/kWp)。
+f.battery: 蓄電池 | 使用可能な容量(kWh)。0 = なし。
+f.price: 価格 | 設備全体の価格。回収期間の計算に使います。
+f.feed_in: 売電単価 | 売電1kWhあたり。空欄 = 設定値。

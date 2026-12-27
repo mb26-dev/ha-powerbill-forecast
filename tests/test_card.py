@@ -76,7 +76,7 @@ async def main() -> None:
                 assert not r["odd"], (name, language)
                 assert r["text"] > 900 and r["wide"] <= 0, (name, language, r)
                 checked += 1
-            for key in ("bills", "tariff_check", "appliances", "tip", "previous_total", "last_year", "budget", "co2", "solar", "plan", "recent_daily", "days_to_next_tier", "decimals", "currency"):
+            for key in ("bills", "tariff_check", "appliances", "tip", "solar_check", "unusual", "previous_total", "last_year", "budget", "co2", "solar", "plan", "recent_daily", "days_to_next_tier", "decimals", "currency"):
                 r = await page.evaluate(show, [without(data, key), {}, "en"])
                 assert not r["odd"], (name, key)
                 checked += 1

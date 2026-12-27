@@ -73,6 +73,8 @@
         "data": {
           "budget": "Orçamento por período",
           "advance": "Pagamento antecipado mensal",
+          "temperature_entity": "Temperatura externa",
+          "weather_entity": "Previsão do tempo",
           "export_entity": "Medidor da energia solar injetada",
           "feed_in": "Preço da energia injetada por kWh",
           "net_metering": "Compensação de energia",
@@ -80,6 +82,8 @@
           "co2_entity": "Intensidade de CO₂ de uma entidade"
         },
         "data_description": {
+          "temperature_entity": "Um sensor com estatísticas. A previsão só usa o clima quando um teste com seus dados mostra que ela melhora.",
+          "weather_entity": "Precisa de previsão diária com máximas e mínimas.",
           "net_metering": "A energia injetada é descontada do consumo; só o excedente é pago.",
           "co2": "Gramas de CO₂ por kWh da sua eletricidade."
         }
@@ -89,11 +93,28 @@
         "description": "Todos os campos são opcionais.",
         "data": {
           "appliances": "Medidores de aparelhos individuais",
+          "runtime_appliances": "Aparelhos sem medidor",
           "offers": "Outras ofertas para comparar"
         },
         "data_description": {
           "appliances": "Por exemplo, tomadas com medição de energia. O cartão mostra quanto custa cada aparelho; o resto é \"Outros\".",
+          "runtime_appliances": "Um por linha: entidade | watts médios | nome. Exemplo: climate.bedroom | 900 | Bedroom AC. Tempo de uso x potência, mostrado como estimado.",
           "offers": "Uma oferta por linha: nome | preço ou faixas | taxa mensal | horários. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Impostos e adicional continuam como na sua tarifa."
+        }
+      },
+      "solar": {
+        "title": "Análise solar",
+        "description": "Quanto um sistema solar economizaria? O cartão calcula com o seu consumo real de cada hora. Deixe vazio se não precisar.",
+        "data": {
+          "solar_kwp": "Tamanho do sistema solar",
+          "solar_yield": "Geração anual por kWp",
+          "solar_price": "Preço do sistema",
+          "solar_battery": "Tamanho da bateria",
+          "solar_feed_in": "Preço da energia injetada por kWh"
+        },
+        "data_description": {
+          "solar_yield": "Em kWh por kWp e ano. Consulte seu local no Global Solar Atlas ou PVGIS.",
+          "solar_feed_in": "O que você recebe pela energia injetada. Vazio = o preço da sua tarifa."
         }
       }
     },
@@ -107,7 +128,9 @@
       "same_entity": "Consumo e injeção precisam de medidores diferentes.",
       "main_meter": "O medidor principal não pode ser um aparelho.",
       "invalid_offers": "Não foi possível ler as ofertas. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY"
+      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY",
+      "invalid_runtime": "Não foi possível ler os aparelhos. Exemplo: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Informe a geração anual, por exemplo 1500."
     },
     "abort": {
       "already_configured": "Este medidor já tem uma previsão."
@@ -122,7 +145,8 @@
           "prices": "Preços da sua tarifa",
           "charges": "Taxas e impostos",
           "extras": "Orçamento, solar e CO₂",
-          "compare": "Aparelhos e comparação de tarifas"
+          "compare": "Aparelhos e comparação de tarifas",
+          "solar": "Análise solar"
         }
       },
       "meter": {
@@ -195,6 +219,8 @@
         "data": {
           "budget": "Orçamento por período",
           "advance": "Pagamento antecipado mensal",
+          "temperature_entity": "Temperatura externa",
+          "weather_entity": "Previsão do tempo",
           "export_entity": "Medidor da energia solar injetada",
           "feed_in": "Preço da energia injetada por kWh",
           "net_metering": "Compensação de energia",
@@ -202,6 +228,8 @@
           "co2_entity": "Intensidade de CO₂ de uma entidade"
         },
         "data_description": {
+          "temperature_entity": "Um sensor com estatísticas. A previsão só usa o clima quando um teste com seus dados mostra que ela melhora.",
+          "weather_entity": "Precisa de previsão diária com máximas e mínimas.",
           "net_metering": "A energia injetada é descontada do consumo; só o excedente é pago.",
           "co2": "Gramas de CO₂ por kWh da sua eletricidade."
         }
@@ -211,11 +239,28 @@
         "description": "Todos os campos são opcionais.",
         "data": {
           "appliances": "Medidores de aparelhos individuais",
+          "runtime_appliances": "Aparelhos sem medidor",
           "offers": "Outras ofertas para comparar"
         },
         "data_description": {
           "appliances": "Por exemplo, tomadas com medição de energia. O cartão mostra quanto custa cada aparelho; o resto é \"Outros\".",
+          "runtime_appliances": "Um por linha: entidade | watts médios | nome. Exemplo: climate.bedroom | 900 | Bedroom AC. Tempo de uso x potência, mostrado como estimado.",
           "offers": "Uma oferta por linha: nome | preço ou faixas | taxa mensal | horários. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22. Impostos e adicional continuam como na sua tarifa."
+        }
+      },
+      "solar": {
+        "title": "Análise solar",
+        "description": "Quanto um sistema solar economizaria? O cartão calcula com o seu consumo real de cada hora. Deixe vazio se não precisar.",
+        "data": {
+          "solar_kwp": "Tamanho do sistema solar",
+          "solar_yield": "Geração anual por kWp",
+          "solar_price": "Preço do sistema",
+          "solar_battery": "Tamanho da bateria",
+          "solar_feed_in": "Preço da energia injetada por kWh"
+        },
+        "data_description": {
+          "solar_yield": "Em kWh por kWp e ano. Consulte seu local no Global Solar Atlas ou PVGIS.",
+          "solar_feed_in": "O que você recebe pela energia injetada. Vazio = o preço da sua tarifa."
         }
       }
     },
@@ -229,7 +274,9 @@
       "same_entity": "Consumo e injeção precisam de medidores diferentes.",
       "main_meter": "O medidor principal não pode ser um aparelho.",
       "invalid_offers": "Não foi possível ler as ofertas. Exemplo: Night saver | 0.31 | 12 | Night 22:00-06:00 = 0.22",
-      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY"
+      "invalid_holidays": "País ou região desconhecidos. Exemplos: TH, DE-BY",
+      "invalid_runtime": "Não foi possível ler os aparelhos. Exemplo: climate.bedroom | 900 | Bedroom AC",
+      "yield_required": "Informe a geração anual, por exemplo 1500."
     }
   },
   "selector": {
@@ -339,6 +386,12 @@
       },
       "appliance_cost": {
         "name": "Custo {appliance}"
+      },
+      "solar_saving": {
+        "name": "Economia possível com solar"
+      },
+      "base_load": {
+        "name": "Consumo de base"
       }
     },
     "binary_sensor": {
@@ -350,6 +403,9 @@
       },
       "peak_window": {
         "name": "Preço de ponta"
+      },
+      "unusual_consumption": {
+        "name": "Consumo incomum"
       }
     },
     "button": {
@@ -474,6 +530,36 @@
         "config_entry_id": {
           "name": "Powerbill Forecast",
           "description": "Qual previsão. Opcional se você tiver só uma."
+        }
+      }
+    },
+    "simulate_solar": {
+      "name": "Simular solar",
+      "description": "Como seriam as últimas contas com um sistema solar e uma bateria?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Powerbill Forecast",
+          "description": "Qual previsão. Opcional se você tiver só uma."
+        },
+        "kwp": {
+          "name": "Tamanho",
+          "description": "Tamanho do sistema solar em kWp."
+        },
+        "yield_per_kwp": {
+          "name": "Geração",
+          "description": "Geração anual em kWh por kWp no seu local."
+        },
+        "battery": {
+          "name": "Bateria",
+          "description": "Capacidade útil em kWh. 0 = sem bateria."
+        },
+        "price": {
+          "name": "Preço",
+          "description": "Preço de todo o sistema, para o retorno."
+        },
+        "feed_in": {
+          "name": "Preço da energia injetada",
+          "description": "Por kWh injetado. Vazio = como configurado."
         }
       }
     }

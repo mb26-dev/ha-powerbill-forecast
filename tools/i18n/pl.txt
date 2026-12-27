@@ -102,6 +102,23 @@ e_tip: Pokaż wskazówkę oszczędzania
 e_check: Pokaż porównanie taryf
 e_appliances: Pokaż urządzenia
 e_history: Pokaż historię rachunków
+solar_check: Analiza fotowoltaiki
+solar_save: Oszczędność około
+per_bill: na rachunku
+solar_today: Dziś
+with_solar: Z fotowoltaiką
+payback: Zwrot po
+years: {n} latach
+over_years: ponad 50 latach
+own_use: Autokonsumpcja
+autark: Samowystarczalność
+solar_basis: Szacunek, użyte rachunki: {n}
+battery: magazyn
+al_day: Wczoraj {p} więcej niż zwykle
+al_base: Zużycie bazowe rośnie
+wx: Prognoza uwzględnia pogodę
+e_solar: Pokaż analizę fotowoltaiki
+e_alert: Pokaż ostrzeżenia
 [months]
 sty lut mar kwi maj cze lip sie wrz paź lis gru
 styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień
@@ -245,3 +262,29 @@ e.invalid_holidays: Nieznany kraj lub region. Przykłady: TH, DE-BY
 sensor.tariff_saving: Możliwa oszczędność z inną taryfą
 sensor.saving_tip: Wskazówka oszczędzania
 sensor.appliance_cost: Koszt {appliance}
+s.solar.title: Analiza fotowoltaiki
+s.solar.desc: Ile oszczędziłaby instalacja fotowoltaiczna? Karta liczy to z twojego rzeczywistego zużycia w każdej godzinie. Zostaw puste, jeśli tego nie potrzebujesz.
+n.runtime_appliances: Urządzenia bez licznika
+n.temperature_entity: Temperatura na zewnątrz
+n.weather_entity: Prognoza pogody
+n.solar_kwp: Moc instalacji fotowoltaicznej
+n.solar_yield: Roczny uzysk na kWp
+n.solar_price: Cena instalacji
+n.solar_battery: Pojemność magazynu energii
+n.solar_feed_in: Cena oddawanej energii za kWh
+d.runtime_appliances: Jedno w wierszu: encja | średnia moc w W | nazwa. Przykład: climate.bedroom | 900 | Bedroom AC. Czas pracy x moc, oznaczone jako szacunek.
+d.temperature_entity: Czujnik ze statystykami. Prognoza używa pogody dopiero wtedy, gdy test na twoich danych pokaże poprawę.
+d.weather_entity: Wymaga prognozy dziennej z temperaturą maksymalną i minimalną.
+d.solar_yield: W kWh na kWp rocznie. Sprawdź swoje miejsce w Global Solar Atlas lub PVGIS.
+d.solar_feed_in: Ile dostajesz za oddaną energię. Puste = cena z twojej taryfy.
+e.invalid_runtime: Nie udało się odczytać urządzeń. Przykład: climate.bedroom | 900 | Bedroom AC
+e.yield_required: Podaj roczny uzysk, na przykład 1000.
+sensor.solar_saving: Możliwa oszczędność z fotowoltaiką
+sensor.base_load: Zużycie bazowe
+binary_sensor.unusual_consumption: Nietypowe zużycie
+v.simulate_solar: Symuluj fotowoltaikę | Jakie byłyby ostatnie rachunki z fotowoltaiką i magazynem energii?
+f.kwp: Moc | Moc instalacji w kWp.
+f.yield_per_kwp: Uzysk | Roczny uzysk w kWh na kWp w twoim miejscu.
+f.battery: Magazyn | Pojemność użytkowa w kWh. 0 = bez magazynu.
+f.price: Cena | Cena całej instalacji, do obliczenia zwrotu.
+f.feed_in: Cena oddawanej energii | Za oddaną kWh. Puste = jak w ustawieniach.

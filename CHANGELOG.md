@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 - 2026-12-28
+
+Appliances without a meter, a solar check, warnings, and a forecast that knows the weather. Existing setups keep working without any change.
+
+### New
+- **Cost of appliances without a meter**: running time x power for any switch, thermostat or other entity, marked as estimated. Together they never get more than what the real meters leave over
+- **Solar check**: your last bills with solar panels and a battery, calculated hour by hour, with saving, own use, self-sufficiency and payback time. As a section of the card, a sensor and the action `simulate_solar`
+- **Unusual consumption**: a warning after a day far above normal or when the base load keeps rising, as binary sensor, event, blueprint and on the card. No warnings in the first 14 days
+- **Base load** sensor
+- **Forecast with the weather**: with an outside temperature sensor, and a weather forecast if you like. It is tested with your own history every day and used only when it makes the forecast at least 10 % better
+
+### Tariffs
+- **Malaysia**: TNB Domestic General and Time of Use, with energy efficiency incentive, service tax and renewable energy fund
+- **India**: MSEDCL (Maharashtra) residential
+
+### Improved
+- Entities of functions that you switch off are removed instead of staying unavailable
+- Hourly values of meters in Wh or MWh are converted everywhere
+- New card options `show_solar` and `show_alert`, all texts in 10 languages
+
 ## 0.3.0 - 2026-12-26
 
 Where does the money go, and would another tariff be cheaper? The card now answers both. Existing setups keep working without any change.

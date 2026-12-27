@@ -1,0 +1,47 @@
+blueprint:
+  name: Powerbill Forecast - unusual consumption
+  description: >
+    Warns you once a day when yesterday was far above your usual consumption, or when the base load of
+    your home has been rising for three days (for example a pump or an old fridge that never stops).
+    There is no warning during the first two weeks, while the forecast learns what is usual.
+    Variables for your own actions: `warning_title`, `warning_text`, `kwh`, `usual`, `percent`, `watt`.
+  domain: automation
+  source_url: https://github.com/mb26-dev/ha-powerbill-forecast/blob/main/blueprints/automation/powerbill_forecast/unusual_consumption.yaml
+  input:
+    forecast:
+      name: Powerbill Forecast
+      description: The forecast to watch.
+      selector:
+        config_entry:
+          integration: powerbill_forecast
+    warning_actions:
+      name: Send the warning
+      description: >
+        For example a phone notification with the title "{{ warning_title }}" and the message
+        "{{ warning_text }}".
+      default: []
+      selector:
+        action: {}
+
+mode: queued
+
+triggers:
+  - trigger: event
+    event_type: powerbill_forecast_unusual_consumption
+    event_data:
+      entry_id: !input forecast
+
+actions:
+  - variables:
+      kinds: "{{ trigger.event.data.kinds }}"
+      kwh: "{{ (trigger.event.data.day or {}).get('kwh') }}"
+      usual: "{{ (trigger.event.data.day or {}).get('usual') }}"
+      percent: "{{ (trigger.event.data.day or {}).get('percent') }}"
+      watt: "{{ (trigger.event.data.base_load or {}).get('watt') }}"
+      usual_watt: "{{ (trigger.event.data.base_load or {}).get('usual') }}"
+      warning_title: "Electricity: unusual consumption"
+      warning_text: >
+        {% if 'day' in kinds %}Yesterday: {{ '%.1f' | format(kwh | float(0)) }} kWh, {{ percent | round(0) | int }} % more than
+        usual ({{ '%.1f' | format(usual | float(0)) }} kWh). {% endif %}{% if 'base' in kinds %}The base load has been rising for
+        three days: {{ watt | round(0) | int }} W instead of {{ usual_watt | round(0) | int }} W.{% endif %}
+  - sequence: !input warning_actions

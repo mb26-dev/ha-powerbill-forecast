@@ -102,6 +102,23 @@ e_tip: Afficher le conseil d'économie
 e_check: Afficher la comparaison des tarifs
 e_appliances: Afficher les appareils
 e_history: Afficher l'historique des factures
+solar_check: Bilan solaire
+solar_save: Économie d'environ
+per_bill: par facture
+solar_today: Aujourd'hui
+with_solar: Avec solaire
+payback: Rentabilisé en
+years: {n} ans
+over_years: plus de 50 ans
+own_use: Autoconsommation
+autark: Autonomie
+solar_basis: Estimation, factures utilisées : {n}
+battery: batterie
+al_day: Hier {p} de plus que d'habitude
+al_base: La consommation de base augmente
+wx: La prévision utilise la météo
+e_solar: Afficher le bilan solaire
+e_alert: Afficher les alertes
 [months]
 janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.
 janvier février mars avril mai juin juillet août septembre octobre novembre décembre
@@ -245,3 +262,29 @@ e.invalid_holidays: Pays ou région inconnus. Exemples : TH, DE-BY
 sensor.tariff_saving: Économie possible avec un autre tarif
 sensor.saving_tip: Conseil d'économie
 sensor.appliance_cost: Coût {appliance}
+s.solar.title: Bilan solaire
+s.solar.desc: Combien économiserait une installation solaire ? La carte le calcule avec votre consommation réelle de chaque heure. Laissez vide si vous n'en avez pas besoin.
+n.runtime_appliances: Appareils sans compteur
+n.temperature_entity: Température extérieure
+n.weather_entity: Prévisions météo
+n.solar_kwp: Taille de l'installation solaire
+n.solar_yield: Production annuelle par kWc
+n.solar_price: Prix de l'installation
+n.solar_battery: Taille de la batterie
+n.solar_feed_in: Prix de revente par kWh
+d.runtime_appliances: Un par ligne : entité | watts moyens | nom. Exemple : climate.bedroom | 900 | Bedroom AC. Durée x puissance, affiché comme estimé.
+d.temperature_entity: Un capteur avec statistiques. La prévision n'utilise la météo que si un test avec vos données montre qu'elle s'améliore.
+d.weather_entity: Nécessite une prévision journalière avec maximales et minimales.
+d.solar_yield: En kWh par kWc et par an. Cherchez votre lieu dans Global Solar Atlas ou PVGIS.
+d.solar_feed_in: Ce que vous recevez pour l'énergie injectée. Vide = le prix de votre tarif.
+e.invalid_runtime: Les appareils n'ont pas pu être lus. Exemple : climate.bedroom | 900 | Bedroom AC
+e.yield_required: Veuillez saisir la production annuelle, par exemple 1200.
+sensor.solar_saving: Économie possible avec le solaire
+sensor.base_load: Consommation de base
+binary_sensor.unusual_consumption: Consommation inhabituelle
+v.simulate_solar: Simuler le solaire | Quelles auraient été les dernières factures avec une installation solaire et une batterie ?
+f.kwp: Taille | Taille de l'installation solaire en kWc.
+f.yield_per_kwp: Production | Production annuelle en kWh par kWc chez vous.
+f.battery: Batterie | Capacité utile en kWh. 0 = pas de batterie.
+f.price: Prix | Prix de toute l'installation, pour l'amortissement.
+f.feed_in: Prix de revente | Par kWh injecté. Vide = comme configuré.

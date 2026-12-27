@@ -4,28 +4,33 @@ from __future__ import annotations
 
 import logging
 import math
+import re
+from collections.abc import AsyncIterator
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.recorder import get_instance
+from homeassistant.components.recorder import get_instance, history as recorder_history
 from homeassistant.components.recorder.statistics import (
     statistic_during_period,
     statistics_during_period,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTemperature
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .calendar_days import holiday_dates
 from .const import (
     APPLIANCE_MINUTES,
     ARCHIVE_LIMIT,
+    BIAS_DAYS,
     CLOSE_DELAY_HOURS,
     CONF_ADVANCE,
     CONF_ANCHOR_MONTH,
@@ -41,12 +46,21 @@ from .const import (
     CONF_OFFERS,
     CONF_PRICE_ENTITY,
     CONF_RESET_DAY,
+    CONF_RUNTIME,
+    CONF_SOLAR_BATTERY,
+    CONF_SOLAR_FEED_IN,
+    CONF_SOLAR_KWP,
+    CONF_SOLAR_PRICE,
+    CONF_SOLAR_YIELD,
     CONF_SOURCE,
+    CONF_TEMPERATURE,
+    CONF_WEATHER,
     DEFAULT_RESET_DAY,
     DOMAIN,
     EVENT_BUDGET_EXCEEDED,
     EVENT_CYCLE_CLOSED,
     EVENT_TIER_REACHED,
+    EVENT_UNUSUAL,
     FT_SOURCE_ENTITY,
     FT_SOURCE_FIXED,
     FT_SOURCE_PEA,
@@ -57,8 +71,23 @@ from .const import (
     RECENT_DAYS,
     REVIEW_BILLS,
     UPDATE_MINUTES,
+    USUAL_DAYS,
+    WEATHER_HOURS,
 )
 from .contract import Contract, Usage, number as _num, saving_tip
+from .insight import (
+    WEATHER_DAYS,
+    base_load,
+    check_weather,
+    is_running,
+    parse_runtime,
+    payback_years,
+    rising_base,
+    running_seconds,
+    solar_hours,
+    sun_year,
+    unusual_day,
+)
 from .tariff import (
     CURRENCY_SYMBOLS,
     INF,
@@ -77,6 +106,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
+_ENTITY = re.compile(r"[a-z0-9_]+\.[a-z0-9_]+")
 _UNIT_FACTOR = {"wh": 0.001, "kwh": 1.0, "mwh": 1000.0}
 
 
@@ -125,6 +155,19 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # configurations from 0.1.0b1 have no source yet: an entity wins, else the fixed value
         self.ft_source: str = opts.get(CONF_FT_SOURCE) or (FT_SOURCE_ENTITY if self.ft_entity else FT_SOURCE_FIXED)
         self.appliances: list[str] = [e for e in opts.get(CONF_APPLIANCES) or [] if e != self.source]
+        self.runtime = self._runtime_options(str(opts.get(CONF_RUNTIME) or ""))
+        self.temperature_entity: str | None = opts.get(CONF_TEMPERATURE) or None
+        self.weather_entity: str | None = opts.get(CONF_WEATHER) or None
+        self.solar_plan: dict[str, float] | None = None
+        if (kwp := _num(opts.get(CONF_SOLAR_KWP))) and (per_kwp := _num(opts.get(CONF_SOLAR_YIELD))):
+            feed_in = _num(opts.get(CONF_SOLAR_FEED_IN))
+            self.solar_plan = {
+                "kwp": kwp,
+                "yield_per_kwp": per_kwp,
+                "price": _num(opts.get(CONF_SOLAR_PRICE)) or 0.0,
+                "battery": _num(opts.get(CONF_SOLAR_BATTERY)) or 0.0,
+                "feed_in": self.contract.feed_in if feed_in is None else feed_in,
+            }
         self.alternatives = self._alternatives(str(opts.get(CONF_OFFERS) or ""))
         self.ft_provider = ft_provider if self.ft_source == FT_SOURCE_PEA else None
 
@@ -136,6 +179,11 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._year_cache: tuple[str, dict[str, Any] | None] | None = None
         self._holidays: dict[tuple[str, int], frozenset[date]] = {}
         self._review_cache: tuple[str, tuple[list[dict[str, Any]], dict[str, Any] | None]] | None = None
+        self._solar_cache: tuple[str, dict[str, Any] | None] | None = None
+        self._usual_cache: tuple[str, dict[str, Any]] | None = None
+        self._model_cache: tuple[str, dict[str, Any]] | None = None
+        self._outlook_cache: tuple[datetime, dict[str, float]] | None = None
+        self._runtime_read: datetime | None = None
         self._appliance_cache: tuple[str, datetime, dict[str, float | None]] | None = None
 
     async def async_setup(self) -> None:
@@ -172,6 +220,62 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except ValueError as err:  # checked by the options form; only a hand-made configuration gets here
             _LOGGER.warning("The offers of %s could not be read: %s", self.title, err)
         return found
+
+    @property
+    def all_appliances(self) -> list[str]:
+        """The measured and the estimated appliances."""
+        return [*self.appliances, *(e for e, _, _ in self.runtime)]
+
+    def _runtime_options(self, text: str) -> tuple[tuple[str, float, str], ...]:
+        try:
+            return parse_runtime(text, lambda e: bool(_ENTITY.fullmatch(e)))
+        except ValueError as err:  # checked by the options form
+            _LOGGER.warning("The appliances without a meter of %s could not be read: %s", self.title, err)
+            return ()
+
+    async def _runtimes(self, start: datetime, now: datetime) -> dict[str, float]:
+        """Energy of the appliances without a meter in this cycle: running time x power.
+
+        The time is taken from the recorded states and added up in the own storage, because the recorder
+        deletes old states. That also covers the time while Home Assistant was restarting.
+        """
+        if not self.runtime:
+            return {}
+        saved: dict[str, Any] = self._saved.setdefault("runtime", {})
+        for gone in set(saved) - {e for e, _, _ in self.runtime}:
+            del saved[gone]
+        until = now - timedelta(seconds=15)  # the recorder writes with a short delay
+        if self._runtime_read is None or now - self._runtime_read >= timedelta(minutes=APPLIANCE_MINUTES):
+            for entity, _watts, _name in self.runtime:
+                row = saved.get(entity)
+                if not row or row.get("cycle") != start.isoformat():
+                    row = {"cycle": start.isoformat(), "seconds": 0.0, "seen": start.isoformat()}
+                seen = max(self._when(row["seen"]) or start, start)
+                if until > seen:
+                    row["seconds"] = round(row["seconds"] + await self._running(entity, seen, until), 1)
+                    row["seen"] = until.isoformat()
+                saved[entity] = row
+            self._runtime_read = now
+            await self._save()
+        return {e: (saved.get(e) or {}).get("seconds", 0.0) / 3600 * watts / 1000 for e, watts, _ in self.runtime}
+
+    async def _running(self, entity: str, start: datetime, end: datetime) -> float:
+        """Seconds the appliance was running according to the recorder."""
+        try:
+            # with all changes of the attributes: a thermostat stays in "cool" while its action goes to "idle"
+            result = await get_instance(self.hass).async_add_executor_job(
+                lambda: recorder_history.get_significant_states(
+                    self.hass, start, end, [entity], include_start_time_state=True, significant_changes_only=False
+                )
+            )
+        except Exception as err:  # noqa: BLE001 - no history, no running time
+            _LOGGER.debug("No history for %s: %s", entity, err)
+            return 0.0
+        changes = [
+            (state.last_updated, is_running(state.state, state.attributes.get("hvac_action") if entity.startswith("climate.") else None))
+            for state in result.get(entity.lower(), [])
+        ]
+        return running_seconds(changes, start, end)
 
     async def with_holidays(self, contract: Contract) -> Contract:
         """The contract with the public holidays of its country (last, this and next year)."""
@@ -331,7 +435,8 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _hours(self, start: datetime, end: datetime) -> list[tuple[datetime, float]]:
         """Consumption per hour, never negative."""
-        return [(w, max(0.0, v)) for w, v in await self._hourly(self.source, "change", start, end)]
+        factor = self._unit_factor()
+        return [(w, max(0.0, v * factor)) for w, v in await self._hourly(self.source, "change", start, end)]
 
     def _surcharge(self, contract: Contract, ft: float) -> float:
         """All Thai utilities share the Ft and an offer keeps the own surcharge; other tariffs bring their own."""
@@ -353,14 +458,10 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._review_cache = (key, result)
         return result
 
-    async def _read_review(
+    async def _cycles(
         self, start: datetime, ft: float, archive: list[dict[str, Any]]
-    ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
-        contracts = [self.contract, *[await self.with_holidays(c) for c in self.alternatives]]
-        sums = [0.0] * len(contracts)
-        possible = [True] * len(contracts)
-        bills: list[dict[str, Any]] = []
-        checked = 0
+    ) -> AsyncIterator[tuple[Usage, dict[str, Any] | None]]:
+        """Usage and stored bill of the finished cycles before `start`, newest first."""
         cursor = start
         for _ in range(REVIEW_BILLS):
             begin, end = previous_cycle(cursor, self.reset_day, self.months, self.anchor)
@@ -373,11 +474,230 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 kwh = 0.0
             measured = await self._change(begin, end)
             if measured and not await self._change(begin, begin + timedelta(days=3)):
-                break  # the statistics start in the middle of this cycle
+                return  # the statistics start in the middle of this cycle
             kwh = kwh or measured or 0.0
             if kwh <= 0:
-                break
+                return
             usage, _profile = await self._finished(kwh, begin, end, ft)
+            yield usage, stored
+
+    async def solar_check(self, plan: dict[str, float]) -> dict[str, Any] | None:
+        """What the last bills would have been with a solar system of this size; None without hourly statistics."""
+        start = cycle_bounds(dt_util.now(), self.reset_day, self.months, self.anchor)[0]
+        latitude, longitude = self.hass.config.latitude, self.hass.config.longitude
+        rows_cache, self._rows_cache = self._rows_cache, {}
+        before = after = used = bought = produced = exported = 0.0
+        count = 0
+        try:
+            contract = replace(self.contract, feed_in=plan["feed_in"])
+            async for usage, _stored in self._cycles(start, self._ft()["value"] or 0.0, self.archive):
+                hours = await self._hours(usage.start, usage.end)
+                known = sum(v for _, v in hours)
+                # with gaps in the statistics the solar power of these hours would be missing, too
+                if known <= 0 or len(hours) < 0.95 * usage.days * 24:
+                    continue
+                hours = [(w, v * usage.kwh / known) for w, v in hours]
+                per_height = plan["kwp"] * plan["yield_per_kwp"] / sun_year(usage.start.year, latitude, longitude)
+                grid, export, made = solar_hours(hours, per_height, latitude, longitude, plan["battery"])
+                left = sum(v for _, v in grid)
+                shares = split_windows(grid, contract.windows, contract.holidays) if contract.windows else {}
+                with_solar = replace(
+                    usage, kwh=left, export_kwh=usage.export_kwh + export, window_kwh=shares,
+                    peak_kw=max((v for _, v in grid), default=0.0),
+                )
+                before += self.contract.bill(usage)["total"]
+                after += contract.bill(with_solar)["total"]
+                used, bought = used + usage.kwh, bought + left
+                produced, exported = produced + made, exported + export
+                count += 1
+        finally:
+            self._rows_cache = rows_cache
+        if not count or produced <= 0:
+            return None
+        saving = (before - after) / count
+        # with less than a year of bills the missing months may be sunnier or darker: scale by the yearly yield
+        per_year = (before - after) / produced * plan["kwp"] * plan["yield_per_kwp"]
+        return {
+            "kwp": plan["kwp"],
+            "battery": plan["battery"],
+            "price": plan["price"],
+            "bills": count,
+            "before": round(before / count, 2),
+            "after": round(after / count, 2),
+            "saving": round(saving, 2),
+            "saving_year": round(per_year, 2),
+            "payback": payback_years(plan["price"], per_year),
+            "own_use": round((1 - exported / produced) * 100, 1),
+            "self_sufficient": round((1 - bought / used) * 100, 1),
+            "production_kwh": round(produced / count, 1),
+            "export_kwh": round(exported / count, 1),
+        }
+
+    async def _solar_panel(self, start: datetime, ft: float) -> dict[str, Any] | None:
+        if not self.solar_plan:
+            return None
+        last = self.archive[-1] if self.archive else {}
+        key = f"{start.isoformat()}|{last.get('cycle_end')}|{last.get('total')}|{ft}"
+        if not self._solar_cache or self._solar_cache[0] != key:
+            self._solar_cache = (key, await self.solar_check(self.solar_plan))
+        return self._solar_cache[1]
+
+    # ------------------------------------------------------------------ unusual consumption
+
+    async def _unusual(self, now: datetime) -> dict[str, Any]:
+        """Yesterday and the base load compared with the weeks before; calculated once a day."""
+        midnight = dt_util.start_of_local_day(now)
+        # the statistics of the last hour of yesterday need some minutes
+        if now - midnight < timedelta(minutes=20) and self._usual_cache:
+            return self._usual_cache[1]
+        key = midnight.isoformat()
+        if self._usual_cache and self._usual_cache[0] == key:
+            return self._usual_cache[1]
+        hours = await self._hours(midnight - timedelta(days=USUAL_DAYS), midnight)
+        days: dict[date, list[float]] = {}
+        for when, kwh in hours:
+            days.setdefault(when.date(), []).append(kwh)
+        complete = {day: sum(v) for day, v in sorted(days.items()) if len(v) >= 23}
+        yesterday = (midnight - timedelta(hours=12)).date()
+        result: dict[str, Any] = {"day": None, "base": None}
+        if yesterday in complete:
+            result["day"] = unusual_day(list(complete.values()))
+            loads = base_load(hours)
+            if loads and loads[-1][0] == yesterday:
+                result["base"] = rising_base(loads)
+                result["base_watt"] = loads[-1][1]
+        result["date"] = yesterday.isoformat()
+        result["alarm"] = any(bool((result[k] or {}).get("alarm")) for k in ("day", "base"))
+        self._usual_cache = (key, result)
+        if result["alarm"] and self._saved.get("unusual") != result["date"]:
+            self._saved["unusual"] = result["date"]
+            await self._save()
+            self.hass.bus.async_fire(
+                EVENT_UNUSUAL,
+                {
+                    "entry_id": self.config_entry.entry_id,
+                    "name": self.title,
+                    "date": result["date"],
+                    "kinds": [k for k in ("day", "base") if (result[k] or {}).get("alarm")],
+                    "day": result["day"],
+                    "base_load": result["base"],
+                },
+            )
+        return result
+
+    # ------------------------------------------------------------------ weather
+
+    def _celsius(self, value: float | None, unit: str | None) -> float | None:
+        if value is None or not unit or unit == UnitOfTemperature.CELSIUS:
+            return value
+        try:
+            return TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
+        except HomeAssistantError:
+            return None
+
+    async def _temperatures(self, start: datetime, end: datetime) -> dict[date, float]:
+        """Mean outside temperature of the complete days."""
+        state = self.hass.states.get(self.temperature_entity)
+        unit = state.attributes.get("unit_of_measurement") if state else None
+        days: dict[date, list[float]] = {}
+        for when, value in await self._hourly(self.temperature_entity, "mean", start, end):
+            days.setdefault(when.date(), []).append(value)
+        means = {day: self._celsius(sum(v) / len(v), unit) for day, v in days.items() if len(v) >= 20}
+        return {day: value for day, value in means.items() if value is not None}
+
+    async def _weather_model(self, now: datetime) -> dict[str, Any]:
+        """The weather model of today with the temperatures it is based on."""
+        midnight = dt_util.start_of_local_day(now)
+        key = f"{midnight.isoformat()}|{now.hour > 0 or now.minute >= 20}"
+        if self._model_cache and self._model_cache[0] == key:
+            return self._model_cache[1]
+        begin = midnight - timedelta(days=WEATHER_DAYS + 35)
+        temps = await self._temperatures(begin, midnight)
+        days: dict[date, list[float]] = {}
+        for when, kwh in await self._hours(begin, midnight):
+            days.setdefault(when.date(), []).append(kwh)
+        pairs = [(temps[day], sum(v)) for day, v in sorted(days.items()) if len(v) >= 23 and day in temps]
+        model, gain = await self.hass.async_add_executor_job(check_weather, pairs)
+        result = {"model": model, "gain": gain, "days": len(pairs), "temps": temps}
+        self._model_cache = (key, result)
+        return result
+
+    async def _outlook(self, now: datetime) -> dict[str, float]:
+        """Daily mean temperatures of the weather forecast (date: degrees Celsius)."""
+        if not self.weather_entity:
+            return {}
+        if self._outlook_cache and now - self._outlook_cache[0] < timedelta(hours=WEATHER_HOURS):
+            return self._outlook_cache[1]
+        state = self.hass.states.get(self.weather_entity)
+        unit = state.attributes.get("temperature_unit") if state else None
+        found: dict[str, float] = {}
+        try:
+            answer = await self.hass.services.async_call(
+                "weather", "get_forecasts", {"entity_id": self.weather_entity, "type": "daily"}, blocking=True, return_response=True
+            )
+            for item in ((answer or {}).get(self.weather_entity) or {}).get("forecast") or []:
+                when, high, low = self._when(item.get("datetime")), _num(item.get("temperature")), _num(item.get("templow"))
+                if when is None or high is None or low is None:
+                    continue
+                mean = self._celsius((high + low) / 2, unit)
+                if mean is not None:
+                    found[when.date().isoformat()] = round(mean, 2)
+        except (HomeAssistantError, ValueError, TypeError, AttributeError) as err:
+            _LOGGER.debug("No daily forecast from %s: %s", self.weather_entity, err)
+        self._outlook_cache = (now, found)
+        # remember what was forecast for tomorrow, to learn how far the forecast is from the sensor
+        tomorrow = (dt_util.start_of_local_day(now) + timedelta(hours=36)).date().isoformat()
+        if tomorrow in found:
+            kept = {**(self._saved.get("outlook") or {}), tomorrow: found[tomorrow]}
+            self._saved["outlook"] = dict(sorted(kept.items())[-20:])
+            await self._save()
+        return found
+
+    async def _use_weather(self, fc: dict[str, Any], kwh: float, now: datetime, end: datetime) -> dict[str, Any]:
+        """The forecast with the weather when that is proven to be better, otherwise unchanged."""
+        if not self.temperature_entity:
+            return fc
+        known = await self._weather_model(now)
+        outlook = await self._outlook(now)
+        model, temps = known["model"], known["temps"]
+        info: dict[str, Any] = {"used": False, "gain_percent": known["gain"], "days": known["days"]}
+        recent = list(temps.values())[-14:]
+        if model is None or len(recent) < 7:
+            return {**fc, "weather": info}
+        pairs = [
+            (outlook_value, temps[day])
+            for text, outlook_value in (self._saved.get("outlook") or {}).items()
+            if (day := date.fromisoformat(text)) in temps
+        ]
+        bias = sum(real - said for said, real in pairs) / len(pairs) if len(pairs) >= BIAS_DAYS else None
+        usual = sum(recent) / len(recent)
+        total, weight, degrees = kwh, 0.0, 0.0
+        moment = now
+        while moment < end:
+            stop = min(end, dt_util.start_of_local_day(moment + timedelta(hours=26 - moment.hour)))
+            if stop <= moment:
+                break
+            share = (stop - moment).total_seconds() / 86400
+            said = outlook.get(moment.date().isoformat())
+            temperature = said + bias if said is not None and bias is not None else usual
+            total += model.day(temperature) * share
+            weight, degrees = weight + share, degrees + temperature * share
+            moment = stop
+        if weight <= 0:
+            return {**fc, "weather": info}
+        info |= {"used": True, "temperature": round(degrees / weight, 1), "forecast_days": len(outlook) if bias is not None else 0}
+        return {**fc, "kwh": round(total, 3), "daily_rate": round((total - kwh) / weight, 3), "weather": info}
+
+    async def _read_review(
+        self, start: datetime, ft: float, archive: list[dict[str, Any]]
+    ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+        contracts = [self.contract, *[await self.with_holidays(c) for c in self.alternatives]]
+        sums = [0.0] * len(contracts)
+        possible = [True] * len(contracts)
+        bills: list[dict[str, Any]] = []
+        checked = 0
+        async for usage, stored in self._cycles(start, ft, archive):
+            begin, end, kwh = usage.start, usage.end, usage.kwh
             own = self.contract.bill(usage)
             bills.append(
                 {
@@ -418,11 +738,14 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return bills, {"bills": checked, "best": rows[0]["tariff"], "saving": saving, "rows": rows}
 
     def appliance_name(self, entity_id: str) -> str:
-        """The device name when only one meter of the device is used, otherwise the name of the entity."""
+        """The given name, else the device name when the device is used once, otherwise the name of the entity."""
+        given = next((name for e, _, name in self.runtime if e == entity_id), "")
+        if given:
+            return given
         registry = er.async_get(self.hass)
         entry = registry.async_get(entity_id)
         if entry and entry.device_id:
-            same = [e for e in self.appliances if (o := registry.async_get(e)) and o.device_id == entry.device_id]
+            same = [e for e in self.all_appliances if (o := registry.async_get(e)) and o.device_id == entry.device_id]
             device = dr.async_get(self.hass).async_get(entry.device_id)
             if device and len(same) == 1 and (device.name_by_user or device.name):
                 return str(device.name_by_user or device.name)
@@ -433,7 +756,8 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self, start: datetime, now: datetime, kwh: float, bill: dict[str, Any], fbill: dict[str, Any]
     ) -> list[dict[str, Any]]:
         """Share of every appliance in the bill, the largest first and the rest last."""
-        if not self.appliances:
+        estimates = await self._runtimes(start, now)
+        if not self.appliances and not self.runtime:
             return []
         cached = self._appliance_cache
         if not cached or cached[0] != start.isoformat() or now - cached[1] >= timedelta(minutes=APPLIANCE_MINUTES):
@@ -441,6 +765,11 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             cached = self._appliance_cache = (start.isoformat(), now, values)
         used = {e: max(0.0, v or 0.0) for e, v in cached[2].items()}
         base = max(kwh, sum(used.values()))
+        # an estimate never takes more than what the meters leave over
+        rest = base - sum(used.values())
+        guessed = sum(estimates.values())
+        shrink = min(1.0, rest / guessed) if guessed > 0 else 1.0
+        used |= {e: v * shrink for e, v in estimates.items()}
         digits = self.contract.decimals
 
         def row(name: str, value: float, entity: str | None) -> dict[str, Any]:
@@ -452,11 +781,12 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "percent": round(share * 100, 1),
                 "cost": round(bill["total"] * share, digits),
                 "forecast": round(fbill["total"] * share, digits),
+                "estimated": entity in estimates,
             }
 
         rows = [row(self.appliance_name(e), v, e) for e, v in used.items()]
         rows.sort(key=lambda r: -r["kwh"])
-        return [*rows, row("", base - sum(used.values()), None)]
+        return [*rows, row("", max(0.0, base - sum(used.values())), None)]
 
     @staticmethod
     def _co2_kg(kwh: float, factor: float | None) -> float | None:
@@ -954,6 +1284,7 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         fallback = previous["kwh"] / prev_days if previous and prev_days > 0 else None
 
         fc = forecast_kwh(kwh, start, end, now, recent_daily, fallback)
+        fc = await self._use_weather(fc, kwh, now, end)
         profile = await self._profile(start, now)
         usage, expected = await self._usages(kwh, fc, start, end, now, ft, profile)
         bill = self.contract.bill(usage)
@@ -967,6 +1298,9 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         last_year = await self._last_year(start, ft)
         await self._announce(start, bill, fbill)
         bills, tariff_check = await self._review(start, ft)
+
+        solar_check = await self._solar_panel(start, ft)
+        unusual = await self._unusual(now)
 
         hist_key = start.isoformat()
         if not self._hist_cache or self._hist_cache[0] != hist_key:
@@ -1011,6 +1345,8 @@ class PowerbillCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "last_year": last_year,
             "bills": bills,
             "tariff_check": tariff_check,
+            "solar_check": solar_check,
+            "unusual": unusual,
             "appliances": await self._appliance_costs(start, now, kwh, bill, fbill),
             "tip": saving_tip(self.contract, expected, kwh, fc["days_remaining"], self.budget),
             "cycle_start": start.isoformat(),
